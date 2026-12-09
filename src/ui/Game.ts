@@ -651,14 +651,19 @@ export class Game {
       });
       return h('label', { class: 'opt' }, h('span', {}, label), inp);
     };
+    // two-tap confirmation inside the page (window.confirm is blocked in embedded viewers)
+    let armedReset = false;
     const reset = button(
       S.reset,
       () => {
-        if (confirm(S.resetConfirm)) {
-          this.save.reset();
-          this.applySettings();
-          this.settings(from);
+        if (!armedReset) {
+          armedReset = true;
+          reset.textContent = S.resetConfirm;
+          return;
         }
+        this.save.reset();
+        this.applySettings();
+        this.settings(from);
       },
       'red small',
       'settings-reset',

@@ -101,7 +101,7 @@ export const STR = {
     controlsSize: 'Tamanho dos botões',
     controlsOpacity: 'Opacidade dos botões',
     reset: 'Apagar progresso',
-    resetConfirm: 'Apagar todo o progresso? Não há volta.',
+    resetConfirm: 'Toca outra vez para apagar',
     install: 'Instalar a app',
     iosInstall: 'No iPhone: Partilhar → Adicionar ao ecrã principal.',
     back: 'Voltar',
