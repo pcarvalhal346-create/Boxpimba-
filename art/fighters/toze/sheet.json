@@ -2,357 +2,88 @@
  "id": "toze",
  "kind": "opponent",
  "cell": [
-  96,
+  128,
   128
  ],
  "pivot": [
-  48,
+  64,
   127
  ],
  "maxColors": 12,
  "colors": {
   "k": "ink",
+  "d": "skin_dk",
   "s": "skin",
   "S": "skin_lt",
-  "d": "skin_dk",
   "h": "brown_dk",
   "w": "white",
   "g": "silver",
   "r": "red",
   "R": "maroon",
-  "n": "green",
-  "N": "forest",
-  "L": "lime"
+  "b": "blue",
+  "B": "navy",
+  "y": "yellow"
  },
- "parts": [
-  "head.px",
-  "face.px",
-  "body.px",
-  "arms.px",
-  "extra.px"
- ],
+ "parts": [],
+ "pngParts": {
+  "s_block": "imported/s_block.png",
+  "s_dizzy": "imported/s_dizzy.png",
+  "s_dodgeL": "imported/s_dodgeL.png",
+  "s_dodgeR": "imported/s_dodgeR.png",
+  "s_down": "imported/s_down.png",
+  "s_duck": "imported/s_duck.png",
+  "s_guard2": "imported/s_guard2.png",
+  "s_hook": "imported/s_hook.png",
+  "s_hurt": "imported/s_hurt.png",
+  "s_idle0": "imported/s_idle0.png",
+  "s_idle1": "imported/s_idle1.png",
+  "s_jab0": "imported/s_jab0.png",
+  "s_jab1": "imported/s_jab1.png",
+  "s_tell": "imported/s_tell.png",
+  "s_upper": "imported/s_upper.png",
+  "s_victory": "imported/s_victory.png"
+ },
  "frames": {
-  "_lower": {
-   "layers": [
-    {
-     "part": "leg",
-     "at": [
-      30,
-      109
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      54,
-      109
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      24,
-      96
-     ]
-    }
-   ]
-  },
   "idle_0": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_idle0",
      "at": [
-      23,
-      66
+      5,
+      12
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      40
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      29
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      13,
-      70
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      18,
-      72
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      14,
-      56
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      71,
-      70
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      66,
-      72
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      62,
-      56
-     ],
-     "flip": true
     }
    ]
   },
   "idle_1": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_idle1",
      "at": [
-      23,
-      67
+      5,
+      12
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      41
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      30
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      13,
-      71
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      18,
-      73
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      14,
-      57
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      71,
-      71
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      66,
-      73
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      62,
-      57
-     ],
-     "flip": true
     }
    ]
   },
   "block": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_block",
      "at": [
-      23,
-      67
+      5,
+      9
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      42
-     ]
-    },
-    {
-     "part": "eyes_angry",
-     "at": [
-      36,
-      46
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      31
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      15,
-      72
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      69,
-      72
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      27,
-      66
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      57,
-      66
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      27,
-      44
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      49,
-      44
-     ],
-     "flip": true
     }
    ]
   },
   "tell_jab": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_tell",
      "at": [
-      24,
-      67
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      34,
-      41
-     ]
-    },
-    {
-     "part": "eyes_up",
-     "at": [
-      37,
-      45
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      36,
-      30
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      72,
-      71
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      67,
-      73
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      63,
-      57
-     ],
-     "flip": true
-    },
-    {
-     "part": "uarm",
-     "at": [
-      13,
-      72
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      8,
-      78
+      5,
+      9
      ]
     }
    ]
@@ -360,79 +91,10 @@
   "jab": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_jab1",
      "at": [
-      23,
-      69
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      44
-     ]
-    },
-    {
-     "part": "eyes_angry",
-     "at": [
-      36,
-      48
-     ]
-    },
-    {
-     "part": "mouth_teeth",
-     "at": [
-      36,
-      62
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      33
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      71,
-      73
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      66,
-      75
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      62,
-      59
-     ],
-     "flip": true
-    },
-    {
-     "part": "uarm",
-     "at": [
-      15,
-      70
-     ]
-    },
-    {
-     "part": "glove_big",
-     "at": [
-      22,
-      52
+      5,
+      11
      ]
     }
    ]
@@ -440,154 +102,21 @@
   "tell_panelada": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_upper",
      "at": [
-      21,
-      66
+      5,
+      11
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      30,
-      40
-     ]
-    },
-    {
-     "part": "eyes_angry",
-     "at": [
-      33,
-      44
-     ]
-    },
-    {
-     "part": "mouth_teeth",
-     "at": [
-      33,
-      58
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      32,
-      29
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      11,
-      70
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      16,
-      72
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      12,
-      56
-     ]
-    },
-    {
-     "part": "arm_side",
-     "at": [
-      62,
-      62
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      74,
-      44
-     ],
-     "flip": true
     }
    ]
   },
   "panelada": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_hook",
      "at": [
-      22,
-      68
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      35,
-      43
-     ]
-    },
-    {
-     "part": "eyes_angry",
-     "at": [
-      38,
-      47
-     ]
-    },
-    {
-     "part": "mouth_teeth",
-     "at": [
-      38,
-      61
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      37,
-      32
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      11,
-      72
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      8,
-      84
-     ]
-    },
-    {
-     "part": "arm_side",
-     "at": [
-      34,
-      64
-     ]
-    },
-    {
-     "part": "glove_big",
-     "at": [
-      8,
-      48
-     ]
-    },
-    {
-     "part": "smear",
-     "at": [
-      32,
-      48
+      5,
+      11
      ]
     }
    ]
@@ -595,215 +124,21 @@
   "recover": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_dodgeR",
      "at": [
-      23,
-      68
+      5,
+      9
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      43
-     ]
-    },
-    {
-     "part": "eyes_up",
-     "at": [
-      36,
-      47
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      36,
-      61
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      32
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      13,
-      72
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      71,
-      72
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      14,
-      86
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      64,
-      86
-     ],
-     "flip": true
     }
    ]
   },
-  "taunt_0": {
+  "taunt": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_victory",
      "at": [
-      23,
-      66
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      38
-     ]
-    },
-    {
-     "part": "eyes_shut",
-     "at": [
-      36,
-      42
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      27
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      19,
-      66
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      77,
-      66
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      20,
-      80
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      70,
-      80
-     ],
-     "flip": true
-    }
-   ]
-  },
-  "taunt_1": {
-   "layers": [
-    {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
-     "at": [
-      23,
-      66
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      37
-     ]
-    },
-    {
-     "part": "eyes_shut",
-     "at": [
-      36,
-      41
-     ]
-    },
-    {
-     "part": "mouth_grin",
-     "at": [
-      36,
-      55
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      26
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      19,
-      66
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      77,
-      66
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      20,
-      80
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      70,
-      80
-     ],
-     "flip": true
-    },
-    {
-     "part": "steam",
-     "at": [
-      45,
-      24
+      5,
+      11
      ]
     }
    ]
@@ -811,365 +146,43 @@
   "hurt_head": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_hurt",
      "at": [
-      24,
-      66
+      5,
+      11
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      37,
-      39
-     ]
-    },
-    {
-     "part": "eyes_x",
-     "at": [
-      40,
-      43
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      40,
-      57
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      42,
-      26
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      10,
-      68
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      4,
-      54
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      72,
-      70
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      70,
-      58
-     ],
-     "flip": true
     }
    ]
   },
   "hurt_body": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_duck",
      "at": [
-      23,
-      69
+      5,
+      9
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      46
-     ]
-    },
-    {
-     "part": "eyes_up",
-     "at": [
-      36,
-      50
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      36,
-      64
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      35
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      14,
-      72
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      70,
-      72
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      28,
-      86
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      52,
-      86
-     ],
-     "flip": true
     }
    ]
   },
-  "stunned_0": {
+  "stunned": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_dizzy",
      "at": [
-      22,
-      68
+      5,
+      11
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      30,
-      43
-     ]
-    },
-    {
-     "part": "eyes_spiral",
-     "at": [
-      33,
-      47
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      33,
-      61
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      31,
-      32
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      12,
-      74
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      70,
-      74
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      13,
-      88
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      63,
-      88
-     ],
-     "flip": true
-    }
-   ]
-  },
-  "stunned_1": {
-   "layers": [
-    {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
-     "at": [
-      24,
-      68
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      36,
-      43
-     ]
-    },
-    {
-     "part": "eyes_spiral",
-     "at": [
-      39,
-      47
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      39,
-      61
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      39,
-      32
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      14,
-      74
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      72,
-      74
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      15,
-      88
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      65,
-      88
-     ],
-     "flip": true
-    }
-   ]
-  },
-  "knockdown": {
-   "layers": [
-    {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
-     "at": [
-      25,
-      72
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      36,
-      44
-     ]
-    },
-    {
-     "part": "eyes_x",
-     "at": [
-      39,
-      48
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      39,
-      62
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      10,
-      58
-     ],
-     "flipY": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      4,
-      40
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      74,
-      58
-     ],
-     "flip": true,
-     "flipY": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      72,
-      40
-     ],
-     "flip": true
     }
    ]
   },
   "down": {
    "layers": [
     {
-     "part": "down",
+     "part": "s_down",
      "at": [
-      8,
-      90
+      5,
+      14
      ]
     }
    ]
@@ -1177,176 +190,54 @@
   "getup": {
    "layers": [
     {
-     "part": "knee",
+     "part": "s_duck",
      "at": [
-      28,
-      120
+      5,
+      9
      ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      54,
-      109
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      24,
-      106
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      23,
-      80
-     ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      56
-     ]
-    },
-    {
-     "part": "eyes_shut",
-     "at": [
-      36,
-      60
-     ]
-    },
-    {
-     "part": "mouth_open",
-     "at": [
-      36,
-      74
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      10,
-      98
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      70,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_low",
-     "at": [
-      66,
-      94
-     ],
-     "flip": true
     }
    ]
   },
   "victory": {
    "layers": [
     {
-     "sub": "_lower"
-    },
-    {
-     "part": "torso",
+     "part": "s_victory",
      "at": [
-      23,
-      66
+      5,
+      11
      ]
-    },
-    {
-     "part": "head_n",
-     "at": [
-      33,
-      39
-     ]
-    },
-    {
-     "part": "eyes_shut",
-     "at": [
-      36,
-      43
-     ]
-    },
-    {
-     "part": "mouth_grin",
-     "at": [
-      36,
-      57
-     ]
-    },
-    {
-     "part": "hat",
-     "at": [
-      35,
-      28
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      13,
-      52
-     ],
-     "flipY": true
-    },
-    {
-     "part": "uarm",
-     "at": [
-      71,
-      52
-     ],
-     "flip": true,
-     "flipY": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      8,
-      34
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      68,
-      34
-     ],
-     "flip": true
     }
    ]
   },
-  "hat": {
-   "cell": [
-    32,
-    24
-   ],
-   "pivot": [
-    16,
-    23
-   ],
+  "guard_lean": {
    "layers": [
     {
-     "part": "hat",
+     "part": "s_guard2",
      "at": [
-      3,
-      4
+      5,
+      12
+     ]
+    }
+   ]
+  },
+  "jab_wind": {
+   "layers": [
+    {
+     "part": "s_jab0",
+     "at": [
+      5,
+      11
+     ]
+    }
+   ]
+  },
+  "sway": {
+   "layers": [
+    {
+     "part": "s_dodgeL",
+     "at": [
+      5,
+      19
      ]
     }
    ]
@@ -1357,11 +248,11 @@
    "frames": [
     [
      "idle_0",
-     24
+     22
     ],
     [
      "idle_1",
-     24
+     22
     ]
    ],
    "loop": true
@@ -1417,15 +308,10 @@
   "taunt": {
    "frames": [
     [
-     "taunt_0",
-     20
-    ],
-    [
-     "taunt_1",
-     20
+     "taunt",
+     1
     ]
-   ],
-   "loop": true
+   ]
   },
   "hurt_head": {
    "frames": [
@@ -1446,20 +332,7 @@
   "stunned": {
    "frames": [
     [
-     "stunned_0",
-     10
-    ],
-    [
-     "stunned_1",
-     10
-    ]
-   ],
-   "loop": true
-  },
-  "knockdown": {
-   "frames": [
-    [
-     "knockdown",
+     "stunned",
      1
     ]
    ]
@@ -1484,6 +357,30 @@
    "frames": [
     [
      "victory",
+     1
+    ]
+   ]
+  },
+  "guard_lean": {
+   "frames": [
+    [
+     "guard_lean",
+     1
+    ]
+   ]
+  },
+  "jab_wind": {
+   "frames": [
+    [
+     "jab_wind",
+     1
+    ]
+   ]
+  },
+  "sway": {
+   "frames": [
+    [
+     "sway",
      1
     ]
    ]

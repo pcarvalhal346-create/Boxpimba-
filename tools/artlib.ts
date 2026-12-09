@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { PNG } from 'pngjs';
 
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 export const ART_DIR = path.join(ROOT, 'art');
@@ -62,6 +63,8 @@ export interface SheetDef {
   maxColors: number;
   colors: Record<string, string>;
   parts: string[];
+  /** imported raster parts (from tools/import-image.ts): name -> png path relative to the sheet */
+  pngParts?: Record<string, string>;
   frames: Record<string, FrameDef>;
   anims?: Record<string, AnimDef>;
   /** Do not trim transparent borders (e.g. full-screen backgrounds, font glyph cells). */
@@ -160,10 +163,33 @@ export function loadSheet(sheetFile: string, palette: Record<string, string>): S
     }
   }
   const rgba = new Map<string, RGBA>();
+  const byHex = new Map<string, string>();
   for (const [ch, name] of Object.entries(def.colors)) {
     const hex = palette[name];
     if (!hex) throw new Error(`${def.id}: colour "${name}" (key '${ch}') not in master palette`);
     rgba.set(ch, hexToRgba(hex));
+    if (!byHex.has(hex.toLowerCase())) byHex.set(hex.toLowerCase(), ch);
+  }
+  for (const [name, rel] of Object.entries(def.pngParts ?? {})) {
+    if (parts.has(name)) throw new Error(`${def.id}: duplicate part "${name}"`);
+    const png = PNG.sync.read(fs.readFileSync(path.join(dir, rel)));
+    const rows: string[] = [];
+    for (let y = 0; y < png.height; y++) {
+      let row = '';
+      for (let x = 0; x < png.width; x++) {
+        const i = (y * png.width + x) * 4;
+        if (png.data[i + 3]! < 128) {
+          row += '.';
+          continue;
+        }
+        const hex = '#' + [0, 1, 2].map((k) => png.data[i + k]!.toString(16).padStart(2, '0')).join('');
+        const ch = byHex.get(hex);
+        if (!ch) throw new Error(`${def.id}: png part ${name} has colour ${hex} not mapped in sheet.colors`);
+        row += ch;
+      }
+      rows.push(row);
+    }
+    parts.set(name, { name, w: png.width, h: png.height, rows, file: rel });
   }
   return { def, dir, parts, rgba };
 }

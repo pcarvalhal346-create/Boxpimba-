@@ -9,8 +9,8 @@ import { ROOT } from './artlib';
 
 const [out, ...specs] = process.argv.slice(2);
 if (!out) throw new Error('usage: scene-preview out.png sheet:frame:x:y ...');
-const W = 256,
-  H = 240,
+const W = Number(process.env.SCENE_W ?? 400),
+  H = Number(process.env.SCENE_H ?? 180),
   S = 3;
 const canvas = new PNG({ width: W * S, height: H * S });
 const atlases = new Map<string, { png: PNG; json: { frames: Record<string, Record<string, number>> } }>();

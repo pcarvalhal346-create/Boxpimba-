@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "BOXPIMBA — jogo de boxe arcade em pixel art para smartphones (vertical).",
+  "description": "BOXPIMBA \u2014 jogo de boxe arcade em pixel art para smartphones (vertical).",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,7 +16,8 @@
     "test:e2e": "playwright test --trace off",
     "art:build": "tsx tools/build-art.ts",
     "art:check": "tsx tools/validate-art.ts",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run art:check && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run art:check && npm run build",
+    "art:import": "tsx tools/import-image.ts"
   },
   "dependencies": {
     "three": "^0.187.0"

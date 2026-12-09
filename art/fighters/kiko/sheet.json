@@ -2,1474 +2,249 @@
  "id": "kiko",
  "kind": "player",
  "cell": [
-  48,
-  72
+  128,
+  128
  ],
  "pivot": [
-  24,
-  71
+  64,
+  127
  ],
  "maxColors": 12,
  "colors": {
   "k": "ink",
-  "s": "skin3",
-  "S": "skin3_lt",
-  "d": "skin3_dk",
+  "d": "skin_dk",
+  "s": "skin",
+  "S": "skin_lt",
   "h": "brown_dk",
   "H": "brown",
   "n": "green",
   "N": "forest",
+  "l": "lime",
   "w": "white",
-  "r": "red",
-  "R": "maroon",
-  "L": "scarlet"
+  "g": "silver",
+  "y": "yellow"
  },
- "parts": [
-  "parts.px"
- ],
+ "parts": [],
+ "pngParts": {
+  "s_block": "imported/s_block.png",
+  "s_dizzy": "imported/s_dizzy.png",
+  "s_dodgeL": "imported/s_dodgeL.png",
+  "s_dodgeR": "imported/s_dodgeR.png",
+  "s_down": "imported/s_down.png",
+  "s_duck": "imported/s_duck.png",
+  "s_guard2": "imported/s_guard2.png",
+  "s_hook": "imported/s_hook.png",
+  "s_hurt": "imported/s_hurt.png",
+  "s_idle0": "imported/s_idle0.png",
+  "s_idle1": "imported/s_idle1.png",
+  "s_jab0": "imported/s_jab0.png",
+  "s_jab1": "imported/s_jab1.png",
+  "s_tell": "imported/s_tell.png",
+  "s_upper": "imported/s_upper.png",
+  "s_victory": "imported/s_victory.png"
+ },
  "frames": {
   "idle_0": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      36
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      23
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_idle0",
      "at": [
       5,
-      38
+      13
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      28
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      18
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      38
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      35,
-      28
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      33,
-      18
-     ],
-     "flip": true
     }
    ]
   },
   "idle_1": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      37
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      24
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_idle1",
      "at": [
       5,
-      39
+      15
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      29
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      19
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      39
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      35,
-      29
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      33,
-      19
-     ],
-     "flip": true
-    }
-   ]
-  },
-  "block": {
-   "layers": [
-    {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      37
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      25
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      7,
-      38
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      33,
-      38
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      11,
-      30
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      30,
-      30
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      12,
-      20
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      24,
-      20
-     ],
-     "flip": true
     }
    ]
   },
   "jab_l": {
-   "cell": [
-    48,
-    96
-   ],
-   "pivot": [
-    24,
-    95
-   ],
    "layers": [
     {
-     "part": "leg",
+     "part": "s_jab0",
      "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      75
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      12,
-      60
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      47
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      62
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      35,
-      52
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      33,
-      42
-     ],
-     "flip": true
-    },
-    {
-     "part": "uarm",
-     "at": [
-      8,
-      60
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      11,
-      50
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      13,
-      41
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      15,
-      32
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      16,
-      23
-     ]
-    },
-    {
-     "part": "glove_s",
-     "at": [
-      14,
-      16
+      5,
+      13
      ]
     }
    ]
   },
   "jab_r": {
-   "cell": [
-    48,
-    96
-   ],
-   "pivot": [
-    24,
-    95
-   ],
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      75
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      10,
-      60
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      47
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_jab1",
      "at": [
       5,
-      62
+      13
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      52
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      42
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      33,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      30,
-      50
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      28,
-      41
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      26,
-      32
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      25,
-      23
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_s",
-     "at": [
-      24,
-      16
-     ],
-     "flip": true
     }
    ]
   },
   "body_l": {
-   "cell": [
-    48,
-    96
-   ],
-   "pivot": [
-    24,
-    95
-   ],
    "layers": [
     {
-     "part": "leg",
+     "part": "s_hook",
      "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      75
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      12,
-      62
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      50
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      62
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      35,
-      52
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      33,
-      42
-     ],
-     "flip": true
-    },
-    {
-     "part": "uarm",
-     "at": [
-      6,
-      62
-     ]
-    },
-    {
-     "part": "arm_h",
-     "at": [
-      9,
-      60
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      15,
-      50
-     ]
-    },
-    {
-     "part": "glove_s",
-     "at": [
-      14,
-      42
+      5,
+      13
      ]
     }
    ]
   },
   "body_r": {
-   "cell": [
-    48,
-    96
-   ],
-   "pivot": [
-    24,
-    95
-   ],
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      75
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      10,
-      62
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      50
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_hook",
      "at": [
       5,
-      62
+      13
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      52
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      42
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      34,
-      62
-     ],
-     "flip": true
-    },
-    {
-     "part": "arm_h",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      26,
-      50
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove_s",
-     "at": [
-      24,
-      42
-     ],
-     "flip": true
     }
    ]
   },
   "uppercut_0": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      40
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      29
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_tell",
      "at": [
       5,
-      40
+      9
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      30
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      20
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      36,
-      42
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      34,
-      50
-     ],
-     "flip": true
     }
    ]
   },
   "uppercut_1": {
-   "cell": [
-    48,
-    96
-   ],
-   "pivot": [
-    24,
-    95
-   ],
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      84
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      84
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      75
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      9,
-      58
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      15,
-      44
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_upper",
      "at": [
       5,
-      62
+      13
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      6,
-      52
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      3,
-      42
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      31,
-      58
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      27,
-      47
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      25,
-      38
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      23,
-      29
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      20,
-      19
-     ],
-     "flip": true
     }
    ]
   },
-  "dodge_l": {
+  "block": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      8,
-      37
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      10,
-      25
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      1,
-      40
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      2,
-      30
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      -1,
-      20
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      33,
-      39
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      33,
-      29
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      31,
-      19
-     ],
-     "flip": true
-    }
-   ]
-  },
-  "dodge_r": {
-   "layers": [
-    {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      14,
-      37
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      22,
-      25
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      7,
-      39
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      8,
-      29
-     ]
-    },
-    {
-     "part": "glove",
+     "part": "s_block",
      "at": [
       5,
-      19
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      39,
-      40
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      39,
-      30
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      37,
       20
-     ],
-     "flip": true
+     ]
     }
    ]
   },
   "duck": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      44
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      34
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      7,
-      50
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      8,
-      40
-     ]
-    },
-    {
-     "part": "glove",
+     "part": "s_duck",
      "at": [
       5,
-      30
+      9
      ]
-    },
+    }
+   ]
+  },
+  "dodge_l": {
+   "layers": [
     {
-     "part": "uarm",
+     "part": "s_dodgeL",
      "at": [
-      33,
-      50
-     ],
-     "flip": true
-    },
+      5,
+      20
+     ]
+    }
+   ]
+  },
+  "dodge_r": {
+   "layers": [
     {
-     "part": "farm",
+     "part": "s_dodgeR",
      "at": [
-      33,
-      40
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      31,
-      30
-     ],
-     "flip": true
+      5,
+      9
+     ]
     }
    ]
   },
   "hurt": {
    "layers": [
     {
-     "part": "leg",
+     "part": "s_hurt",
      "at": [
-      14,
-      60
+      5,
+      14
      ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      35
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      18,
-      20
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      4,
-      36
-     ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      2,
-      28
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      0,
-      20
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      36,
-      36
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      38,
-      28
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      36,
-      22
-     ],
-     "flip": true
     }
    ]
   },
   "tired": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      39
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      29
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_dizzy",
      "at": [
       5,
-      40
+      15
      ]
-    },
-    {
-     "part": "farm",
-     "at": [
-      4,
-      48
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      2,
-      52
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      40
-     ],
-     "flip": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      37,
-      48
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      34,
-      52
-     ],
-     "flip": true
     }
    ]
   },
   "down": {
    "layers": [
     {
-     "part": "torso",
+     "part": "s_down",
      "at": [
-      11,
-      52
+      5,
+      23
      ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      42
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      4,
-      52
-     ]
-    },
-    {
-     "part": "glove",
-     "at": [
-      0,
-      44
-     ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      36,
-      52
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      36,
-      44
-     ],
-     "flip": true
     }
    ]
   },
   "victory": {
    "layers": [
     {
-     "part": "leg",
-     "at": [
-      14,
-      60
-     ]
-    },
-    {
-     "part": "leg",
-     "at": [
-      25,
-      60
-     ],
-     "flip": true
-    },
-    {
-     "part": "shorts",
-     "at": [
-      12,
-      51
-     ]
-    },
-    {
-     "part": "torso",
-     "at": [
-      11,
-      36
-     ]
-    },
-    {
-     "part": "head",
-     "at": [
-      16,
-      23
-     ]
-    },
-    {
-     "part": "uarm",
+     "part": "s_victory",
      "at": [
       5,
-      30
-     ],
-     "flipY": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      4,
-      16
+      11
      ]
-    },
+    }
+   ]
+  },
+  "stance": {
+   "layers": [
     {
-     "part": "glove",
+     "part": "s_guard2",
      "at": [
-      2,
-      6
+      5,
+      13
      ]
-    },
-    {
-     "part": "uarm",
-     "at": [
-      35,
-      30
-     ],
-     "flip": true,
-     "flipY": true
-    },
-    {
-     "part": "farm",
-     "at": [
-      37,
-      16
-     ],
-     "flip": true
-    },
-    {
-     "part": "glove",
-     "at": [
-      34,
-      6
-     ],
-     "flip": true
     }
    ]
   }
  },
  "anims": {
-  "block": {
+  "idle": {
    "frames": [
     [
-     "block",
-     1
+     "idle_0",
+     22
+    ],
+    [
+     "idle_1",
+     22
     ]
-   ]
+   ],
+   "loop": true
   },
   "jab_l": {
    "frames": [
@@ -1519,6 +294,22 @@
     ]
    ]
   },
+  "block": {
+   "frames": [
+    [
+     "block",
+     1
+    ]
+   ]
+  },
+  "duck": {
+   "frames": [
+    [
+     "duck",
+     1
+    ]
+   ]
+  },
   "dodge_l": {
    "frames": [
     [
@@ -1531,14 +322,6 @@
    "frames": [
     [
      "dodge_r",
-     1
-    ]
-   ]
-  },
-  "duck": {
-   "frames": [
-    [
-     "duck",
      1
     ]
    ]
@@ -1575,18 +358,13 @@
     ]
    ]
   },
-  "idle": {
+  "stance": {
    "frames": [
     [
-     "idle_0",
-     24
-    ],
-    [
-     "idle_1",
-     24
+     "stance",
+     1
     ]
-   ],
-   "loop": true
+   ]
   }
  }
 }

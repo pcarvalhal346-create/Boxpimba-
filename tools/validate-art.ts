@@ -9,8 +9,8 @@ import { PNG } from 'pngjs';
 import { ROOT, composeFrame, findSheets, loadPalette, loadSheet } from './artlib';
 
 const KIND_CELLS: Partial<Record<string, [number, number]>> = {
-  opponent: [96, 128],
-  player: [48, 72],
+  opponent: [128, 128],
+  player: [128, 128],
   referee: [48, 96],
   portrait: [64, 64],
 };
