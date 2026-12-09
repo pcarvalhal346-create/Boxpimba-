@@ -1,433 +1,496 @@
 {
-"id": "fx",
-"kind": "fx",
-"cell": [
-24,
-24
-],
-"pivot": [
-12,
-12
-],
-"maxColors": 16,
-"colors": {
-"k": "ink",
-"K": "black",
-"n": "night",
-"w": "white",
-"y": "yellow",
-"Y": "mustard",
-"o": "orange",
-"c": "cyan",
-"g": "silver",
-"r": "red",
-"R": "maroon",
-"L": "scarlet",
-"l": "lime",
-"G": "green",
-"N": "forest"
-},
-"parts": [
-"fx.px"
-],
-"frames": {
-"hit0": {
-"cell": [
-24,
-24
-],
-"pivot": [
-12,
-12
-],
-"layers": [
-{
-"part": "hit0",
-"at": [
-0,
-0
-]
-}
-]
-},
-"hit1": {
-"cell": [
-24,
-24
-],
-"pivot": [
-12,
-12
-],
-"layers": [
-{
-"part": "hit1",
-"at": [
-0,
-0
-]
-}
-]
-},
-"hit2": {
-"cell": [
-24,
-24
-],
-"pivot": [
-12,
-12
-],
-"layers": [
-{
-"part": "hit2",
-"at": [
-0,
-0
-]
-}
-]
-},
-"block0": {
-"cell": [
-12,
-12
-],
-"pivot": [
-6,
-6
-],
-"layers": [
-{
-"part": "blk0",
-"at": [
-0,
-0
-]
-}
-]
-},
-"block1": {
-"cell": [
-12,
-12
-],
-"pivot": [
-6,
-6
-],
-"layers": [
-{
-"part": "blk1",
-"at": [
-0,
-0
-]
-}
-]
-},
-"sparkle0": {
-"cell": [
-9,
-9
-],
-"pivot": [
-4,
-4
-],
-"layers": [
-{
-"part": "spk0",
-"at": [
-0,
-0
-]
-}
-]
-},
-"sparkle1": {
-"cell": [
-9,
-9
-],
-"pivot": [
-4,
-4
-],
-"layers": [
-{
-"part": "spk1",
-"at": [
-0,
-0
-]
-}
-]
-},
-"star": {
-"cell": [
-9,
-9
-],
-"pivot": [
-4,
-4
-],
-"layers": [
-{
-"part": "star",
-"at": [
-0,
-0
-]
-}
-]
-},
-"star_empty": {
-"cell": [
-9,
-9
-],
-"pivot": [
-4,
-4
-],
-"layers": [
-{
-"part": "star_e",
-"at": [
-0,
-0
-]
-}
-]
-},
-"mini_star": {
-"cell": [
-5,
-5
-],
-"pivot": [
-2,
-2
-],
-"layers": [
-{
-"part": "mstar",
-"at": [
-0,
-0
-]
-}
-],
-"outline": "k"
-},
-"sweat": {
-"cell": [
-5,
-7
-],
-"pivot": [
-2,
-3
-],
-"layers": [
-{
-"part": "sweat",
-"at": [
-0,
-0
-]
-}
-]
-},
-"dust0": {
-"cell": [
-16,
-7
-],
-"pivot": [
-8,
-6
-],
-"layers": [
-{
-"part": "dust0",
-"at": [
-0,
-0
-]
-}
-]
-},
-"dust1": {
-"cell": [
-16,
-7
-],
-"pivot": [
-8,
-6
-],
-"layers": [
-{
-"part": "dust1",
-"at": [
-0,
-0
-]
-}
-]
-},
-"glove": {
-"cell": [
-9,
-9
-],
-"pivot": [
-4,
-4
-],
-"layers": [
-{
-"part": "glove",
-"at": [
-0,
-0
-]
-}
-]
-},
-"bar_p": {
-"cell": [
-3,
-5
-],
-"pivot": [
-0,
-0
-],
-"layers": [
-{
-"part": "bar_p",
-"at": [
-0,
-0
-]
-}
-]
-},
-"bar_o": {
-"cell": [
-3,
-5
-],
-"pivot": [
-0,
-0
-],
-"layers": [
-{
-"part": "bar_o",
-"at": [
-0,
-0
-]
-}
-]
-},
-"bar_e": {
-"cell": [
-3,
-5
-],
-"pivot": [
-0,
-0
-],
-"layers": [
-{
-"part": "bar_e",
-"at": [
-0,
-0
-]
-}
-]
-},
-"bell": {
-"cell": [
-10,
-9
-],
-"pivot": [
-5,
-4
-],
-"layers": [
-{
-"part": "bell",
-"at": [
-0,
-0
-]
-}
-]
-}
-},
-"anims": {
-"hit": {
-"frames": [
-[
-"hit0",
-3
-],
-[
-"hit1",
-4
-],
-[
-"hit2",
-5
-]
-]
-},
-"block": {
-"frames": [
-[
-"block0",
-4
-],
-[
-"block1",
-4
-]
-]
-},
-"sparkle": {
-"frames": [
-[
-"sparkle0",
-4
-],
-[
-"sparkle1",
-4
-]
-],
-"loop": true
-},
-"dust": {
-"frames": [
-[
-"dust0",
-8
-],
-[
-"dust1",
-10
-]
-]
-}
-}
+ "id": "fx",
+ "kind": "fx",
+ "cell": [
+  24,
+  24
+ ],
+ "pivot": [
+  12,
+  12
+ ],
+ "maxColors": 16,
+ "colors": {
+  "k": "ink",
+  "K": "black",
+  "n": "night",
+  "w": "white",
+  "y": "yellow",
+  "Y": "mustard",
+  "o": "orange",
+  "c": "cyan",
+  "g": "silver",
+  "r": "red",
+  "R": "maroon",
+  "L": "scarlet",
+  "l": "lime",
+  "G": "green",
+  "N": "forest"
+ },
+ "parts": [
+  "fx.px"
+ ],
+ "frames": {
+  "hit0": {
+   "cell": [
+    24,
+    24
+   ],
+   "pivot": [
+    12,
+    12
+   ],
+   "layers": [
+    {
+     "part": "hit0",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "hit1": {
+   "cell": [
+    24,
+    24
+   ],
+   "pivot": [
+    12,
+    12
+   ],
+   "layers": [
+    {
+     "part": "hit1",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "hit2": {
+   "cell": [
+    24,
+    24
+   ],
+   "pivot": [
+    12,
+    12
+   ],
+   "layers": [
+    {
+     "part": "hit2",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "block0": {
+   "cell": [
+    12,
+    12
+   ],
+   "pivot": [
+    6,
+    6
+   ],
+   "layers": [
+    {
+     "part": "blk0",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "block1": {
+   "cell": [
+    12,
+    12
+   ],
+   "pivot": [
+    6,
+    6
+   ],
+   "layers": [
+    {
+     "part": "blk1",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "sparkle0": {
+   "cell": [
+    9,
+    9
+   ],
+   "pivot": [
+    4,
+    4
+   ],
+   "layers": [
+    {
+     "part": "spk0",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "sparkle1": {
+   "cell": [
+    9,
+    9
+   ],
+   "pivot": [
+    4,
+    4
+   ],
+   "layers": [
+    {
+     "part": "spk1",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "star": {
+   "cell": [
+    9,
+    9
+   ],
+   "pivot": [
+    4,
+    4
+   ],
+   "layers": [
+    {
+     "part": "star",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "star_empty": {
+   "cell": [
+    9,
+    9
+   ],
+   "pivot": [
+    4,
+    4
+   ],
+   "layers": [
+    {
+     "part": "star_e",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "mini_star": {
+   "cell": [
+    5,
+    5
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "layers": [
+    {
+     "part": "mstar",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ],
+   "outline": "k"
+  },
+  "sweat": {
+   "cell": [
+    5,
+    7
+   ],
+   "pivot": [
+    2,
+    3
+   ],
+   "layers": [
+    {
+     "part": "sweat",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "dust0": {
+   "cell": [
+    16,
+    7
+   ],
+   "pivot": [
+    8,
+    6
+   ],
+   "layers": [
+    {
+     "part": "dust0",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "dust1": {
+   "cell": [
+    16,
+    7
+   ],
+   "pivot": [
+    8,
+    6
+   ],
+   "layers": [
+    {
+     "part": "dust1",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "glove": {
+   "cell": [
+    9,
+    9
+   ],
+   "pivot": [
+    4,
+    4
+   ],
+   "layers": [
+    {
+     "part": "glove",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "bar_p": {
+   "cell": [
+    3,
+    5
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "part": "bar_p",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "bar_o": {
+   "cell": [
+    3,
+    5
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "part": "bar_o",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "bar_e": {
+   "cell": [
+    3,
+    5
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "part": "bar_e",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "bell": {
+   "cell": [
+    10,
+    9
+   ],
+   "pivot": [
+    5,
+    4
+   ],
+   "layers": [
+    {
+     "part": "bell",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "solid_k": {
+   "cell": [
+    4,
+    4
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "rect": [
+      0,
+      0,
+      4,
+      4
+     ],
+     "c": "k"
+    }
+   ]
+  },
+  "solid_n": {
+   "cell": [
+    4,
+    4
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "rect": [
+      0,
+      0,
+      4,
+      4
+     ],
+     "c": "n"
+    }
+   ]
+  },
+  "solid_w": {
+   "cell": [
+    4,
+    4
+   ],
+   "pivot": [
+    0,
+    0
+   ],
+   "layers": [
+    {
+     "rect": [
+      0,
+      0,
+      4,
+      4
+     ],
+     "c": "w"
+    }
+   ]
+  }
+ },
+ "anims": {
+  "hit": {
+   "frames": [
+    [
+     "hit0",
+     3
+    ],
+    [
+     "hit1",
+     4
+    ],
+    [
+     "hit2",
+     5
+    ]
+   ]
+  },
+  "block": {
+   "frames": [
+    [
+     "block0",
+     4
+    ],
+    [
+     "block1",
+     4
+    ]
+   ]
+  },
+  "sparkle": {
+   "frames": [
+    [
+     "sparkle0",
+     4
+    ],
+    [
+     "sparkle1",
+     4
+    ]
+   ],
+   "loop": true
+  },
+  "dust": {
+   "frames": [
+    [
+     "dust0",
+     8
+    ],
+    [
+     "dust1",
+     10
+    ]
+   ]
+  }
+ }
 }

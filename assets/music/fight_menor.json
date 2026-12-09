@@ -1,0 +1,36 @@
+{
+ "id": "fight_menor",
+ "bpm": 150,
+ "rpb": 4,
+ "loop": true,
+ "duty": [
+  0.25,
+  0.125
+ ],
+ "vol": {
+  "p1": 0.22,
+  "p2": 0.09,
+  "tri": 0.32,
+  "noise": 0.28
+ },
+ "patterns": {
+  "A": {
+   "p1": "A4 . . C5 . E5 . . D5 . C5 . A4 . - . F4 . A4 . C5 . . . D5 . C5 . A4 . F4 . G4 . . B4 . D5 . . E5 . D5 . B4 . G4 . E5 . . . G#4 . B4 . E5 . D5 . C5 . B4 .",
+   "p2": "A3 C4 E4 C4 A3 C4 E4 C4 A3 C4 E4 C4 A3 C4 E4 C4 F3 A3 C4 A3 F3 A3 C4 A3 F3 A3 C4 A3 F3 A3 C4 A3 G3 B3 D4 B3 G3 B3 D4 B3 G3 B3 D4 B3 G3 B3 D4 B3 E3 G#3 B3 G#3 E3 G#3 B3 G#3 E3 G#3 B3 G#3 E3 G#3 B3 G#3",
+   "tri": "A2 . A3 . A2 . A3 . A2 . A3 . A2 . A3 . F2 . F3 . F2 . F3 . F2 . F3 . F2 . F3 . G2 . G3 . G2 . G3 . G2 . G3 . G2 . G3 . E2 . E3 . E2 . E3 . E2 . E3 . E2 . E3 .",
+   "noise": "k . h . s . h . k . h k s . h h k . h . s . h . k . h k s . h h k . h . s . h . k . h k s . h h k . h . s . h . k k h . s . s s"
+  },
+  "B": {
+   "p1": "D5 . F5 . A5 . . . G5 . F5 . E5 . D5 . C5 . E5 . A5 . . . G5 . E5 . C5 . . . F5 . E5 . D5 . C5 . D5 . . . A4 . . . B4 . C5 . D5 . E5 . G#5 . . . E5 . - .",
+   "p2": "D4 F4 A4 F4 D4 F4 A4 F4 D4 F4 A4 F4 D4 F4 A4 F4 A3 C4 E4 C4 A3 C4 E4 C4 A3 C4 E4 C4 A3 C4 E4 C4 F3 A3 C4 A3 F3 A3 C4 A3 F3 A3 C4 A3 F3 A3 C4 A3 E3 G#3 B3 G#3 E3 G#3 B3 G#3 E3 G#3 B3 G#3 E3 G#3 B3 G#3",
+   "tri": "D2 . D3 . D2 . D3 . D2 . D3 . D2 . D3 . A2 . A3 . A2 . A3 . A2 . A3 . A2 . A3 . F2 . F3 . F2 . F3 . F2 . F3 . F2 . F3 . E2 . E3 . E2 . E3 . E2 . E3 . E2 . E3 .",
+   "noise": "k . h . s . h . k . h k s . h h k . h . s . h . k . h k s . h h k . h . s . h . k . h k s . h h k . h . s . h . k k h . s . s s"
+  }
+ },
+ "order": [
+  "A",
+  "A",
+  "B",
+  "A"
+ ]
+}
