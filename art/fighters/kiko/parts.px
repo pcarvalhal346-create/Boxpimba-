@@ -1,0 +1,114 @@
+# Kiko Rocha — player, seen from behind. Hand-authored.
+@part head mirror
+...kkkkk
+.kkhhhhh
+.khhhhHH
+khhhHHhh
+khhhhhhh
+khhhhhhh
+kshhhhhh
+ksdhhhhh
+ksdhhhhh
+.kdkhhhh
+..kdhhhh
+..kdssss
+...kdsss
+
+@part torso mirror
+........kdsss
+.....kkkdssss
+...kkdsssssss
+.kkdssssSssss
+kdsssssSSssss
+kdssssSSssssd
+kdssddssssssd
+kdsssdssssssd
+kdsssdssssssd
+.kdsssddssssd
+.kdsssssssssd
+.kdsssssssssd
+.kdsssssssssd
+..kdssssssssd
+..kdsssssssss
+..kddssssssss
+
+@part shorts mirror
+kkkkkkkkkkkk
+kwwwwwwwwwww
+kNNNNNNNNNNN
+knwnnnnnnnnn
+knwnnnnnnnnn
+knwnnnnnnnNn
+knwnnnnnnnnN
+knwnnnnnnnkk
+kkkkkkkkkk..
+
+@part leg
+kdsssssk.
+kdssssSk.
+kdssssSk.
+.kdsssSk.
+.kdsssk..
+.kdsssk..
+.kdsssk..
+.kdssSk..
+.kwwwwk..
+kwwwwwwk.
+kwwwwwwwk
+kkkkkkkkk
+
+@part glove
+..kkkkkkkk..
+.kLrrrrrrrk.
+kLrrrrrrrrrk
+krrrrrrrrrrk
+krrrrrrrrrrk
+krrrrrrrrrRk
+kRrrrrrrrrRk
+kRRrrrrrrRRk
+.kRRRRRRRRk.
+..kwwwwwwk..
+..kwwwwwwk..
+..kkkkkkkk..
+
+@part glove_s
+..kkkkkk..
+.kLrrrrrk.
+kLrrrrrrrk
+krrrrrrrRk
+kRrrrrrrRk
+.kRRRRRRk.
+..kwwwwk..
+..kkkkkk..
+
+@part farm
+.kkkkk.
+kdsssSk
+kdsssSk
+kdsssSk
+kdsssSk
+kdsssSk
+kdssssk
+kdssssk
+kddsssk
+.kdddk.
+..kkk..
+
+@part uarm
+.kkkkk..
+kdssSSk.
+kdsssSk.
+kdsssSk.
+kdssssk.
+kdssssk.
+.kdsssk.
+.kdssk..
+..kkk...
+
+@part arm_h
+..kkkkkkkkkkk.
+.kdsssssSSSSk.
+kdsssssssssssk
+kddsssssssssk.
+.kkddddddddk..
+...kkkkkkkk...
