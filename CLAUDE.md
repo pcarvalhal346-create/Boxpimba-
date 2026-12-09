@@ -12,6 +12,22 @@ Idioma do jogo e da documentação: **Português de Portugal** (pt-PT). Código,
 
 ---
 
+## ADENDA 1 — 2026-12-09 (pedido explícito do utilizador; prevalece sobre as secções indicadas)
+
+1. **Orientação e perspetiva** (substitui IV.1, V.1 disposição, VIII.1 resolução/perspetiva, VIII.2 células de lutadores):
+   o combate é **lado a lado em vista lateral, com o telemóvel na horizontal (landscape)**. O Kiko está à esquerda virado
+   para a direita; o adversário à direita (sprite espelhado). Resolução virtual da arena: **altura 180 px, largura 320–400 px**
+   (consoante o aspeto do ecrã), HUD integrado nos ~26 px superiores. Em retrato num telemóvel mostra-se o overlay
+   "Roda o dispositivo". Controlos: cluster de defesa no polegar esquerdo, socos no polegar direito, uppercut ★ ao centro-baixo;
+   os botões sobrepõem apenas os cantos inferiores (chão/apron), nunca o corpo dos lutadores.
+2. **Sprites dos lutadores**: o utilizador forneceu folhas de sprites pintadas (`art/sources/user_*.png`), que são a base
+   oficial do Kiko e do Tozé. São convertidas pela pipeline VIII.3 opção 1 (`tools/import-image.ts`: redução por média de área,
+   quantização à paleta mestre, limpeza, selout) e revistas em preview. Célula de lutador: 128×128, pivô (64,127).
+   O cabelo do Kiko é recolorido para castanho (evitar semelhança com personagens existentes).
+3. Tudo o resto do CLAUDE.md mantém-se (mecânicas, simulação pura, determinismo, testes, honestidade).
+
+---
+
 ## Índice
 
 - Parte I — Análise do original (o que estudar, o que preservar, o que reinventar)

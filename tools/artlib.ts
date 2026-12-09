@@ -218,7 +218,7 @@ function drawPart(
     for (let x = 0; x < part.w; x++) {
       let ch = row[x] ?? '.';
       if (ch === '.' || ch === ' ') continue;
-      if (remap && remap[ch]) ch = remap[ch];
+      if (remap && remap[ch]) ch = remap[ch]!;
       const dx = flip ? part.w - 1 - x : x;
       const dy = flipY ? part.h - 1 - y : y;
       // integer block scale for chunky title glyphs (authored at 1x, still 1 texel = 1 arena pixel)
