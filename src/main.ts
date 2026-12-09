@@ -1,5 +1,6 @@
 import './styles.css';
 import { Game } from './ui/Game';
+import { registerServiceWorker } from './platform/Pwa';
 
 const params = new URLSearchParams(location.search);
 const testMode = params.get('test') === '1';
@@ -18,3 +19,5 @@ void game.boot().catch((err: unknown) => {
   console.error(err);
   root.querySelector('#ui')!.textContent = 'Erro ao carregar o jogo.';
 });
+
+registerServiceWorker((apply) => game.notifyUpdate(apply));

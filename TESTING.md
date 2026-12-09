@@ -4,6 +4,7 @@
 |---|---|---|---|---|---|---|
 | 2026-12-09 | (vertical slice) | unidade + simulação (Vitest) | Node | 29/29 | bot perfeito não chegava ao segredo | bot passou a ganhar estrelas com contra-ataques à Panelada |
 | 2026-12-09 | (vertical slice) | Playwright-emulação (Chromium) | Pixel 7 915×412, iPhone 15 852×393, iPhone SE 667×375, Galaxy S9+ 740×360, tablet 1180×820 | 35/35 | arena preta (culling + cor dupla); botões a tapar o Tozé no SE; UI do tablet sobre os lutadores; reticências sem glifo | DoubleSide + sem gestão de cor; lutadores a ±46 px e botões compactos com margem tátil; arena encostada ao topo; "..." |
+| 2026-12-09 | (PWA + arte) | Playwright-emulação | 5 perfis landscape + PWA (manifest, SW, offline) | 37/37 (+8 PWA ignorados noutros perfis) | luva do Tozé cortada no `down` (relatado pelo utilizador); também `upper`, `hurt`, `victory` de ambos cortados no topo: a folha original não respeita a grelha | importador segmenta componentes na folha inteira e atribui-os à célula dona; margem de 140 px; todos os fotogramas verificados sem tocar nas bordas |
 | 2026-12-09 | (vertical slice) | Playwright-emulação | retrato 390×844 | overlay "Roda o telemóvel" visível | — | — |
 
 ## Medições

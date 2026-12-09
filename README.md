@@ -27,7 +27,7 @@ Centro: ★ UPPER (precisa de estrelas). Modo canhoto nas definições.
 
 ## Deploy estático
 `npm run build` e publicar `dist/` em qualquer alojamento estático (base relativa `./`).
-PWA/offline: ainda não implementado (Fase 2).
+PWA: manifest + Service Worker gerado no build (`dist/sw.js`); funciona offline após a primeira visita. Ícones: `npx tsx tools/build-icons.ts`.
 
 ## Capacitor (futuro)
 O build não depende de servidor. Quando for altura: `npm i -D @capacitor/cli && npx cap init BOXPIMBA pt.boxpimba.app --web-dir=dist`,

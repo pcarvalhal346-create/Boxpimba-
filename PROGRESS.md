@@ -34,7 +34,11 @@
 - Fullscreen/orientation lock só funcionam em Android/PWA; iOS Safari não tem Vibration API (háptica ignorada).
 - Cartaz pré-combate usa um fotograma do atlas como retrato (não há retrato 64×64 dedicado).
 
+### Atualização (mesma data)
+- PWA: manifest, ícones pixel art (192/512/maskable/180), Service Worker próprio com precache e cache-first, aviso de nova versão fora do combate; teste offline em Playwright verde.
+- Corrigidos sprites cortados (luvas/cabeças que atravessavam a grelha da folha original) — `tools/import-image.ts` modo `segment`.
+
 ### Próximos passos
 1. Árbitro Sr. Fausto (arte pixel + entrar/contar/levantar braço) e poses extra de antecipação para o Tozé.
-2. Fase 2: PWA (manifest, SW, ícones, offline), tutorial, editor de layout.
+2. Fase 2: tutorial, editor de layout, mapa de carreira.
 3. Fase 3: Brigitte "Baguette" Lavoie (fintas).

@@ -34,6 +34,14 @@ interface ImportSpec {
   /** grid: [cols, rows] of the source sheet; crops reference cells by [col,row] */
   grid?: [number, number];
   crops: Record<string, { cell?: [number, number]; box?: [number, number, number, number]; recolor?: Recolor[] }>;
+  /**
+   * segment: sprites in painted sheets often cross the grid lines (a glove reaching into the next
+   * cell). With segment on, connected components are labelled on the whole sheet and each one
+   * belongs to the cell holding most of its pixels; crops grow by `margin` source px on every side
+   * so overflowing parts are kept and neighbours' parts are excluded.
+   */
+  segment?: boolean;
+  margin?: number;
   outDir: string;
   /** pixels darker than this luminance (0..1) become the outline colour (clean, single dark tone) */
   darkToOutline?: number;
@@ -96,14 +104,69 @@ function nearest(r: number, g: number, b: number) {
   return best;
 }
 
-function processCrop(name: string, box: [number, number, number, number], extra: Recolor[]) {
+// ---- whole-sheet component labelling (segment mode)
+let labels: Int32Array | null = null;
+let owner: number[] = [];
+function labelSheet(cols: number, rows: number): void {
+  const W = src.width,
+    H = src.height;
+  labels = new Int32Array(W * H).fill(-1);
+  const counts: Map<number, number>[] = [];
+  let next = 0;
+  const stack: number[] = [];
+  for (let i = 0; i < W * H; i++) {
+    if (labels[i] !== -1 || src.data[i * 4 + 3]! < spec.alphaThreshold) continue;
+    const id = next++;
+    const cc = new Map<number, number>();
+    counts.push(cc);
+    labels[i] = id;
+    stack.push(i);
+    while (stack.length) {
+      const j = stack.pop()!;
+      const x = j % W,
+        y = (j / W) | 0;
+      const cell = Math.min(cols - 1, Math.floor((x / W) * cols)) + Math.min(rows - 1, Math.floor((y / H) * rows)) * cols;
+      cc.set(cell, (cc.get(cell) ?? 0) + 1);
+      for (const k of [j - 1, j + 1, j - W, j + W]) {
+        if (k < 0 || k >= W * H) continue;
+        if ((k === j - 1 && x === 0) || (k === j + 1 && x === W - 1)) continue;
+        if (labels[k] === -1 && src.data[k * 4 + 3]! >= spec.alphaThreshold) {
+          labels[k] = id;
+          stack.push(k);
+        }
+      }
+    }
+  }
+  owner = counts.map((cc) => {
+    let best = -1,
+      bn = -1;
+    for (const [c, n] of cc) if (n > bn) [best, bn] = [c, n];
+    return best;
+  });
+}
+
+/** alpha of an absolute source pixel for a crop owned by `cellIdx` (-1 = no ownership filter) */
+function srcIndex(x: number, y: number, cellIdx: number): number {
+  if (x < 0 || y < 0 || x >= src.width || y >= src.height) return -1;
+  const i = y * src.width + x;
+  if (cellIdx >= 0 && labels) {
+    const l = labels[i]!;
+    if (l < 0 || owner[l] !== cellIdx) return -1;
+  }
+  return i * 4;
+}
+
+function processCrop(name: string, box: [number, number, number, number], extra: Recolor[], cellIdx = -1) {
   const [bx, by, bw, bh] = box;
   // 1) binary alpha bbox inside the crop
   let x0 = bw,
     y0 = bh,
     x1 = -1,
     y1 = -1;
-  const A = (x: number, y: number) => src.data[((by + y) * src.width + bx + x) * 4 + 3]!;
+  const A = (x: number, y: number) => {
+    const i = srcIndex(bx + x, by + y, cellIdx);
+    return i < 0 ? 0 : src.data[i + 3]!;
+  };
   for (let y = 0; y < bh; y++)
     for (let x = 0; x < bw; x++)
       if (A(x, y) >= spec.alphaThreshold) {
@@ -138,8 +201,8 @@ function processCrop(name: string, box: [number, number, number, number], extra:
         for (let sx = sx0; sx < Math.max(sx1, sx0 + 1); sx++) {
           if (sx >= bw || sy >= bh) continue;
           n++;
-          const i = ((by + sy) * src.width + bx + sx) * 4;
-          const a = src.data[i + 3]!;
+          const i = srcIndex(bx + sx, by + sy, cellIdx);
+          const a = i < 0 ? 0 : src.data[i + 3]!;
           if (a < spec.alphaThreshold) continue;
           cover++;
           r += src.data[i]!;
@@ -265,13 +328,17 @@ function processCrop(name: string, box: [number, number, number, number], extra:
   console.log(`  ${name}: ${ow}x${oh}`);
 }
 
+if (spec.segment && spec.grid) labelSheet(spec.grid[0], spec.grid[1]);
 for (const [name, c] of Object.entries(spec.crops)) {
   let box = c.box;
+  let cellIdx = -1;
   if (!box && c.cell && spec.grid) {
     const cw = src.width / spec.grid[0],
       ch = src.height / spec.grid[1];
-    box = [Math.round(c.cell[0] * cw), Math.round(c.cell[1] * ch), Math.round(cw), Math.round(ch)];
+    const m = spec.segment ? (spec.margin ?? 0) : 0;
+    box = [Math.round(c.cell[0] * cw) - m, Math.round(c.cell[1] * ch) - m, Math.round(cw) + 2 * m, Math.round(ch) + 2 * m];
+    if (spec.segment) cellIdx = c.cell[0] + c.cell[1] * spec.grid[0];
   }
   if (!box) throw new Error(`${name}: needs box or cell`);
-  processCrop(name, box, c.recolor ?? []);
+  processCrop(name, box, c.recolor ?? [], cellIdx);
 }

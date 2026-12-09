@@ -1,17 +1,145 @@
 {
-  "source": "art/sources/user_player_front.png",
-  "scale": 0.38,
-  "alphaThreshold": 150,
-  "grid": [4, 4],
-  "outDir": "imported",
-  "outlineColor": "ink",
-  "darkToOutline": 0.12,
-  "palette": ["ink", "skin_dk", "skin", "skin_lt", "brown_dk", "brown", "green", "forest", "lime", "white", "silver", "yellow"],
-  "recolor": [{ "hue": [215, 300], "minSat": 0.12, "maxVal": 0.75, "region": [0, 0, 1, 0.45], "toHue": 24, "satScale": 1.3, "valScale": 1.15 }],
-  "crops": {
-    "s_idle0": { "cell": [0, 0] }, "s_idle1": { "cell": [1, 0] }, "s_guard2": { "cell": [2, 0] }, "s_tell": { "cell": [3, 0] },
-    "s_jab0": { "cell": [0, 1] }, "s_jab1": { "cell": [1, 1] }, "s_hook": { "cell": [2, 1] }, "s_upper": { "cell": [3, 1] },
-    "s_block": { "cell": [0, 2] }, "s_duck": { "cell": [1, 2] }, "s_dodgeL": { "cell": [2, 2] }, "s_dodgeR": { "cell": [3, 2] },
-    "s_hurt": { "cell": [0, 3] }, "s_dizzy": { "cell": [1, 3] }, "s_down": { "cell": [2, 3] }, "s_victory": { "cell": [3, 3] }
+ "source": "art/sources/user_player_front.png",
+ "scale": 0.38,
+ "alphaThreshold": 150,
+ "grid": [
+  4,
+  4
+ ],
+ "outDir": "imported",
+ "outlineColor": "ink",
+ "darkToOutline": 0.12,
+ "palette": [
+  "ink",
+  "skin_dk",
+  "skin",
+  "skin_lt",
+  "brown_dk",
+  "brown",
+  "green",
+  "forest",
+  "lime",
+  "white",
+  "silver",
+  "yellow"
+ ],
+ "recolor": [
+  {
+   "hue": [
+    215,
+    300
+   ],
+   "minSat": 0.12,
+   "maxVal": 0.75,
+   "region": [
+    0,
+    0,
+    1,
+    0.45
+   ],
+   "toHue": 24,
+   "satScale": 1.3,
+   "valScale": 1.15
   }
+ ],
+ "crops": {
+  "s_idle0": {
+   "cell": [
+    0,
+    0
+   ]
+  },
+  "s_idle1": {
+   "cell": [
+    1,
+    0
+   ]
+  },
+  "s_guard2": {
+   "cell": [
+    2,
+    0
+   ]
+  },
+  "s_tell": {
+   "cell": [
+    3,
+    0
+   ]
+  },
+  "s_jab0": {
+   "cell": [
+    0,
+    1
+   ]
+  },
+  "s_jab1": {
+   "cell": [
+    1,
+    1
+   ]
+  },
+  "s_hook": {
+   "cell": [
+    2,
+    1
+   ]
+  },
+  "s_upper": {
+   "cell": [
+    3,
+    1
+   ]
+  },
+  "s_block": {
+   "cell": [
+    0,
+    2
+   ]
+  },
+  "s_duck": {
+   "cell": [
+    1,
+    2
+   ]
+  },
+  "s_dodgeL": {
+   "cell": [
+    2,
+    2
+   ]
+  },
+  "s_dodgeR": {
+   "cell": [
+    3,
+    2
+   ]
+  },
+  "s_hurt": {
+   "cell": [
+    0,
+    3
+   ]
+  },
+  "s_dizzy": {
+   "cell": [
+    1,
+    3
+   ]
+  },
+  "s_down": {
+   "cell": [
+    2,
+    3
+   ]
+  },
+  "s_victory": {
+   "cell": [
+    3,
+    3
+   ]
+  }
+ },
+ "segment": true,
+ "margin": 140
 }

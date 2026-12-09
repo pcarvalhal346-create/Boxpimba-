@@ -233,3 +233,8 @@ input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--gold); }
   .screen { gap: 8px; }
   .btn { min-height: 40px; padding: 10px 14px; }
 }
+.toast {
+  position: absolute; left: 50%; bottom: calc(var(--sab) + 12px); transform: translateX(-50%); z-index: 20;
+  display: flex; gap: 12px; align-items: center; font-size: 9px; background: #28203c; padding: 8px 12px;
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--purple);
+}

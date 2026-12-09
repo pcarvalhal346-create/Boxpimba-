@@ -36,7 +36,7 @@ Critério de aceitação geral: Parte XV do CLAUDE.md.
 - [ ] Editor de layout dos controlos (arrastar clusters)
 - [ ] Tutorial interativo (10 lições com Mestre Albano)
 - [ ] Mapa de carreira, cinturões
-- [ ] PWA: manifest, Service Worker (precache, offline), ícones, aviso de nova versão
+- [x] PWA: manifest, Service Worker (precache, offline), ícones, aviso de nova versão (instalação real não testada em dispositivo)
 - [ ] Retratos 64×64 dedicados (hoje o cartaz usa um fotograma do atlas)
 
 ## Fases 3–8

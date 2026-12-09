@@ -718,6 +718,20 @@ export class Game {
     );
   }
 
+  /** "new version" toast — never during a fight (CLAUDE.md XII) */
+  notifyUpdate(apply: () => void): void {
+    const showToast = (): void => {
+      if (this.screen === 'fight' || this.screen === 'between' || this.screen === 'pause') {
+        setTimeout(showToast, 5000);
+        return;
+      }
+      const toast = h('div', { class: 'toast', 'data-testid': 'update-toast' }, STR.newVersion, ' ');
+      toast.append(button(STR.reload, apply, 'small gold'));
+      this.ui.appendChild(toast);
+    };
+    showToast();
+  }
+
   testHooks(): TestHooks {
     return {
       game: this,

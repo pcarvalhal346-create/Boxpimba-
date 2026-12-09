@@ -2,7 +2,7 @@ import type { Fight } from '../combat/Fight';
 import type { SimEvent } from '../combat/events';
 import { PLAYER } from '../data/player';
 import { STR } from '../data/strings.pt-PT';
-import { BLOCK, DUST, Effects, HIT, MINI_STAR, SPARKLE, STAR } from '../effects/Effects';
+import { BLOCK, DUST, Effects, HIT, SPARKLE, STAR } from '../effects/Effects';
 import type { AtlasStore } from './Atlas';
 import { drawText } from './BitmapFont';
 import { ARENA_H, type Renderer } from './Renderer';
@@ -392,14 +392,7 @@ export class FightView {
     b.begin();
     if (f) {
       if (this.sparkle > 0) b.draw(SPARKLE[(18 - this.sparkle) >> 2]!, this.oX() - 14 + sx, HEAD_Y - 14 + sy);
-      if (f.oState === 'stunned' || f.oState === 'defeat') {
-        const cx = this.oX() + 4 + sx,
-          cy = HEAD_Y - 22 + sy;
-        for (let i = 0; i < 3; i++) {
-          const a = this.t / 9 + (i * Math.PI * 2) / 3;
-          b.draw(MINI_STAR[0], cx + Math.round(Math.cos(a) * 12), cy + Math.round(Math.sin(a) * 4));
-        }
-      }
+      // dizzy stars are part of the 'stunned' pose itself (user sheet), no extra overlay
     }
     ex.draw(b, sx, sy);
     b.end();
