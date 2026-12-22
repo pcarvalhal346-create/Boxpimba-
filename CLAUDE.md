@@ -13,6 +13,7 @@ Interface e documentação em português de Portugal; código e comentários em 
 | `npm run sim -- pace 40` | simulações de equilíbrio com o bot |
 | `node tools/perf.mjs` | auditoria de desempenho (precisa de `npm run preview`) |
 | `npm run icons`, `node tools/store-shots.mjs` | ícones e imagens da loja (precisam de `npm run dev`) |
+| `node tools/single-file.mjs saida.html` | junta `dist/` num só ficheiro HTML, para testar no iPhone |
 | `npm run android:sync` | build e cópia para `android/` (Node 24+) |
 
 ## Regras de arquitetura
@@ -36,7 +37,7 @@ Interface e documentação em português de Portugal; código e comentários em 
 
 ## Como acrescentar
 
-- **Melhoria:** entrada em `upgrades/catalog.ts` um teste em `tests/unit/upgrades.test.ts` e a sua peça em `rendering/paddleParts.ts`, sempre abaixo da superfície de ressalto.
+- **Melhoria:** entrada em `upgrades/catalog.ts`, um teste em `tests/unit/upgrades.test.ts` e a sua peça em `rendering/paddleParts.ts`, sempre abaixo da superfície de ressalto.
 - **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts`.
 - **Bioma:** `levels/biomes.ts`, aspeto em `config/visuals.ts`, fundo em `ArenaView.ts`, ambiente em `audio/Sound.ts`.
 - **Formato de gravação:** subir `SAVE_VERSION` e escrever a migração. Nunca mudar o significado de um campo existente.

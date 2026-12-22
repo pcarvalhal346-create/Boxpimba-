@@ -388,7 +388,7 @@ export class Game implements UiHost {
     this.renderer.resize(innerWidth, innerHeight, { top: px(css.paddingTop) + HUD_HEIGHT, bottom: px(css.paddingBottom) });
     this.view.arena.resize(this.renderer.aspect);
     this.connectMirror();
-    // Halfway down the screen, whatever its shape
-    this.view.hero.y = this.renderer.toArenaY(innerHeight * 0.5);
+    // Between the title and the buttons, whatever the screen's shape
+    this.view.hero.y = this.renderer.toArenaY(innerHeight * 0.55);
   }
 }

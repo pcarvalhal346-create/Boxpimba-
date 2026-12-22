@@ -11,7 +11,7 @@ try {
   if ('Capacitor' in window && (window.Capacitor as { isNativePlatform?: () => boolean }).isNativePlatform?.()) {
     // The APK already ships every file: a service worker would only risk serving stale ones after an update
     void import('./core/android').then((m) => m.connect(game));
-  } else registerSW({ immediate: true });
+  } else if (window.self === window.top) registerSW({ immediate: true }); // embedded pages may not register one
   // Test and profiling hook: only with ?debug in the address
   if (new URLSearchParams(location.search).has('debug')) void import('./core/debug').then((m) => m.expose(game));
 } catch (error) {
