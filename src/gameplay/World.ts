@@ -6,7 +6,7 @@ import { newHit, sweepBox, sweepCircle, type Hit } from '../physics/sweep';
 import type { LevelSpec } from '../levels/types';
 import { createBoss } from '../bosses';
 import type { Boss, BossPart } from '../bosses/Boss';
-import { Build } from '../upgrades/Build';
+import type { Build } from '../upgrades/Build';
 import type { Stats } from '../upgrades/stats';
 import { clamp } from '../utils/math';
 import { Rng } from '../utils/rng';
@@ -637,9 +637,9 @@ export class World {
     };
     const r = b.radius;
 
-    if (dx < 0 && b.x + dx < ARENA.left + r) this.plane((ARENA.left + r - b.x) / dx, 1, 0), take('wall', 0);
-    if (dx > 0 && b.x + dx > ARENA.right - r) this.plane((ARENA.right - r - b.x) / dx, -1, 0), take('wall', 0);
-    if (dy > 0 && b.y + dy > ARENA.top - r) this.plane((ARENA.top - r - b.y) / dy, 0, -1), take('wall', 0);
+    if (dx < 0 && b.x + dx < ARENA.left + r) { this.plane((ARENA.left + r - b.x) / dx, 1, 0); take('wall', 0); }
+    if (dx > 0 && b.x + dx > ARENA.right - r) { this.plane((ARENA.right - r - b.x) / dx, -1, 0); take('wall', 0); }
+    if (dy > 0 && b.y + dy > ARENA.top - r) { this.plane((ARENA.top - r - b.y) / dy, 0, -1); take('wall', 0); }
 
     const p = this.paddle;
     if (dy < 0 && b.y > p.y && b.y + dy < p.y + p.height / 2 + r) {

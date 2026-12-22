@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'] },
       manifest: {
         name: 'PRISM RIFT',
         short_name: 'PRISM RIFT',

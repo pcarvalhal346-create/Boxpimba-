@@ -1,0 +1,150 @@
+import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, type Pass } from 'postprocessing';
+import { HalfFloatType, NeutralToneMapping, NoToneMapping, OrthographicCamera, Uniform, Vector2, Vector4, WebGLRenderer, type Scene } from 'three';
+import { ARENA } from '../config/gameplay';
+import { CAMERA_TILT, type QualityLevel } from '../config/visuals';
+
+const SHOCKS = 3;
+
+/** Screen-space ripples from explosions. Three slots; the oldest is reused. */
+class RippleEffect extends Effect {
+  private slot = 0;
+  constructor() {
+    super('Ripple', /* glsl */ `
+      uniform vec4 uShock[${SHOCKS}]; uniform vec2 uRatio;
+      void mainUv(inout vec2 uv){
+        for(int i=0;i<${SHOCKS};i++){ vec4 s=uShock[i]; if(s.w<=0.||s.z>=1.) continue;
+          vec2 d=(uv-s.xy)*uRatio; float r=length(d), front=s.w*s.z, w=.035;
+          float k=(1.-smoothstep(0.,w,abs(r-front)))*(1.-s.z); uv-=(d/max(r,.0001))*k*.011/uRatio; }
+      }`, {
+      blendFunction: BlendFunction.NORMAL,
+      uniforms: new Map<string, Uniform>([
+        ['uShock', new Uniform(Array.from({ length: SHOCKS }, () => new Vector4(0, 0, 1, 0)))],
+        ['uRatio', new Uniform(new Vector2(1, 1))],
+      ]),
+    });
+  }
+  private get shocks(): Vector4[] {
+    return this.uniforms.get('uShock')!.value as Vector4[];
+  }
+  fire(u: number, v: number, radius: number): void {
+    this.shocks[this.slot]!.set(u, v, 0, radius);
+    this.slot = (this.slot + 1) % SHOCKS;
+  }
+  advance(dt: number, aspect: number): void {
+    (this.uniforms.get('uRatio')!.value as Vector2).set(aspect, 1);
+    for (const s of this.shocks) if (s.z < 1) s.z = Math.min(1, s.z + dt / 0.5);
+  }
+}
+
+export interface Insets { top: number; bottom: number }
+
+/** Owns the WebGL context, the fixed camera, screen mapping and post-processing. */
+export class Renderer {
+  readonly gl: WebGLRenderer;
+  readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  unitsPerPixel = 0.02;
+  private composer: EffectComposer | null = null;
+  private ripple: RippleEffect | null = null;
+  private quality: QualityLevel | null = null;
+  private width = 1;
+  private height = 1;
+  private base = { l: -1, r: 1, t: 1, b: -1 };
+
+  constructor(canvas: HTMLCanvasElement, private readonly scene: Scene) {
+    this.gl = new WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
+    this.gl.setClearColor(0x05040d);
+    this.gl.info.autoReset = false;
+    this.camera.position.set(0, -Math.sin(CAMERA_TILT) * 40, Math.cos(CAMERA_TILT) * 40);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(0, 0, 0);
+  }
+
+  setQuality(q: QualityLevel): void {
+    if (this.quality?.id === q.id) return;
+    this.quality = q;
+    this.composer?.dispose();
+    this.composer = null;
+    this.ripple = null;
+    if (q.post) {
+      this.gl.toneMapping = NoToneMapping;
+      const composer = new EffectComposer(this.gl, { frameBufferType: HalfFloatType, multisampling: q.msaa, stencilBuffer: false });
+      composer.addPass(new RenderPass(this.scene, this.camera));
+      // Selective by energy: only surfaces brighter than white bloom, so plain facets stay crisp
+      const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, intensity: 0.75, radius: 0.62, levels: 5 });
+      const effects: Effect[] = [bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })];
+      if (q.distortion) effects.unshift((this.ripple = new RippleEffect()));
+      composer.addPass(new EffectPass(this.camera, ...effects) as Pass);
+      this.composer = composer;
+    } else {
+      this.gl.toneMapping = NeutralToneMapping;
+      this.gl.setRenderTarget(null);
+    }
+    this.applySize();
+  }
+
+  /** Fits the arena between the HUD and the bottom edge, leaving spare height under the paddle for the finger. */
+  resize(width: number, height: number, insets: Insets): void {
+    this.width = Math.max(1, width);
+    this.height = Math.max(1, height);
+    const cos = Math.cos(CAMERA_TILT);
+    const sin = Math.sin(CAMERA_TILT);
+    const top = (ARENA.top + 0.24) * cos + 0.44 * sin;
+    const bottom = ARENA.bottom * cos;
+    const free = Math.max(120, this.height - insets.top - insets.bottom);
+    const upp = Math.max((ARENA.right - ARENA.left + 0.8) / this.width, (top - bottom) / free);
+    this.unitsPerPixel = upp;
+    const spare = free * upp - (top - bottom);
+    const t = top + (insets.top * upp) + spare * 0.22;
+    const halfW = (this.width * upp) / 2;
+    this.base = { l: -halfW, r: halfW, t, b: t - this.height * upp };
+    this.setShake(0, 0);
+    this.applySize();
+  }
+  private applySize(): void {
+    if (!this.quality) return;
+    this.gl.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality.dpr));
+    if (this.composer) this.composer.setSize(this.width, this.height, false);
+    this.gl.setSize(this.width, this.height, false);
+  }
+  get pixelRatio(): number {
+    return this.gl.getPixelRatio();
+  }
+  get aspect(): number {
+    return this.width / this.height;
+  }
+
+  setShake(x: number, y: number): void {
+    const c = this.camera;
+    c.left = this.base.l + x;
+    c.right = this.base.r + x;
+    c.top = this.base.t + y;
+    c.bottom = this.base.b + y;
+    c.updateProjectionMatrix();
+  }
+  /** Client x in CSS pixels -> arena x */
+  toArenaX(clientX: number): number {
+    return this.base.l + clientX * this.unitsPerPixel;
+  }
+  /** Client y -> height on the plane z = 0 */
+  toArenaY(clientY: number): number {
+    return (this.base.t - clientY * this.unitsPerPixel) / Math.cos(CAMERA_TILT);
+  }
+  /** Arena point -> CSS pixels */
+  toScreen(x: number, y: number, z = 0): { x: number; y: number } {
+    const sy = y * Math.cos(CAMERA_TILT) + z * Math.sin(CAMERA_TILT);
+    return { x: (x - this.base.l) / this.unitsPerPixel, y: (this.base.t - sy) / this.unitsPerPixel };
+  }
+  ripples(x: number, y: number, radius: number): void {
+    if (!this.ripple) return;
+    const p = this.toScreen(x, y);
+    this.ripple.fire(p.x / this.width, 1 - p.y / this.height, (radius / this.unitsPerPixel / this.height) * 1.5);
+  }
+
+  render(dt: number): void {
+    this.gl.info.reset();
+    if (this.composer) {
+      this.ripple?.advance(dt, this.aspect);
+      this.composer.render(dt);
+    } else this.gl.render(this.scene, this.camera);
+  }
+}

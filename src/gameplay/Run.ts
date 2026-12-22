@@ -26,6 +26,22 @@ export interface RunSummary {
   totals: World['totals'];
 }
 
+/** Everything needed to rebuild a run at the start of a stage. Levels and offers come back from the seed. */
+export interface RunCheckpoint {
+  config: RunConfig;
+  stage: number;
+  /** The stage was already cleared and an upgrade is waiting to be picked */
+  choosing: boolean;
+  score: number;
+  lives: number;
+  loot: number;
+  time: number;
+  upgrades: [string, number][];
+  bosses: string[];
+  memory: string[];
+  totals: World['totals'];
+}
+
 /** One playthrough: sequence of stages, upgrade choices and the build that dies with it. */
 export class Run {
   readonly build: Build;
@@ -38,6 +54,32 @@ export class Run {
   constructor(readonly config: RunConfig) {
     this.build = new Build(config.paddle, config.ball);
     this.world = new World(this.build, config.seed, generateLevel(config.seed, 0));
+  }
+
+  /** Take it right after a stage starts or an offer appears, never in the middle of a level. */
+  checkpoint(): RunCheckpoint {
+    const w = this.world;
+    return {
+      config: { ...this.config, pool: [...this.config.pool] }, stage: this.stage, choosing: this.state === 'choosing', score: w.score, lives: w.lives,
+      loot: w.loot, time: w.time, upgrades: [...this.build.stacks], bosses: [...this.bossesDefeated], memory: [...w.runMemory], totals: { ...w.totals },
+    };
+  }
+  static restore(c: RunCheckpoint): Run {
+    const run = new Run(c.config);
+    const w = run.world;
+    for (const [id, n] of c.upgrades) for (let i = 0; i < n; i++) run.build.add(id);
+    Object.assign(w.totals, c.totals);
+    Object.assign(w, { score: c.score, lives: c.lives, loot: c.loot, time: c.time });
+    for (const m of c.memory) w.runMemory.add(m);
+    run.bossesDefeated.push(...c.bosses);
+    run.stage = c.stage;
+    w.events.length = 0;
+    w.loadLevel(generateLevel(c.config.seed, c.stage));
+    if (c.choosing) {
+      run.offer = run.makeOffer();
+      run.state = 'choosing';
+    }
+    return run;
   }
 
   /** Call when the world reports `levelDone`. */

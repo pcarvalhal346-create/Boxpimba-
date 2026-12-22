@@ -8,9 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host --port 4173",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "check": "npm run typecheck && npm test && vite build"
+    "sim": "tsx tools/simulate.ts",
+    "icons": "node tools/icons.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && vite build"
   },
   "dependencies": {
     "@fontsource-variable/oxanium": "^5.3.1",
