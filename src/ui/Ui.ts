@@ -21,6 +21,7 @@ export interface UiHost {
   play(): void;
   resumeSaved(): void;
   tutorial(): void;
+  lab(): void;
   pause(): void;
   unpause(): void;
   abandon(): void;
@@ -104,6 +105,7 @@ export class Ui {
       el('h1', { class: 'logo', 'aria-label': 'PRISM RIFT' },
         ...['a', 'b'].map((c) => el('span', { class: c, 'aria-hidden': 'true' }, 'PRISM', el('br'), 'RIFT')), el('i')),
       el('div', { class: 'fill' }),
+      el('button', { class: 'link try rise', 'data-id': 'lab', click: () => this.host.lab() }, 'Experimentar o cristal novo', icon('next')),
       el('div', { class: 'gear rise' }, gear('paddle', 'Plataforma', paddleById(p.paddle).name), gear('ball', 'Bola', ballById(p.ball).name)),
       saved
         ? el('div', { class: 'stack rise' },

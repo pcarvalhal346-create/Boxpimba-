@@ -31,6 +31,7 @@ Interface e documentação em português de Portugal; código e comentários em 
 - A geometria vem de `facetGeometry`: o atributo `aEdge` guarda a distância às arestas. Limitar sempre a `max(0, …)` no shader (o MSAA extrapola).
 - Formas luminosas por frame: `Decals`. Efeitos de disparo único: `effects/bursts.ts`, animados na GPU.
 - Reflexos: `Renderer` desenha `GameView.standing` virado ao contrário para `mirror`, que o chão lê. O que assenta no chão entra em `standing`; brilhos e fundo ficam de fora. Quem chamar `renderer.render` à mão tem de passar `view.reflection`.
+- Vidro (`rendering/glass.ts`, só no nível de teste `levels/lab.ts`): cada bloco traça a luz dentro dos planos do seu sólido e lê `Renderer.back`, a imagem sem os cristais. O que é de vidro tem de estar em `GameView.solids`. Exige pós-processamento, logo não existe na qualidade baixa. `LevelSpec.light` liga também a regra: um Prisma atingido divide a luz em três raios.
 - Fratura: `rendering/fracture.ts` corta cada sólido em pedaços de Voronoi. Um tipo de bloco novo precisa de um sólido **convexo** em `SOLIDS`.
 - O bloom apanha só o que passa de 1.0 em HDR. Para algo não brilhar, baixar a emissão, não o bloom.
 - Ciano, laranja e violeta estão reservados aos três elementos; verde-lima é das cápsulas boas. Cada zona tem também um símbolo, para não depender da cor.

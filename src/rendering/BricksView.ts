@@ -1,10 +1,12 @@
-import { Group } from 'three';
+import { Group, type ShaderMaterial } from 'three';
 import { BALL_Z, type BiomeLook } from '../config/visuals';
 import { POWER } from '../config/powers';
 import { BRICKS, type Brick, type BrickType } from '../entities/brick';
 import { damp } from '../utils/math';
 import { CrystalMesh } from './crystal';
 import { facetGeometry, gem, type P3 } from './facets';
+import { crystalMaterial } from './crystal';
+import { glassMaterial } from './glass';
 
 /** Each type has its own cut, so it can be told apart by silhouette as well as by colour. */
 const CUTS: Readonly<Record<BrickType, () => P3[][]>> = {
@@ -35,6 +37,7 @@ export class BricksView extends Group {
   private readonly meshes = new Map<BrickType, CrystalMesh>();
   private readonly fx = new Map<number, Fx>();
   private readonly counts = new Map<BrickType, number>();
+  private readonly glass = new Map<BrickType, ShaderMaterial>();
   private now = 0;
 
   constructor() {
@@ -43,6 +46,13 @@ export class BricksView extends Group {
       const m = new CrystalMesh(facetGeometry(CUTS[t]()), CAPACITY);
       this.meshes.set(t, m);
       this.add(m);
+    }
+  }
+  /** Swaps the opaque look for traced glass. Materials are made once and kept. */
+  setGlass(on: boolean): void {
+    for (const [t, m] of this.meshes) {
+      if (on && !this.glass.has(t)) this.glass.set(t, glassMaterial(SOLIDS[t]()));
+      m.material = on ? this.glass.get(t)! : crystalMaterial();
     }
   }
   reset(): void {

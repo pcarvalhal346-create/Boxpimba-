@@ -13,6 +13,10 @@
 - [x] Guia de elementos e cápsulas (Progressão e Pausa)
 - [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
 
+## Em experiência
+
+- [ ] **Cristal refrativo e luz que se divide** (menu, "Experimentar o cristal novo"). Falta ler os fotogramas por segundo num iPhone e decidir se passa para o jogo todo; nesse caso, reequilibrar, porque os raios partem muitos blocos.
+
 ## Por validar
 
 Tudo foi testado em Chromium com ecrã e toque emulados e gráficos por software. Falta:

@@ -99,6 +99,7 @@ export const BANK = {
   // Powers
   capsule: () => new Clip(0.4).tone(988, { decay: 0.06, fm: 0.5 }).tone(1319, { at: 0.06, decay: 0.09, gain: 0.5, fm: 0.4 }).finish(0.38),
   power: () => chord(new Clip(0.7), [523, 784, 1047, 1568], 0.035, 0.16).tone(260, { f1: 1040, slide: 0.12, decay: 0.16, gain: 0.35, fm: 0.8 }).echo(0.08, 0.2).finish(0.6),
+  prism: () => { const c = new Clip(0.9); [1047, 1319, 1760].forEach((f, i) => c.tone(f, { at: 0.02 + i * 0.045, decay: 0.2, gain: 0.35, fm: 0.5, ratio: 2 })); return c.echo(0.09, 0.28).finish(0.45); },
   laser: () => new Clip(0.22).tone(1500, { f1: 900, slide: 0.05, decay: 0.07, fm: 2.2, ratio: 0.5 }).noise(3000, { decay: 0.03, gain: 0.3 }).finish(0.34),
   hole: () => new Clip(1.3).tone(220, { f1: 38, slide: 0.5, decay: 0.5, gain: 0.9, fm: 2.4, ratio: 0.51, attack: 0.1 }).noise(2400, { f1: 200, decay: 0.45, gain: 0.4, attack: 0.3 }).finish(0.7),
   // Danger

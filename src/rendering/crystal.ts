@@ -29,7 +29,7 @@ float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.
 
 export const CRYSTAL_VARYINGS = 'varying vec4 vEdge; varying vec3 vN; varying vec3 vLocal; varying vec3 vWorld; varying vec4 vColor; varying vec4 vState; varying vec4 vExtra;';
 
-const VERTEX = /* glsl */ `
+export const CRYSTAL_VERTEX = /* glsl */ `
 attribute vec4 aEdge;
 attribute vec4 iColor; // rgb, edge strength
 attribute vec4 iState; // damage, frost, flash, ghost
@@ -120,7 +120,7 @@ void main(){
 let material: ShaderMaterial | null = null;
 /** One program for every solid crystal in the game */
 export function crystalMaterial(): ShaderMaterial {
-  return (material ??= new ShaderMaterial({ uniforms: shared, vertexShader: VERTEX, fragmentShader: CRYSTAL_FRAGMENT }));
+  return (material ??= new ShaderMaterial({ uniforms: shared, vertexShader: CRYSTAL_VERTEX, fragmentShader: CRYSTAL_FRAGMENT }));
 }
 
 const M = new Matrix4();

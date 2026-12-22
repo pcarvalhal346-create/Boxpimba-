@@ -3,6 +3,7 @@ import type { BrickType } from '../entities/brick';
 import { CRYSTAL_FRAGMENT, CRYSTAL_VARYINGS, shared } from '../rendering/crystal';
 import { SOLIDS } from '../rendering/BricksView';
 import { fractureGeometry } from '../rendering/fracture';
+import { glassPieceMaterial } from '../rendering/glass';
 import { GpuRing } from './bursts';
 
 const PIECES = 7;
@@ -10,10 +11,7 @@ const CAPACITY = 20;
 const LIFE = 1.25;
 const tint = new Color();
 
-const material = new ShaderMaterial({
-  uniforms: shared,
-  fragmentShader: CRYSTAL_FRAGMENT,
-  vertexShader: /* glsl */ `
+const VERTEX = /* glsl */ `
     attribute vec4 aEdge,aPiece,iPos,iPush,iTint; uniform float uTime; ${CRYSTAL_VARYINGS}
     mat3 rot(vec3 a,float t){ float c=cos(t),s=sin(t),o=1.-c; return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.x*a.z-a.y*s, o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s, o*a.x*a.z+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c); }
     void main(){ // aPiece: centre,random  iPos: xy,start,life  iPush: direction,power,seed  iTint: rgb,frost
@@ -36,7 +34,11 @@ const material = new ShaderMaterial({
       float s=1.-smoothstep(.68,1.,k);
       vec4 w=modelMatrix*vec4(vec3(iPos.xy,0.)+c+m*(position-aPiece.xyz)*s,1.);
       vN=mat3(modelMatrix)*(m*normal); vWorld=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
-    }`,
+    }`;
+const material = new ShaderMaterial({
+  uniforms: shared,
+  fragmentShader: CRYSTAL_FRAGMENT,
+  vertexShader: VERTEX,
 });
 
 class Ring extends GpuRing {
@@ -62,6 +64,11 @@ export class Shatter extends Group {
       this.rings.set(type, ring);
       this.add(ring);
     });
+  }
+  private glass: ShaderMaterial | null = null;
+  setGlass(on: boolean): void {
+    if (on) this.glass ??= glassPieceMaterial(VERTEX);
+    for (const r of this.rings.values()) r.material = on ? this.glass! : material;
   }
   /** `dx, dy` is the direction of the blow, unit length or shorter */
   spawn(type: BrickType, x: number, y: number, dx: number, dy: number, power: number, hex: number, frozen: boolean): void {

@@ -151,21 +151,29 @@ export class Waves extends GpuRing {
         uniform float uTime; varying vec2 vUv; varying vec4 vTint; varying vec4 vMeta; varying float vLen;
         float h(float n){ return fract(sin(n*91.7)*4371.3); }
         float jag(float x,float s){ float i=floor(x),f=fract(x); return mix(h(i+s),h(i+1.+s),f)*2.-1.; }
-        void main(){ float k=vTint.a,a;
+        void main(){ float k=vTint.a,a,core=-1.;
           if(vMeta.x<.5){ float r=length(vUv),e=1.-pow(1.-k,3.); float w=.16*(1.-k)+.015; a=smoothstep(w,0.,abs(r-e*.96))*(1.-k)*(1.-k)*1.7+max(0.,1.-r/max(e,.01))*pow(1.-k,5.)*.9; }
+          else if(vMeta.x>1.5){ // ray of light: shoots out, then thins; vMeta.w = distance already travelled
+            float x=(vUv.x*.5+.5)*vLen, front=k*vMeta.y*55.-vMeta.w, w=1.-k*k*.6, e=abs(vUv.y)/w;
+            a=(exp(-e*e*22.)*1.5+exp(-e*3.4)*.42)*smoothstep(0.,.5,front-x)*pow(1.-k,1.2);
+            a*=.86+.14*sin(x*9.-uTime*30.); core=exp(-e*e*90.)*.9; }
           else { float x=(vUv.x*.5+.5)*vLen, s=vMeta.w+floor(uTime*28.)*3.1; float pin=smoothstep(0.,.3,x)*smoothstep(0.,.3,vLen-x);
             float y=(jag(x*3.2,s)*.55+jag(x*8.,s+9.)*.22)*pin; float d=abs(vUv.y-y); a=(smoothstep(.13,.02,d)*2.4+exp(-d*5.)*.55)*(1.-k); }
           if(a<.004) discard;
-          gl_FragColor=vec4(mix(vTint.rgb,vec3(1.),vMeta.x*.35)*a*1.6,1.);${TAIL} }`,
+          gl_FragColor=vec4(mix(vTint.rgb,vec3(1.),core<0.?vMeta.x*.35:core)*a*1.6,1.);${TAIL} }`,
     }), capacity, ['iPos', 'iTint', 'iMeta']);
     this.renderOrder = 7;
   }
-  private put(x1: number, y1: number, x2: number, y2: number, kind: number, life: number, size: number, hex: number): void {
+  private put(x1: number, y1: number, x2: number, y2: number, kind: number, life: number, size: number, hex: number, extra = Math.random() * 50): void {
     const i = this.slot(life);
     color.set(hex);
     this.attrs[0]!.setXYZW(i, x1, y1, x2, y2);
     this.attrs[1]!.setXYZW(i, color.r, color.g, color.b, shared.uTime.value);
-    this.attrs[2]!.setXYZW(i, kind, life, size, Math.random() * 50);
+    this.attrs[2]!.setXYZW(i, kind, life, size, extra);
+  }
+  /** `delay` is how far the light had gone before this stretch, so a bent ray is drawn as one */
+  ray(x1: number, y1: number, x2: number, y2: number, hex: number, delay: number): void {
+    this.put(x1, y1, x2, y2, 2, 0.75, 0.3, hex, delay);
   }
   ring(x: number, y: number, radius: number, life: number, hex: number): void {
     this.put(x, y, x, y, 0, life, radius, hex);

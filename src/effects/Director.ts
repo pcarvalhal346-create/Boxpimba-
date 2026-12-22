@@ -245,6 +245,21 @@ export class Director {
         this.stop(0.05);
         this.buzz(35);
         break;
+      case 'lightSplit':
+        this.play('prism', rnd(0.97, 1.03));
+        v.waves.ring(e.x, e.y, 0.9, 0.3, WHITE);
+        for (const r of e.rays) {
+          let gone = 0;
+          for (let i = 1; i < r.points.length; i++) {
+            const [x1, y1] = r.points[i - 1]!;
+            const [x2, y2] = r.points[i]!;
+            v.waves.ray(x1, y1, x2, y2, tint(r.element), gone);
+            gone += Math.hypot(x2 - x1, y2 - y1);
+            this.sparks(x2, y2, 6, 3.2, tint(r.element), { gravity: 0, life: 0.35 });
+          }
+        }
+        this.shake(0.08);
+        break;
       case 'telegraph':
         this.play('warn');
         break;

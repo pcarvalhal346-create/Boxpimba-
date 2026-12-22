@@ -40,10 +40,10 @@ export class ArenaView extends Group {
     const w = ARENA.right - ARENA.left;
     const h = ARENA.top - ARENA.bottom;
     this.floor = new Mesh(new PlaneGeometry(w, h), new ShaderMaterial({
-      uniforms: { ...shared, uFloor: { value: new Color() }, uLine: { value: new Color() }, uSpill: { value: this.spillTex }, uPulse: { value: 0 }, uMirror: { value: null }, uMirrorOn: { value: 0 }, uRes: { value: new Vector2(1, 1) } },
+      uniforms: { ...shared, uFloor: { value: new Color() }, uLine: { value: new Color() }, uSpill: { value: this.spillTex }, uPulse: { value: 0 }, uMirror: { value: null }, uMirrorOn: { value: 0 }, uRes: { value: new Vector2(1, 1) }, uClear: { value: 0 } },
       vertexShader: `varying vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime,uPulse; uniform vec3 uFloor,uLine; uniform sampler2D uSpill,uMirror; uniform float uMirrorOn; uniform vec2 uRes; uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}]; varying vec3 vP;
+        uniform float uTime,uPulse,uClear; uniform vec3 uFloor,uLine; uniform sampler2D uSpill,uMirror; uniform float uMirrorOn; uniform vec2 uRes; uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}]; varying vec3 vP;
         ${GLSL_NOISE}
         float g(float x){ float f=abs(fract(x-.5)-.5)/fwidth(x); return 1.-min(f*.8,1.); }
         void main(){
@@ -65,7 +65,8 @@ export class ArenaView extends Group {
           c+=uLine*l*lit*(.4+.6*edge);
           c+=uLine*.10*(1.-edge);
           float fall=smoothstep(-6.2,-7.6,p.y); c+=vec3(.42,.03,.07)*fall*fall*.07;
-          gl_FragColor=vec4(c,.80+.16*s.a);${OUTPUT} }`,
+          c+=uLine*l*.16*uClear;
+          gl_FragColor=vec4(c,mix(.80+.16*s.a,.34,uClear));${OUTPUT} }`,
       transparent: true, depthWrite: false,
     }));
     this.floor.renderOrder = -5;
@@ -181,6 +182,10 @@ export class ArenaView extends Group {
     u.uMirror!.value = texture;
     u.uMirrorOn!.value = texture ? 1 : 0;
     u.uRes!.value.set(width, height);
+  }
+  /** Clearer floor with brighter etching: gives the glass bricks something to bend */
+  setClear(on: boolean): void {
+    this.floor.material.uniforms.uClear!.value = on ? 1 : 0;
   }
   resize(aspect: number): void {
     this.sky.material.uniforms.uAspect!.value = aspect;

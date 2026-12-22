@@ -54,4 +54,14 @@ export const RULES = {
   assistTurn: 1.3,
 } as const;
 
+/** Levels with `light`: what happens when the ball hits a prism */
+export const LIGHT = {
+  /** Angle between neighbouring rays */
+  spread: 0.4,
+  /** Extra turn at each further prism */
+  bend: 0.22,
+  /** Prisms one ray may cross */
+  maxCrossings: 3,
+} as const;
+
 export const RUN = { stagesPerBiome: 4, choices: 3 } as const;

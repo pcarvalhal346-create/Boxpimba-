@@ -4,6 +4,7 @@ import { Run } from '../gameplay/Run';
 import type { World } from '../gameplay/World';
 import { Input } from '../input/Input';
 import { stageInfo } from '../levels/generator';
+import { Lab } from '../ui/Lab';
 import { CheckpointStore } from '../meta/checkpoint';
 import { ProfileStore, recordRun, upgradePool, type Profile } from '../meta/profile';
 import { QUALITY, type QualityLevel } from '../config/visuals';
@@ -14,7 +15,7 @@ import { Ui, type UiHost } from '../ui/Ui';
 import { el } from '../ui/dom';
 import { GameLoop, SIM_DT } from './GameLoop';
 
-type Mode = 'menu' | 'run' | 'tutorial' | 'showcase';
+type Mode = 'menu' | 'run' | 'tutorial' | 'showcase' | 'lab';
 const HUD_HEIGHT = 92;
 
 const storage = (): Storage | null => {
@@ -40,6 +41,7 @@ export class Game implements UiHost {
   mode: Mode = 'menu';
   paused = false;
   private lesson: Tutorial | null = null;
+  private trial: Lab | null = null;
   private ending = 0;
   private hidden = false;
   private autoLevel: QualityLevel['id'];
@@ -64,7 +66,7 @@ export class Game implements UiHost {
       toArenaX: (x) => this.renderer.toArenaX(x),
       unitsPerPixel: () => this.renderer.unitsPerPixel,
       paddle: () => this.world?.paddle ?? { x: 0, width: 2.6 },
-      enabled: () => !this.paused && (this.mode === 'run' ? this.run!.state === 'playing' : this.mode === 'tutorial'),
+      enabled: () => !this.paused && (this.mode === 'run' ? this.run!.state === 'playing' : this.mode === 'tutorial' || this.mode === 'lab'),
     }, () => this.back());
     this.ui = new Ui(uiRoot, this);
 
@@ -95,7 +97,7 @@ export class Game implements UiHost {
     return this.checkpoints.current !== null;
   }
   get world(): World | null {
-    return this.mode === 'run' ? this.run?.world ?? null : this.mode === 'tutorial' ? this.lesson?.world ?? null : null;
+    return this.mode === 'run' ? this.run?.world ?? null : this.mode === 'tutorial' ? this.lesson?.world ?? null : this.mode === 'lab' ? this.trial?.world ?? null : null;
   }
 
   // ───────────────────────── frame
@@ -119,6 +121,11 @@ export class Game implements UiHost {
       const e = w.events[i]!;
       this.director.handle(e, w);
       this.lesson?.event(e);
+      if (this.trial?.event(e)) {
+        w.events.length = 0;
+        this.drain(this.trial.world);
+        return;
+      }
       if (this.mode !== 'run') continue;
       if (e.type === 'powerUp') this.ui.hud.power(e.id);
       else if (e.type === 'freeze') this.ui.hud.explainIce();
@@ -143,7 +150,8 @@ export class Game implements UiHost {
     this.director.update(live ? dt : 0, live && this.mode === 'run');
     this.view.update(w, live ? dt : 0, live ? alpha * SIM_DT : 0);
     if (this.mode === 'run' && w) this.ui.hud.update(w, this.run!.stage, this.profile.stats.runs === 0, dt);
-    this.renderer.render(dt, this.view.reflection);
+    this.renderer.render(dt, this.view.reflection, this.view.solids);
+    this.trial?.frame(dt, this.quality);
     this.watchSpeed(dt);
   }
 
@@ -169,12 +177,17 @@ export class Game implements UiHost {
     this.loop.simulate = true;
     this.input.reset();
     this.director.reset();
-    this.loop.maxFps = mode === 'run' || mode === 'tutorial' ? 0 : 40;
+    this.loop.maxFps = mode === 'run' || mode === 'tutorial' || mode === 'lab' ? 0 : 40;
     this.frames = this.slowFrames = 0;
     if (mode !== 'tutorial') {
       this.lesson?.root.remove();
       this.lesson = null;
       this.ui.root.querySelector('.skip')?.remove();
+    }
+    if (mode !== 'lab' && this.trial) {
+      this.trial.root.remove();
+      this.trial = null;
+      this.setGlass(false);
     }
     this.ui.hud.show(mode === 'run');
   }
@@ -295,6 +308,22 @@ export class Game implements UiHost {
     this.drain(this.lesson.world);
   }
 
+  /** Trial level for the refractive crystal, with a switch to compare and a frame counter */
+  lab(): void {
+    this.run = null;
+    this.view.present(null);
+    this.trial = new Lab(() => this.menu(), (on) => this.setGlass(on));
+    this.enter('lab');
+    this.ui.close();
+    this.ui.root.append(this.trial.root);
+    this.setGlass(true);
+    this.drain(this.trial.world);
+  }
+  private setGlass(on: boolean): void {
+    this.view.setGlass(this.renderer.setGlass(on));
+    this.renderer.warmUp();
+  }
+
   pause(): void {
     if (this.mode !== 'run' || this.paused || !this.run) return;
     // An upgrade choice is already a pause; only an explicit back press opens the menu over it
@@ -321,7 +350,7 @@ export class Game implements UiHost {
   }
   /** Escape and the Android back button. Returns false when the app should close. */
   back(): boolean {
-    if (this.mode === 'tutorial') {
+    if (this.mode === 'tutorial' || this.mode === 'lab') {
       this.menu();
       return true;
     }
@@ -371,12 +400,16 @@ export class Game implements UiHost {
     this.sound.setVolumes(s.sound, s.music);
     this.applyQuality();
   }
-  private applyQuality(): void {
+  private get quality(): QualityLevel {
     const s = this.profile.settings.quality;
-    const q = QUALITY[s === 'auto' ? this.autoLevel : s];
+    return QUALITY[s === 'auto' ? this.autoLevel : s];
+  }
+  private applyQuality(): void {
+    const q = this.quality;
     this.renderer.setQuality(q);
     this.view.setQuality(q, this.renderer.pixelRatio);
     this.connectMirror();
+    if (this.trial) this.view.setGlass(this.renderer.setGlass(this.trial.glass));
     this.renderer.warmUp();
     this.director.particles = q.particles;
   }

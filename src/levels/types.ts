@@ -25,6 +25,8 @@ export interface LevelSpec {
   current: number;
   /** How many capsules fall in this level; 0 turns them off, bosses included */
   capsules: number;
+  /** Prisms split the ball's light into the three elements, and bricks are drawn as refractive glass */
+  light?: boolean;
   boss: string | null;
   /** Shown to the player when the level starts */
   modifier: string | null;

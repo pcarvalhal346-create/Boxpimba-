@@ -1,4 +1,4 @@
-import { ARENA, BALL, GRID, PADDLE, RULES } from '../config/gameplay';
+import { ARENA, BALL, GRID, LIGHT, PADDLE, RULES } from '../config/gameplay';
 import { zoneAt, type Element } from '../elements/elements';
 import { BRICKS, SPECIAL, makeBrick, type Brick } from '../entities/brick';
 import { makeBall, type Ball } from '../entities/ball';
@@ -91,6 +91,9 @@ export class World {
   private readonly best: Hit = newHit();
   private lastDamage = 0;
   private boost = 1;
+  /** Direction the ball had before the bounce being resolved */
+  private inX = 0;
+  private inY = 1;
   private respawns: { t: number; brick: Brick }[] = [];
 
   constructor(readonly build: Build, private readonly seed: number, level: LevelSpec) {
@@ -743,6 +746,8 @@ export class World {
 
   private resolve(b: Ball, what: Brick | BossPart | 'wall' | 'paddle' | number, nx: number, ny: number): void {
     if (what === 'paddle') return this.bouncePaddle(b);
+    this.inX = b.vx;
+    this.inY = b.vy;
     if (what === 'wall' || typeof what === 'number') {
       this.reflect(b, nx, ny);
       if (what === 'wall') this.emit({ type: 'wallHit', x: b.x - nx * b.radius, y: b.y - ny * b.radius, nx, ny });
@@ -817,6 +822,7 @@ export class World {
     this.damageTarget(target, this.stats.damage + b.power, 'ball', element);
     b.power = 0;
     if (!blocked) b.idleBounces = 0;
+    if (this.level.light && isBrick(target) && target.type === 'prism') this.splitLight(target, Math.atan2(this.inX, this.inY));
     if (!element) return;
 
     const all = b.spectrum;
@@ -839,6 +845,41 @@ export class World {
       this.emit({ type: 'elementSpent', x: b.x, y: b.y });
       this.build.each('onElementSpent', (fn, n) => fn(this, b, element, n));
     }
+  }
+
+  /** White light goes in, the three elements come out on the far side, each touching the first brick in its way */
+  private splitLight(from: Brick, angle: number): void {
+    const rays = (['fire', 'ice', 'energy'] as const).map((element, i) => {
+      const side = i - 1;
+      const points: [number, number][] = [[from.x, from.y]];
+      const crossed = new Set<Brick>([from]);
+      let a = angle + side * LIGHT.spread;
+      for (let k = 0; k <= LIGHT.maxCrossings; k++) {
+        const [x, y] = points[points.length - 1]!;
+        const ux = Math.sin(a);
+        const uy = Math.cos(a);
+        const wall = Math.min(ux > 0 ? (ARENA.right - x) / ux : ux < 0 ? (ARENA.left - x) / ux : Infinity, uy > 0 ? (ARENA.top - y) / uy : uy < 0 ? (ARENA.bottom - y) / uy : Infinity);
+        let t = 1;
+        let hit: Brick | null = null;
+        for (const b of this.bricks) {
+          if (b.alive && !b.ghost && !crossed.has(b) && sweepBox(x, y, ux * wall, uy * wall, 0.03, b.x, b.y, GRID.brickW / 2, GRID.brickH / 2, this.hit) && this.hit.t < t) {
+            t = this.hit.t;
+            hit = b;
+          }
+        }
+        const through = hit?.type === 'prism' && k < LIGHT.maxCrossings;
+        points.push(through ? [hit!.x, hit!.y] : [x + ux * wall * t, y + uy * wall * t]);
+        if (hit) {
+          crossed.add(hit);
+          if (element === 'ice') this.freeze(hit);
+          else this.damageBrick(hit, 1, element === 'fire' ? 'explosion' : 'chain', element, 5);
+        }
+        if (!through) break;
+        a += side * LIGHT.bend;
+      }
+      return { element, points };
+    });
+    this.emit({ type: 'lightSplit', x: from.x, y: from.y, rays });
   }
 
   private usePortals(b: Ball): void {

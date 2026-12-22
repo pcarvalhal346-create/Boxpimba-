@@ -2,7 +2,7 @@ import { AdditiveBlending, BufferAttribute, Color, DynamicDrawUsage, InstancedBu
 import { GLSL_NOISE, shared } from './crystal';
 
 export const Decal = {
-  halo: 0, portal: 1, sun: 2, warning: 3, beam: 4, net: 5, ice: 6, fire: 7, energy: 8, ring: 9,
+  halo: 0, portal: 1, sun: 2, warning: 3, beam: 4, net: 5, ice: 6, fire: 7, energy: 8, ring: 9, caustic: 10,
 } as const;
 
 const CAPACITY = 72;
@@ -49,6 +49,11 @@ export class Decals extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
             vec2 q=p; q.x+=.16*sin(q.y*3.2+.6); float w=.62*sqrt(max(0.,1.-q.y*q.y))*(.62-.42*q.y); float d=abs(q.x)-w; a=smoothstep(.09,-.02,d)-.8*smoothstep(.05,-.05,abs(q.x)-w*.45)*step(q.y,-.05); a*=step(abs(q.y),1.); }
           else if(k<8.5){ // bolt
             float d=min(seg(p,vec2(.26,.9),vec2(-.32,-.02)),min(seg(p,vec2(-.32,.02),vec2(.32,.02)),seg(p,vec2(.32,.04),vec2(-.26,-.9)))); a=smoothstep(.17,.07,d); }
+          else if(k>9.5){ // light focused by a crystal onto the floor, fanned into colours. vKind.w = direction
+            vec2 u=vec2(cos(vKind.w),sin(vKind.w)); float x=dot(p,u), y=dot(p,vec2(-u.y,u.x)), l=x*.5+.5;
+            float spread=.10+.42*l, wob=.05*sin(l*9.+vKind.z*7.+uTime*.8);
+            vec3 q=vec3(y+wob-.16*l,y+wob,y+wob+.16*l)/spread; vec3 f=exp(-q*q*2.4)+.8*exp(-pow(abs(q)-.75,vec3(2.))*60.);
+            a=smoothstep(0.,.16,l)*pow(max(0.,1.-l),1.3)*step(r,1.); c=(f*(.35+c)); }
           else { a=smoothstep(.10,.0,abs(r-.86))*step(abs(fract(ang/6.2832*vKind.w+uTime*.08)-.5),.36); }
           if(a*vTint.a<.004) discard;
           gl_FragColor=vec4(c*a*vTint.a,1.);

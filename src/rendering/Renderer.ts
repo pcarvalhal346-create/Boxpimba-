@@ -1,6 +1,7 @@
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, type Pass } from 'postprocessing';
 import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NeutralToneMapping, NoToneMapping, OrthographicCamera, Uniform, Vector2, Vector4, WebGLRenderTarget, WebGLRenderer, type Object3D, type Scene } from 'three';
 import { ARENA } from '../config/gameplay';
+import { behind } from './glass';
 import { CAMERA_TILT, REFLECTION_DEPTH, type QualityLevel } from '../config/visuals';
 
 const SHOCKS = 3;
@@ -45,6 +46,8 @@ export class Renderer {
   unitsPerPixel = 0.02;
   /** Blurred mirror image of the scene, sampled by the glass floor. Null in low quality. */
   mirror: WebGLRenderTarget | null = null;
+  /** The frame without its crystals, for them to bend. Exists only while glass is on. */
+  private back: WebGLRenderTarget | null = null;
   private composer: EffectComposer | null = null;
   private ripple: RippleEffect | null = null;
   private quality: QualityLevel | null = null;
@@ -88,6 +91,20 @@ export class Renderer {
     this.applySize();
   }
 
+  /** Glass needs linear HDR input, so it is only possible with post-processing. Returns whether it is on. */
+  setGlass(on: boolean): boolean {
+    const ok = on && this.composer !== null;
+    if (ok && !this.back) {
+      this.back = new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+      this.applySize();
+    } else if (!ok) {
+      this.back?.dispose();
+      this.back = null;
+    }
+    behind.uBehind.value = this.back?.texture ?? null;
+    return ok;
+  }
+
   /** Compiles every shader now, for the target they will really draw to, so the first explosion doesn't stutter */
   warmUp(): void {
     this.gl.setRenderTarget(this.composer?.inputBuffer ?? null);
@@ -119,6 +136,8 @@ export class Renderer {
     if (this.composer) this.composer.setSize(this.width, this.height, false);
     this.gl.setSize(this.width, this.height, false);
     const k = this.gl.getPixelRatio() * this.quality.reflection;
+    const h = this.gl.getPixelRatio() * 0.6;
+    this.back?.setSize(Math.max(4, Math.round(this.width * h)), Math.max(4, Math.round(this.height * h)));
     this.mirror?.setSize(Math.max(4, Math.round(this.width * k)), Math.max(4, Math.round(this.height * k)));
   }
   get pixelRatio(): number {
@@ -170,9 +189,21 @@ export class Renderer {
     hidden.forEach((o, i) => { o.visible = were[i]!; });
   }
 
-  render(dt: number, reflect?: { subject: Object3D; hidden: readonly Object3D[] } | null): void {
+  private renderBack(target: WebGLRenderTarget, glass: readonly Object3D[]): void {
+    behind.uVP.value.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    const were = glass.map((o) => o.visible);
+    for (const o of glass) o.visible = false;
+    this.gl.setRenderTarget(target);
+    this.gl.clear();
+    this.gl.render(this.scene, this.camera);
+    this.gl.setRenderTarget(null);
+    glass.forEach((o, i) => { o.visible = were[i]!; });
+  }
+
+  render(dt: number, reflect?: { subject: Object3D; hidden: readonly Object3D[] } | null, glass: readonly Object3D[] = []): void {
     this.gl.info.reset();
     if (this.mirror && reflect) this.renderMirror(this.mirror, reflect.subject, reflect.hidden);
+    if (this.back) this.renderBack(this.back, glass);
     if (this.composer) {
       this.ripple?.advance(dt, this.aspect);
       this.composer.render(dt);

@@ -51,6 +51,7 @@ export class GameView {
   private showcase: { build: Build; kind: 'paddle' | 'ball' } | null = null;
   private readonly model = makeBall(-1, 0.17, 1);
   private showTime = 0;
+  private glass = false;
 
   constructor(private readonly renderer: () => Renderer) {
     this.game.add(this.bricks, this.boss, this.bits, this.powers);
@@ -68,6 +69,17 @@ export class GameView {
   }
   setQuality(q: QualityLevel, pixelRatio: number): void {
     this.arena.setQuality(q.ambient, pixelRatio);
+  }
+  /** Refractive bricks on or off, wherever they are drawn */
+  setGlass(on: boolean): void {
+    this.glass = on;
+    this.bricks.setGlass(on);
+    this.shatter.setGlass(on);
+    this.arena.setClear(on);
+  }
+  /** What must be left out of the picture the glass looks through */
+  get solids(): readonly Object3D[] {
+    return this.glass ? [this.bricks, this.shatter, this.debris, this.powers.glyphs] : [];
   }
   /** What the renderer needs to mirror, or null on screens without a floor */
   get reflection(): { subject: Object3D; hidden: readonly Object3D[] } | null {
@@ -204,5 +216,24 @@ export class GameView {
       d.draw(Decal.ring, h.x, PADDLE.y - 0.1, 0.03, 0.42, 0.2, hex, 0.5, 0, 6);
     }
     this.bits.commit(n);
+    if (this.glass) this.drawCaustics(w);
+  }
+
+  /** Bricks near a ball throw its light away from it, across the floor */
+  private drawCaustics(w: World): void {
+    for (const k of w.balls) {
+      const hex = k.element ? ELEMENTS[k.element].color : 0xffffff;
+      for (const b of w.bricks) {
+        if (!b.alive || b.ghost) continue;
+        const dx = b.x - k.x;
+        const dy = b.y - k.y;
+        const r = Math.hypot(dx, dy);
+        if (r > 2.6) continue;
+        const u = dx / (r || 1);
+        const v = dy / (r || 1);
+        const s = 1.15;
+        this.decals.draw(Decal.caustic, b.x + u * s * 0.9, b.y + v * s * 0.9, 0.02, s, s, hex, 0.55 * Math.pow(1 - r / 2.6, 1.3), b.id % 7, Math.atan2(v, u));
+      }
+    }
   }
 }

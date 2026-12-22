@@ -33,6 +33,8 @@ export type GameEvent =
   | { type: 'missileFired'; x: number; y: number }
   | { type: 'holeOpened'; x: number; y: number }
   | { type: 'holeBurst'; x: number; y: number }
+  /** Each ray is a list of points; the light bends at every prism on the way */
+  | { type: 'lightSplit'; x: number; y: number; rays: { element: Element; points: [number, number][] }[] }
   | { type: 'telegraph'; x: number; duration: number }
   | { type: 'beam'; x: number; width: number }
   | { type: 'zoneDisabled'; zone: number; x: number }
