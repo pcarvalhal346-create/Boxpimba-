@@ -3,7 +3,7 @@ import {
   PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Texture, type WebGLRenderer,
 } from 'three';
 import { ARENA, GRID, cellX, cellY } from '../config/gameplay';
-import { CAMERA_TILT, LOOKS, type BiomeLook } from '../config/visuals';
+import { brickColor, CAMERA_TILT, LOOKS, type BiomeLook } from '../config/visuals';
 import type { Brick } from '../entities/brick';
 import type { LevelSpec } from '../levels/types';
 import { CrystalMesh, GLSL_NOISE, MAX_LIGHTS, shared } from './crystal';
@@ -212,7 +212,7 @@ export class ArenaView extends Group {
       const col = Math.round(b.x / GRID.cellW + (GRID.cols - 1) / 2);
       const k = ((b.row + 1) * GW + col + 1) * 4;
       if (k < 0 || k + 3 >= this.spill.length) continue;
-      this.c.set(b.frozen > 0 ? 0x9fdcff : this.look.bricks[b.type]!);
+      this.c.set(b.frozen > 0 ? 0x9fdcff : brickColor(this.look, b));
       this.spill[k] = Math.sqrt(this.c.r) * 255;
       this.spill[k + 1] = Math.sqrt(this.c.g) * 255;
       this.spill[k + 2] = Math.sqrt(this.c.b) * 255;

@@ -267,6 +267,39 @@ const CHECKS: Record<string, () => void> = {
     lose(w);
     expect(frozen(w)).toBe(24);
   },
+  lens: () => {
+    for (const n of [0, 1, 2]) {
+      const w = makeWorld(['...3....', '...3....', '...3....', '........', '........', '...2....'], n ? { lens: n } : {}, { light: true });
+      shoot(w, at(w, 3, 5));
+      expect(frozen(w)).toBe(1 + n);
+    }
+  },
+  light_feedback: () => {
+    const w = makeWorld(['...2....', '3.......'], { light_feedback: 1 }, { light: true });
+    shoot(w, at(w, 3, 0));
+    expect(w.balls[0]!.element).not.toBeNull();
+    expect(w.balls[0]!.charges).toBe(1);
+  },
+  white_ray: () => {
+    const w = makeWorld(['3......3', '........', '...2....'], { white_ray: 1 }, { light: true });
+    const e = shoot(w, at(w, 3, 2)).find((k) => k.type === 'lightSplit');
+    expect(e?.type === 'lightSplit' && e.rays.map((r) => r.element)).toEqual(['fire', 'ice', null, 'energy']);
+  },
+  light_hall: () => {
+    const corners = (n: number): number => {
+      const w = makeWorld(['3.......', '...2....'], n ? { light_hall: n } : {}, { light: true });
+      const e = shoot(w, at(w, 3, 1)).find((k) => k.type === 'lightSplit');
+      return e?.type === 'lightSplit' ? e.rays[1]!.points.length : 0;
+    };
+    expect([corners(0), corners(1)]).toEqual([2, 3]);
+  },
+  rainbow: () => {
+    const w = makeWorld(['33333333', '........', '........', '........', '........', '........', '...2....'], { rainbow: 1 }, { light: true });
+    const ev = shoot(w, at(w, 3, 6), null, 0.4);
+    expect(count(ev, 'explosion')).toBe(1);
+    expect(count(ev, 'chain')).toBeGreaterThan(0);
+    expect(count(ev, 'freeze')).toBeGreaterThan(1);
+  },
   relic_sun: () => {
     const w = makeWorld(FULL, { relic_sun: 1 });
     const radii = [1, 2, 3, 4].map(() => {
@@ -279,9 +312,9 @@ const CHECKS: Record<string, () => void> = {
 };
 
 describe('upgrades', () => {
-  it('has 24 base upgrades, four per category, and a check for every one', () => {
-    expect(BASE_POOL).toHaveLength(24);
-    for (const c of ['fire', 'ice', 'energy', 'paddle', 'ball', 'defense']) {
+  it('has 28 base upgrades, four per category, and a check for every one', () => {
+    expect(BASE_POOL).toHaveLength(28);
+    for (const c of ['fire', 'ice', 'energy', 'paddle', 'ball', 'defense', 'light']) {
       expect(UPGRADES.filter((u) => !u.unlock && u.category === c), c).toHaveLength(4);
     }
     expect(Object.keys(CHECKS).sort()).toEqual(UPGRADES.map((u) => u.id).sort());

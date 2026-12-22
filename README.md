@@ -1,6 +1,6 @@
 # PRISM RIFT
 
-Brick breaker roguelite de cristal. A plataforma tem três zonas (gelo, fogo e energia) e o sítio onde apanhas a bola decide o que ela faz a seguir. Doze níveis gerados por semente, três biomas, três bosses, 33 melhorias.
+Brick breaker roguelite de cristal. A plataforma tem três zonas (gelo, fogo e energia) e o sítio onde apanhas a bola decide o que ela faz a seguir. Doze níveis gerados por semente, três biomas, três bosses, 38 melhorias.
 
 Joga-se com um dedo, sem ligação à internet. Tudo o que se vê e ouve é gerado por código: não há modelos, texturas nem ficheiros de som.
 

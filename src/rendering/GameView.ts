@@ -16,7 +16,7 @@ import { BricksView } from './BricksView';
 import { CrystalMesh, applyLook, shared } from './crystal';
 import { Decal, Decals } from './Decals';
 import { facetGeometry, trianglesOf } from './facets';
-import { PaddleView } from './PaddleView';
+import { GLYPH, PaddleView } from './PaddleView';
 import { inFront, useGlass } from './glass';
 import { HeroView } from './HeroView';
 import { PowersView } from './PowersView';
@@ -175,6 +175,13 @@ export class GameView {
     this.balls.update(w.balls, d, dt, w.phase === 'playing' || w.phase === 'cleared' ? ahead : 0, t, this.ballColor);
     this.boss.update(d, dt, t, w.phase === 'intro' ? Math.min(1, 1 - Math.pow(1 - Math.min(1, w.phaseTime / 1.7), 3)) : 1);
 
+    for (const b of w.bricks) {
+      if (!b.alive || !b.key) continue;
+      const hex = ELEMENTS[b.key].color;
+      const beat = 0.5 + 0.5 * Math.sin(t * 2.4 + b.id);
+      d.draw(Decal.halo, b.x, b.y, 0.02, 0.95, 0.75, hex, 0.35 + 0.3 * beat);
+      d.draw(GLYPH[b.key], b.x, b.y - 0.07, 0.5, 0.2, 0.2, 0xffffff, 1.1 + 0.3 * beat);
+    }
     if (L.portals) L.portals.forEach((p, i) => d.draw(Decal.portal, p.x, p.y, 0.1, 0.62, 0.62, i ? 0xff6fb4 : 0x66e0ff, 0.95, 0, 0));
     if (L.well) d.draw(Decal.sun, L.well.x, L.well.y, 0.05, L.well.r, L.well.r, 0xf2cf7a, 0.6);
     if (L.current) {

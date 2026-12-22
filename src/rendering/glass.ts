@@ -77,7 +77,7 @@ export function gemPlanes(faces: readonly (readonly P3[])[]): Vector4[] {
 const FRAGMENT = /* glsl */ `
 uniform float uTime; uniform vec3 uView,uEnvHigh,uEnvLow,uKey;
 uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}];
-uniform sampler2D uBehind; uniform mat4 uVP; uniform vec4 uPlanes[${MAX_PLANES}]; uniform int uPlaneCount,uBounces; uniform float uDense;
+uniform sampler2D uBehind; uniform mat4 uVP; uniform vec4 uPlanes[${MAX_PLANES}]; uniform int uPlaneCount,uBounces; uniform float uDense,uSilver;
 #ifndef PIECE
 varying vec3 vAx,vAy,vAz;
 #endif
@@ -169,6 +169,10 @@ void main(){
 #endif
   // Coloured stones keep some light inside; it also keeps them readable against a dark sky
   float diff=.5+.5*dot(N,normalize(vec3(-.35,.55,.75)));
+#ifdef PIECE
+  // Dozens can fly at once: they must not add up to a white cloud
+  light=min(light,vec3(.55));
+#endif
   light=light*(1.+light*1.1); // deepens the difference between lit and unlit facets
   vec3 col=light*(1.25+1.15*tint)+base*(.03+.10*diff*diff)*(1.+.7*len);
   // The top is very slightly domed, so its reflection slides across instead of filling it
@@ -180,10 +184,20 @@ void main(){
     float rime=pow(max(n1,n2),5.)*.8+exp(-d*13.)*.9+.16;
     col=mix(col,light*.8+vec3(.10,.28,.46)*(.5+diff),frost*.75)+vec3(.55,.80,1.)*rime*(.25+.75*diff)*frost*.85; }
 
+#ifdef PIECE
+  const float NEAR=.25;
+#else
+  const float NEAR=.55;
+#endif
   for(int i=0;i<${MAX_LIGHTS};i++){
     vec3 L=uLightPos[i].xyz-vWorld; float r2=dot(L,L);
-    col+=uLightColor[i]*(base*.9+.05)*uLightPos[i].w/(1.+r2*1.9)*.55;
+    col+=uLightColor[i]*(base*.9+.05)*uLightPos[i].w/(1.+r2*1.9)*NEAR;
   }
+  if(uSilver>.5){ // a mirror: nothing passes, everything comes back
+    vec3 R=reflect(-V,normalize(N+vec3(vLocal.xy*vec2(.9,1.5),0.)));
+    vec3 m=vec3(.025,.03,.055)+room(R,vWorld)*.8+balls(R,vWorld)*.8;
+    m+=vec3(.75,.82,1.)*smoothstep(.07,.03,abs(fract(vLocal.x*.7+vLocal.y*.5-uTime*.12)-.5)); // slow sheen
+    col=mix(m,col,frost*.8)+(base*.8)*line; }
   if(vState.x>.01){
     vec2 cp=vLocal.xy*vec2(4.2,5.)+seed*9.; vec2 ip=floor(cp),fp=fract(cp); float a=9.,b=9.;
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); float k=length(g+hash2(ip+g)-fp); if(k<a){b=a;a=k;}else if(k<b)b=k; }
@@ -201,7 +215,7 @@ void main(){
 }`;
 
 /** All solids share one program; only the list of planes differs */
-function glassMaterial(faces: readonly (readonly P3[])[]): ShaderMaterial {
+function glassMaterial(faces: readonly (readonly P3[])[], silver: boolean): ShaderMaterial {
   const planes = gemPlanes(faces);
   const count = planes.length;
   while (planes.length < MAX_PLANES) planes.push(new Vector4(0, 0, 1, 99));
@@ -209,13 +223,14 @@ function glassMaterial(faces: readonly (readonly P3[])[]): ShaderMaterial {
   const uniforms: Record<string, IUniform> = {
     ...shared, ...behind, uPlanes: { value: planes }, uPlaneCount: { value: count },
     // Colour depth relative to a brick, so that a boss is not black and a spire not colourless
+    uSilver: { value: silver ? 1 : 0 },
     uDense: { value: 0.5 / Math.min(extent(0), extent(1)) },
   };
   return new ShaderMaterial({ uniforms, vertexShader: `#define GLASS\n${CRYSTAL_VERTEX}`, fragmentShader: FRAGMENT });
 }
 /** Broken pieces have no fixed shape to trace, so they bend light once */
 export const glassPieceMaterial = (vertexShader: string): ShaderMaterial =>
-  new ShaderMaterial({ uniforms: { ...shared, ...behind, uPlanes: { value: [new Vector4()] }, uPlaneCount: { value: 0 }, uDense: { value: 1 } }, vertexShader, fragmentShader: `#define PIECE\n${FRAGMENT}` });
+  new ShaderMaterial({ uniforms: { ...shared, ...behind, uPlanes: { value: [new Vector4()] }, uPlaneCount: { value: 0 }, uDense: { value: 1 }, uSilver: { value: 0 } }, vertexShader, fragmentShader: `#define PIECE\n${FRAGMENT}` });
 
 /** Camera layer of whatever glass must not see through itself: the glass, and what floats in front of it */
 export const FRONT_LAYER = 1;
@@ -229,17 +244,17 @@ export function useGlass(on: boolean): void {
   for (const m of live) m.refresh();
 }
 
-/** Crystal that becomes real glass when the device can afford it. `inside` replaces the solid light travels in. */
+/** Crystal that becomes real glass when the device can afford it. `inside` replaces the solid light travels in; `silver` makes a mirror of it. */
 export class GlassMesh extends CrystalMesh {
   private pane: ShaderMaterial | null = null;
-  constructor(faces: readonly (readonly P3[])[], capacity: number, private readonly inside = faces) {
+  constructor(faces: readonly (readonly P3[])[], capacity: number, private readonly inside = faces, private readonly silver = false) {
     super(facetGeometry(faces), capacity);
     inFront(this);
     live.add(this);
     this.refresh();
   }
   refresh(): void {
-    this.material = enabled ? (this.pane ??= glassMaterial(this.inside)) : crystalMaterial();
+    this.material = enabled ? (this.pane ??= glassMaterial(this.inside, this.silver)) : crystalMaterial();
   }
   override release(): void {
     live.delete(this);

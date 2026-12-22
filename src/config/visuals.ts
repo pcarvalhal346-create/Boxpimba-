@@ -1,4 +1,5 @@
-import type { BrickType } from '../entities/brick';
+import { ELEMENTS } from '../elements/elements';
+import type { Brick, BrickType } from '../entities/brick';
 import type { BiomeId } from '../levels/types';
 
 export interface QualityLevel {
@@ -40,7 +41,7 @@ export interface BiomeLook {
   readonly ambientDrift: number;
 }
 /** Prisms split light, so they must be recognised at once: the same pink in every biome */
-const COMMON: Partial<Record<BrickType, number>> = { prism: 0xe250b4, monolith: 0x343a52, volatile: 0xff2f4d, drifter: 0xb9e35a };
+const COMMON: Partial<Record<BrickType, number>> = { prism: 0xe250b4, monolith: 0x343a52, mirror: 0xb4c0e4, seal: 0xffffff, volatile: 0xff2f4d, drifter: 0xb9e35a };
 export const LOOKS: Readonly<Record<BiomeId, BiomeLook>> = {
   nexus: {
     index: 0,
@@ -59,6 +60,8 @@ export const LOOKS: Readonly<Record<BiomeId, BiomeLook>> = {
     envHigh: 0xffe9cc, envLow: 0x121030, key: 0xfff6e6, floor: 0x0b0a1a, line: 0x4d456f, rail: 0x7d7079, ambient: 0xffd694, ambientDrift: 0.7,
   },
 };
+/** Seals wear the colour of the ray that opens them */
+export const brickColor = (look: BiomeLook, b: Pick<Brick, 'type' | 'key'>): number => (b.key ? ELEMENTS[b.key].color : look.bricks[b.type]!);
 /** Camera pitch: seen from the player's side of the table, enough to read volume without distorting aim */
 export const CAMERA_TILT = (23 * Math.PI) / 180;
 /** Reflections are stretched downwards: a true mirror image would hide almost entirely under each brick */

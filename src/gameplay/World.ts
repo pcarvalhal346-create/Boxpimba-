@@ -10,7 +10,7 @@ import type { Build } from '../upgrades/Build';
 import type { Stats } from '../upgrades/stats';
 import { clamp } from '../utils/math';
 import { Rng } from '../utils/rng';
-import type { DamageCause, GameEvent } from './events';
+import type { DamageCause, GameEvent, LightRay } from './events';
 import { PowerUps } from './PowerUps';
 import { POWER } from '../config/powers';
 
@@ -109,7 +109,7 @@ export class World {
   loadLevel(level: LevelSpec): void {
     this.level = level;
     this.rng = Rng.stream(this.seed, `world:${level.stage}`);
-    this.bricks = level.bricks.map((b) => makeBrick(this.nextId++, b.type, b.col, b.row, b.bonusHp));
+    this.bricks = level.bricks.map((b) => makeBrick(this.nextId++, b.type, b.col, b.row, b.bonusHp, b.key));
     this.requiredTotal = this.requiredLeft = this.bricks.filter((b) => BRICKS[b.type].required).length;
     this.shards.length = this.hazards.length = this.telegraphs.length = this.beams.length = 0;
     this.blasts.length = this.chains.length = 0;
@@ -314,7 +314,7 @@ export class World {
     return this.balls.some((o) => Math.abs(o.x - b.x) < 0.75 && Math.abs(o.y - b.y) < 0.5);
   }
   freeze(b: Brick): void {
-    if (!b.alive) return;
+    if (!b.alive || b.key) return;
     if (b.ghost) {
       // Ice makes phase bricks solid. Freezing one mid-phase would leave it untouchable.
       if (this.ballOver(b)) return;
@@ -403,6 +403,11 @@ export class World {
       this.emit({ type: 'brickHit', brick: b, cause, element });
       return false;
     }
+    this.breakBrick(b, cause, element, shattered, gen);
+    return true;
+  }
+  private breakBrick(b: Brick, cause: DamageCause, element: Element | null, shattered: boolean, gen: number): void {
+    const def = BRICKS[b.type];
     b.hp = 0;
     b.alive = false;
     if (def.required) this.requiredLeft--;
@@ -422,7 +427,6 @@ export class World {
     if (b.type === 'volatile') this.queueExplosion(b.x, b.y, SPECIAL.volatileRadius, 1, Math.max(gen, 4), 0.1);
     if (b.type === 'ember' && !shattered) this.spawnHazard('ember', b.x, b.y, 0, -SPECIAL.emberFall);
     this.build.each('onBrickDestroyed', (fn, n) => fn(this, b, { cause, shattered, gen }, n));
-    return true;
   }
 
   damageTarget(t: Target, amount: number, cause: DamageCause, element: Element | null, gen = 0): void {
@@ -822,7 +826,10 @@ export class World {
     this.damageTarget(target, this.stats.damage + b.power, 'ball', element);
     b.power = 0;
     if (!blocked) b.idleBounces = 0;
-    if (this.level.light && isBrick(target) && target.type === 'prism') this.splitLight(target, Math.atan2(this.inX, this.inY));
+    if (this.level.light && isBrick(target) && target.type === 'prism') {
+      this.splitLight(target, Math.atan2(this.inX, this.inY));
+      this.build.each('onLightSplit', (fn, n) => fn(this, b, n));
+    }
     if (!element) return;
 
     const all = b.spectrum;
@@ -847,40 +854,96 @@ export class World {
     }
   }
 
-  /** White light goes in, the three elements come out on the far side, each touching the first brick in its way */
+  /** White light goes in, the elements come out on the far side. Each ray touches the first brick in its way. */
   private splitLight(from: Brick, angle: number): void {
-    const rays = (['fire', 'ice', 'energy'] as const).map((element, i) => {
-      const side = i - 1;
-      const points: [number, number][] = [[from.x, from.y]];
-      const crossed = new Set<Brick>([from]);
-      let a = angle + side * LIGHT.spread;
-      for (let k = 0; k <= LIGHT.maxCrossings; k++) {
-        const [x, y] = points[points.length - 1]!;
-        const ux = Math.sin(a);
-        const uy = Math.cos(a);
-        const wall = Math.min(ux > 0 ? (ARENA.right - x) / ux : ux < 0 ? (ARENA.left - x) / ux : Infinity, uy > 0 ? (ARENA.top - y) / uy : uy < 0 ? (ARENA.bottom - y) / uy : Infinity);
-        let t = 1;
-        let hit: Brick | null = null;
-        for (const p of this.level.pillars) if (sweepCircle(x, y, ux * wall, uy * wall, 0.03, p.x, p.y, p.r, this.hit)) t = Math.min(t, this.hit.t);
-        for (const b of this.bricks) {
-          if (b.alive && !b.ghost && !crossed.has(b) && sweepBox(x, y, ux * wall, uy * wall, 0.03, b.x, b.y, GRID.brickW / 2, GRID.brickH / 2, this.hit) && this.hit.t < t) {
-            t = this.hit.t;
-            hit = b;
-          }
-        }
-        const through = hit?.type === 'prism' && k < LIGHT.maxCrossings;
-        points.push(through ? [hit!.x, hit!.y] : [x + ux * wall * t, y + uy * wall * t]);
-        if (hit) {
-          crossed.add(hit);
-          if (element === 'ice') this.freeze(hit);
-          else this.damageBrick(hit, 1, element === 'fire' ? 'explosion' : 'chain', element, 5);
-        }
-        if (!through) break;
-        a += side * LIGHT.bend;
-      }
-      return { element, points };
-    });
+    const { fourth } = this.stats.light;
+    const fan: readonly (Element | null)[] = fourth ? ['fire', 'ice', null, 'energy'] : ['fire', 'ice', 'energy'];
+    const rays = fan.map((element, i) => this.castRay(from, element, angle, i - (fan.length - 1) / 2));
     this.emit({ type: 'lightSplit', x: from.x, y: from.y, rays });
+  }
+
+  /** Follows one ray through prisms (bends), mirrors (bounces) and whatever upgrades let it cross */
+  private castRay(from: Brick, element: Element | null, angle: number, side: number): LightRay {
+    const ray: LightRay = { element, points: [[from.x, from.y]], mirrored: false };
+    const h = this.hit;
+    const crossed = new Set<Brick>([from]);
+    let last: Brick | null = null;
+    let a = angle + side * LIGHT.spread;
+    let prisms: number = LIGHT.maxCrossings;
+    let mirrors: number = LIGHT.maxMirrors;
+    let { pass, walls } = this.stats.light;
+    for (;;) {
+      const [x, y] = ray.points[ray.points.length - 1]!;
+      const ux = Math.sin(a);
+      const uy = Math.cos(a);
+      const toSide = ux > 0 ? (ARENA.right - x) / ux : ux < 0 ? (ARENA.left - x) / ux : Infinity;
+      const toEnd = uy > 0 ? (ARENA.top - y) / uy : uy < 0 ? (ARENA.bottom - y) / uy : Infinity;
+      const far = Math.min(toSide, toEnd);
+      let t = 1;
+      let hit: Brick | null = null;
+      let pillar = false;
+      let flat = false;
+      for (const p of this.level.pillars) {
+        if (sweepCircle(x, y, ux * far, uy * far, 0.03, p.x, p.y, p.r, h) && h.t < t) { t = h.t; pillar = true; }
+      }
+      for (const b of this.bricks) {
+        if (!b.alive || b.ghost || b === last || crossed.has(b)) continue;
+        // A near miss with the right colour counts: aiming light is hard enough
+        const r = b.key && (!element || element === b.key) ? LIGHT.sealReach : 0.03;
+        if (sweepBox(x, y, ux * far, uy * far, r, b.x, b.y, GRID.brickW / 2, GRID.brickH / 2, h) && h.t < t) {
+          t = h.t;
+          hit = b;
+          flat = Math.abs(h.ny) > Math.abs(h.nx);
+        }
+      }
+      last = hit;
+      if (hit?.type === 'prism' && prisms > 0) {
+        prisms--;
+        crossed.add(hit);
+        ray.points.push([hit.x, hit.y]);
+        a += side * LIGHT.bend;
+        this.lightTouch(hit, element);
+        continue;
+      }
+      ray.points.push([x + ux * far * t, y + uy * far * t]);
+      if (hit?.type === 'mirror') {
+        // A frozen mirror is as fragile as anything else: light breaks it
+        if (hit.frozen > 0) this.lightTouch(hit, element);
+        else ray.mirrored = true;
+        if (mirrors-- <= 0) return ray;
+        a = flat ? Math.PI - a : -a;
+      } else if (hit) {
+        this.lightTouch(hit, element);
+        if (pass-- <= 0 || BRICKS[hit.type].armored) return ray;
+        crossed.add(hit);
+      } else {
+        // Never off the bottom: that is where the light, like the ball, gets lost
+        if (pillar || walls-- <= 0 || (toEnd < toSide && uy < 0)) return ray;
+        a = toEnd < toSide ? Math.PI - a : -a;
+      }
+    }
+  }
+
+  private lightTouch(b: Brick, element: Element | null): void {
+    const { full } = this.stats.light;
+    const { x, y } = b;
+    if (b.key) {
+      if (!element || element === b.key) this.openSeal(b, element ?? b.key);
+      else this.emit({ type: 'brickBlocked', brick: b, x, y });
+    } else if (element === 'ice') this.freeze(b);
+    else this.damageBrick(b, 1, element === 'energy' ? 'chain' : 'explosion', element, 5);
+    if (!full || !element) return;
+    if (element === 'ice') this.freezeAround(x, y, 1);
+    else if (element === 'fire') this.queueExplosion(x, y, 0.95, 1, 4, 0.08);
+    else this.chains.push({ x, y, t: 0.05, jumps: 2, step: 0, visited: new Set<object>([b]) });
+  }
+
+  private openSeal(b: Brick, element: Element): void {
+    b.key = null;
+    this.loot += LIGHT.sealLoot;
+    this.emit({ type: 'sealOpened', x: b.x, y: b.y, element });
+    this.powers.reward(b.x, b.y);
+    this.breakBrick(b, 'chain', element, false, 5);
   }
 
   private usePortals(b: Ball): void {

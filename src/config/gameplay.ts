@@ -62,6 +62,14 @@ export const LIGHT = {
   bend: 0.22,
   /** Prisms one ray may cross */
   maxCrossings: 3,
+  /** Mirrors one ray may bounce off */
+  maxMirrors: 5,
+  /** How wide of a seal a ray of its colour may pass and still open it */
+  sealReach: 0.25,
+  /** Fragments inside a seal */
+  sealLoot: 3,
+  /** Most charges light can put on a ball */
+  maxCharges: 5,
 } as const;
 
 export const RUN = { stagesPerBiome: 4, choices: 3 } as const;

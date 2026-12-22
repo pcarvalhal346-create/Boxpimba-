@@ -1,9 +1,11 @@
 import { cellX, cellY } from '../config/gameplay';
+import type { Element } from '../elements/elements';
 import type { PowerId } from '../config/powers';
 
 export type BrickType =
   | 'shard' | 'prism' | 'bastion' | 'monolith' // the four base types
-  | 'volatile' | 'living' | 'phase' | 'ember' | 'drifter'; // specials
+  | 'volatile' | 'living' | 'phase' | 'ember' | 'drifter' // specials
+  | 'mirror' | 'seal'; // play with light
 
 export interface BrickDef {
   readonly name: string;
@@ -25,6 +27,8 @@ export const BRICKS: Readonly<Record<BrickType, BrickDef>> = {
   phase: { name: 'Fase', hp: 1, score: 40, required: true, special: true },
   ember: { name: 'Brasa', hp: 2, score: 50, required: true, special: true },
   drifter: { name: 'Sentinela', hp: 2, score: 70, required: true, special: true },
+  mirror: { name: 'Espelho', hp: 1, score: 80, required: false, armored: true },
+  seal: { name: 'Cristal-alvo', hp: 1, score: 200, required: false, armored: true },
 };
 
 export const SPECIAL = {
@@ -55,9 +59,11 @@ export interface Brick {
   vx: number;
   /** Power it lets go when it breaks */
   capsule: PowerId | null;
+  /** Seals: only a ray of this element opens it */
+  key: Element | null;
 }
 
-export function makeBrick(id: number, type: BrickType, col: number, row: number, bonusHp = 0): Brick {
+export function makeBrick(id: number, type: BrickType, col: number, row: number, bonusHp = 0, key: Element | null = null): Brick {
   const hp = BRICKS[type].hp + bonusHp;
   return {
     id, type, x: cellX(col), y: cellY(row), row, hp, maxHp: hp, alive: true, frozen: 0, burn: 0, burnTimer: 0,
@@ -65,6 +71,6 @@ export function makeBrick(id: number, type: BrickType, col: number, row: number,
     // Column-based offset makes phase bricks ripple instead of blinking together
     timer: type === 'phase' ? SPECIAL.phaseSolid * (0.4 + 0.15 * ((col + row) % 5)) : SPECIAL.livingRegen,
     vx: type === 'drifter' ? SPECIAL.drifterSpeed * (col < 4 ? 1 : -1) : 0,
-    capsule: null,
+    capsule: null, key,
   };
 }

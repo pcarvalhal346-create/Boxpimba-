@@ -19,6 +19,8 @@ export interface Stats {
   ice: { duration: number; reach: number; permanent: boolean; wholeRow: boolean };
   fire: { radius: number; damage: number; thermalRadius: number; thermalDamage: number; cross: boolean };
   energy: { jumps: number; range: number; forks: number; damage: number; surge: boolean; freeThroughIce: boolean };
+  /** Rays that leave a prism. fourth: a white one joins. pass: ordinary bricks each ray goes through. walls: bounces off the arena. full: rays do everything a charged ball does. */
+  light: { fourth: boolean; pass: number; walls: number; full: boolean };
   barriers: number;
   /** Ball time dilation near the paddle, 0..1 */
   slowZone: number;
@@ -43,6 +45,7 @@ export const baseStats = (): Stats => ({
   ice: { duration: 7, reach: 1, permanent: false, wholeRow: false },
   fire: { radius: 1.25, damage: 1, thermalRadius: 1.9, thermalDamage: 2, cross: false },
   energy: { jumps: 3, range: 2.7, forks: 1, damage: 1, surge: false, freeThroughIce: false },
+  light: { fourth: false, pass: 0, walls: 0, full: false },
   barriers: 0,
   slowZone: 0,
 });

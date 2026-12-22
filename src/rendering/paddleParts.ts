@@ -26,6 +26,7 @@ const STEEL = 0x8d9ad0;
 const PEARL = 0xe6ebff;
 const GOLD = 0xf2c14e;
 const MINT = 0x5de0b4;
+const PINK = 0xe250b4;
 
 const both = (u: number, p: Omit<Part, 'u' | 'key'>): Omit<Part, 'key'>[] => [{ ...p, u: -u, spin: -p.spin }, { ...p, u }];
 /** A row of spikes under the hull. Everything hangs below the hitting surface, so the hitbox stays honest. */
@@ -66,6 +67,11 @@ export const PADDLE_PARTS: Readonly<Record<string, Make>> = {
   mirror: () => both(0.55, { shape: 'barrel', y: -0.4, z: 0, sx: 0.08, sy: 0.12, spin: Math.PI / 2, color: 0xfff0c0, glow: 0.5 }),
   phoenix: () => [...both(0.3, { shape: 'blade', y: -0.44, z: 0, sx: 0.12, sy: 0.55, spin: Math.PI + 0.5, color: GOLD, glow: 0.6 }), ...both(0.12, { shape: 'blade', y: -0.48, z: 0, sx: 0.12, sy: 0.62, spin: Math.PI + 0.16, color: 0xff9a40, glow: 0.6 })],
   time_lens: () => both(0.6, { ...gem(0, -0.34, 0.1, GOLD, 0.7), spin: 0 }), harvest: () => [gem(0, -0.5, 0.09, GOLD, 0.9)],
+  // Light: pink lenses on the flanks
+  lens: (n) => both(0.68, { ...gem(0, -0.4, 0.08 + n * 0.02, PINK, 0.8), spin: 0 }), light_feedback: () => both(0.46, { ...gem(0, -0.54, 0.07, PINK, 1, 'orbit'), spin: 0 }),
+  white_ray: () => [{ shape: 'blade', u: 0, y: -0.36, z: 0.18, sx: 0.09, sy: 0.5, spin: Math.PI, color: 0xffffff, glow: 0.9 }],
+  light_hall: (n) => both(0.92, { shape: 'barrel', y: -0.4, z: 0.02, sx: 0.07, sy: 0.12 + n * 0.05, spin: 0.5, color: 0xf6d5ec, glow: 0.4 }),
+  rainbow: () => [ICE, FIRE, ENERGY].map((c, i) => ({ ...gem((i - 1) * 0.12, -0.62, 0.1, c, 1.2) })),
   // Relics: one large stone each
   relic_nexus: () => [gem(0, -0.32, 0.17, 0xc9b8ff, 1.2)], relic_abyss: () => both(0.84, { ...gem(0, -0.36, 0.14, 0x7dffe0, 1.2), spin: 0 }), relic_sun: () => both(0.24, { ...gem(0, -0.36, 0.14, 0xffb03a, 1.3), spin: 0 }),
 };

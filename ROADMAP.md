@@ -12,6 +12,8 @@
 - [x] 12 cápsulas de poder, 3 de elemento e plataforma Clássica
 - [x] Guia de elementos e cápsulas (Progressão e Pausa)
 - [x] Cristal refrativo em blocos, bosses, plataforma e menu; luz que se divide nos Prismas
+- [x] Espelhos, cristais-alvo e cinco melhorias de luz
+- [ ] Usar a luz contra os bosses: hoje não há Prismas nesses combates e as melhorias de luz ficam sem efeito
 - [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
 
 ## Por validar

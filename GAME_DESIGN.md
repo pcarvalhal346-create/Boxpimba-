@@ -41,7 +41,16 @@ Regras: no máximo duas boas ativas (a mais antiga sai), tudo acaba ao perder um
 
 ## Luz dividida
 
-Quando a bola acerta num Prisma (cor-de-rosa), a luz sai do outro lado em três raios: fogo e energia tiram um ponto ao primeiro bloco que encontram, gelo congela-o. Um raio que apanhe outro Prisma atravessa-o e muda de ângulo, até três vezes. Os pilares param os raios. Só a bola divide a luz: um raio não cria outros. Em troca há mais blocos duros, menos uma cápsula por nível e bola um pouco mais rápida.
+Quando a bola acerta num Prisma (cor-de-rosa), a luz sai do outro lado em três raios: fogo e energia tiram um ponto ao primeiro bloco que encontram, gelo congela-o. Um raio que apanhe outro Prisma atravessa-o e muda de ângulo, até três vezes. Os pilares param os raios. Só a bola divide a luz: um raio não cria outros.
+
+A partir do segundo nível há peças feitas para a luz, sempre opcionais:
+
+- **Espelhos:** refletem os raios como refletem a bola. Só se partem congelados. Ficam quase sempre no topo, para devolverem a luz à formação.
+- **Cristais-alvo:** mostram um elemento e só abrem com o raio dessa cor, que não precisa de acertar em cheio. Dão uma cápsula boa e 3 fragmentos. Um bot que não aponta abre cerca de 27 %.
+
+A categoria de melhorias **Luz** junta-lhes Lente (atravessa blocos), Retorno de Luz (carrega a bola), Quarto Raio (branco, abre qualquer alvo), Sala de Espelhos (ressalta nas paredes) e, por fragmentos, Arco-Íris (raios com o efeito completo do elemento). Nos bosses não há Prismas, por isso estas melhorias não ajudam lá.
+
+Em troca dos raios há mais blocos duros, menos uma cápsula por nível e bola um pouco mais rápida.
 
 ## Partida
 
@@ -69,7 +78,7 @@ Todos têm duas fases e ataques anunciados. Os ataques não tiram vidas: **apaga
 
 ## Melhorias
 
-24 de origem, 6 desbloqueáveis e 3 relíquias, em seis categorias e quatro raridades, com acumulação, pré-requisitos e sinergias. Regra de seleção: uma melhoria tem de mudar uma decisão ou criar uma interação. Percentagens simples ficam de fora.
+28 de origem, 7 desbloqueáveis e 3 relíquias, em sete categorias e quatro raridades, com acumulação, pré-requisitos e sinergias. Regra de seleção: uma melhoria tem de mudar uma decisão ou criar uma interação. Percentagens simples ficam de fora.
 
 ## Progressão permanente
 
@@ -95,11 +104,11 @@ Percentagem de vitórias por nível de perícia simulada, 60 a 200 partidas cada
 
 | Perícia | Prisma (zonas) | Clássica |
 | --- | --- | --- |
-| 0,45 | 22 % | 12 % |
-| 0,55 | 49 % | 53 % |
-| 0,70 | 98 % | 100 % |
+| 0,45 | 19 % | 20 % |
+| 0,55 | 51 % | 48 % |
+| 0,70 | 100 % | 100 % |
 
-Um nível demora 21 a 63 s e um boss 47 a 106 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
+Um nível demora 19 a 54 s e um boss 54 a 81 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
 
 ## Leitura visual
 

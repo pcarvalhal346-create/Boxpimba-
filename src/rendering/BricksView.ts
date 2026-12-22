@@ -1,5 +1,5 @@
 import { Group } from 'three';
-import { BALL_Z, type BiomeLook } from '../config/visuals';
+import { BALL_Z, brickColor, type BiomeLook } from '../config/visuals';
 import { POWER } from '../config/powers';
 import { BRICKS, type Brick, type BrickType } from '../entities/brick';
 import { damp } from '../utils/math';
@@ -17,6 +17,8 @@ const CUTS: Readonly<Record<BrickType, () => P3[][]>> = {
   phase: () => gem([0.49, 0.25, 0.02, 0], [0.49, 0.25, 0.02, 0.24], [0.4, 0.16, 0.02, 0.24], [0.33, 0.1, 0.02, 0.08]),
   ember: () => gem([0.49, 0.25, 0.14, 0], [0.34, 0.16, 0.1, 0.42], [0.22, 0.08, 0.05, 0.42], [0.14, 0.04, 0.03, 0.2]),
   drifter: () => gem([0.49, 0.22, 0.21, 0], [0.49, 0.22, 0.21, 0.18], [0.2, 0.14, 0.08, 0.4]),
+  mirror: () => gem([0.49, 0.25, 0.03, 0], [0.49, 0.25, 0.03, 0.3], [0.45, 0.21, 0.03, 0.34]),
+  seal: () => gem([0.49, 0.25, 0.16, 0], [0.49, 0.25, 0.16, 0.12], [0.36, 0.2, 0.12, 0.4], [0.24, 0.17, 0.09, 0.44]),
 };
 /** Convex stand-ins used when a brick breaks: two cuts have a hollow top, which can't be sliced cleanly */
 export const SOLIDS: typeof CUTS = {
@@ -40,7 +42,7 @@ export class BricksView extends Group {
   constructor() {
     super();
     for (const t of TYPES) {
-      const m = new GlassMesh(CUTS[t](), CAPACITY, SOLIDS[t]());
+      const m = new GlassMesh(CUTS[t](), CAPACITY, SOLIDS[t](), t === 'mirror');
       this.meshes.set(t, m);
       this.add(m);
     }
@@ -102,7 +104,7 @@ export class BricksView extends Group {
       const def = BRICKS[b.type];
       let glow = EMISSIVE[b.type] ?? 0;
       if (b.type === 'volatile') glow *= 0.7 + 0.5 * Math.sin(this.now * 7 + b.id);
-      mesh.paint(i, look.bricks[b.type]!, def.armored ? 0 : f.damage, f.frost, f.flash, f.ghost, (b.id * 0.618) % 1, f.burn, glow);
+      mesh.paint(i, brickColor(look, b), def.armored ? 0 : f.damage, f.frost, f.flash, f.ghost, (b.id * 0.618) % 1, f.burn, glow);
     }
     for (const t of TYPES) this.meshes.get(t)!.commit(this.counts.get(t)!);
   }

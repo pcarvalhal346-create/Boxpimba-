@@ -1,9 +1,10 @@
+import { LIGHT } from '../config/gameplay';
 import { elementsOf } from './stats';
 import type { Hooks, UpgradeDef } from './types';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-/** 24 base upgrades (4 per category), 6 unlockable ones and 3 boss relics. */
+/** 28 base upgrades (4 per category), 7 unlockable ones and 3 boss relics. */
 export const UPGRADES: readonly UpgradeDef[] = [
   // ───────────── Gelo
   {
@@ -206,6 +207,33 @@ export const UPGRADES: readonly UpgradeDef[] = [
       },
     },
   },
+  // ───────────── Luz
+  {
+    id: 'lens', name: 'Lente', category: 'light', rarity: 'common', max: 2,
+    describe: (n) => `Cada raio de luz atravessa mais ${plural(n, 'bloco', 'blocos')} antes de parar.`,
+    apply: (s, n) => { s.light.pass = n; },
+  },
+  {
+    id: 'light_feedback', name: 'Retorno de Luz', category: 'light', rarity: 'common', max: 1,
+    describe: () => 'Quando a luz se divide, a bola ganha uma carga. Se vier neutra, recebe um elemento.',
+    hooks: {
+      onLightSplit: (w, b) => {
+        const all = elementsOf(w.stats);
+        b.element ??= b.lastElement = all[w.count('light_feedback') % all.length]!;
+        b.charges = Math.min(Math.max(b.charges, LIGHT.maxCharges), b.charges + 1);
+      },
+    },
+  },
+  {
+    id: 'white_ray', name: 'Quarto Raio', category: 'light', rarity: 'rare', max: 1,
+    describe: () => 'A luz divide-se em quatro. O raio branco abre qualquer cristal-alvo.',
+    apply: (s) => { s.light.fourth = true; },
+  },
+  {
+    id: 'light_hall', name: 'Sala de Espelhos', category: 'light', rarity: 'rare', max: 2,
+    describe: (n) => `Os raios ressaltam nas paredes da arena ${plural(n, 'vez', 'vezes')}.`,
+    apply: (s, n) => { s.light.walls = n; },
+  },
 
   // ───────────── Desbloqueáveis com fragmentos
   {
@@ -242,7 +270,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     },
   },
   {
-    id: 'mirror', name: 'Espelho', category: 'defense', rarity: 'rare', max: 1, requires: ['light_net'], unlock: { cost: 100 },
+    id: 'mirror', name: 'Rede Espelhada', category: 'defense', rarity: 'rare', max: 1, requires: ['light_net'], unlock: { cost: 100 },
     describe: () => 'Quando a Rede de Luz salva a bola, devolve-a com os três elementos.',
     hooks: {
       onBarrier: (w, b) => {
@@ -251,6 +279,11 @@ export const UPGRADES: readonly UpgradeDef[] = [
         b.spectrum = true;
       },
     },
+  },
+  {
+    id: 'rainbow', name: 'Arco-Íris', category: 'light', rarity: 'legendary', max: 1, unlock: { cost: 150 },
+    describe: () => 'Os raios ganham a força do elemento: o fogo explode, o gelo alastra e a energia salta de bloco em bloco.',
+    apply: (s) => { s.light.full = true; },
   },
 
   // ───────────── Relíquias dos bosses

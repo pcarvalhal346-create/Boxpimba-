@@ -72,6 +72,12 @@ export class Hud {
   explainLight(): void {
     if (!this.explained.has('light')) this.note('light', 'Luz dividida', 'Acertar num bloco cor-de-rosa parte a luz da bola em três raios: fogo, gelo e energia.', 0xe6ebff);
   }
+  explainSeal(): void {
+    if (!this.explained.has('seal')) this.note('seal', 'Cristal-alvo', 'Só abre com um raio da cor do símbolo. Acerta num bloco cor-de-rosa para lançar raios.', 0xe6ebff);
+  }
+  explainMirror(): void {
+    if (!this.explained.has('mirror')) this.note('mirror', 'Espelho', 'Os raios de luz fazem ricochete nele, tal como a bola.', 0xe6ebff);
+  }
   private note(key: string, name: string, text: string, color: number): void {
     const first = !this.explained.has(key);
     this.explained.add(key);

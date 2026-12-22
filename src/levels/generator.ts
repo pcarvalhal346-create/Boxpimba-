@@ -1,4 +1,5 @@
 import { ARENA, BALL, GRID, RUN, cellX, cellY } from '../config/gameplay';
+import { ELEMENT_IDS, type Element } from '../elements/elements';
 import { BRICKS, type BrickType } from '../entities/brick';
 import { Rng } from '../utils/rng';
 import { BIOMES } from './biomes';
@@ -140,6 +141,24 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
     half[r]![c] = 'monolith';
   }
 
+  // Difficulty 4, or help for whoever uses it: things that only matter to light. Mirrors go to the back,
+  // where they send rays down into the formation again. Never under a brick that must be broken: they would shield it.
+  const clear = (r: number, c: number): boolean => half.slice(0, r).every((row) => row[c] === null || isObstacle(row[c]!));
+  const swap = (type: BrickType, count: number, weight: (r: number, c: number) => number): void => {
+    for (let i = 0; i < count; i++) {
+      const list = half.flatMap((row, r) => row.flatMap((c, k) => ((c === 'shard' || c === 'bastion') && (type === 'prism' || clear(r, k)) ? [[r, k] as [number, number]] : [])));
+      if (!list.length) return;
+      const [r, c] = rng.weighted(list, ([y, x]) => weight(y, x));
+      half[r]![c] = type;
+    }
+  };
+  if (stage > 0) {
+    swap('prism', Math.max(0, 3 - half.flat().filter((c) => c === 'prism').length), (r) => 1 + r * r);
+    swap('mirror', stage < 6 ? 1 : 2, (r) => 1 / (1 + r * r));
+    swap('seal', 1, (r) => 1 / (1 + r));
+  }
+  const keys = half.map((row) => row.map((c) => (c === 'seal' ? rng.pick(ELEMENT_IDS) : null)));
+
   const cells: Cell[][] = half.map((row) => [...row, ...[...row].reverse()]);
   // A free row under the formation gives drifters room and guarantees an entry line for the ball
   cells.push(new Array<Cell>(GRID.cols).fill(null));
@@ -152,7 +171,7 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
   cells.forEach((row, r) => row.forEach((type, col) => {
     if (!type) return;
     const tough = type === 'prism' || type === 'bastion';
-    level.bricks.push({ type, col, row: r, bonusHp: tough ? bonus : 0 } satisfies BrickSpec);
+    level.bricks.push({ type, col, row: r, bonusHp: tough ? bonus : 0, ...(type === 'seal' && { key: keys[r]![Math.min(col, GRID.cols - 1 - col)]! }) } satisfies BrickSpec);
   }));
 
   // Arena features live in the open space between the formation and the paddle
@@ -196,15 +215,17 @@ function repair(cells: Cell[][]): void {
   }
 }
 
-/** Builds a level from text rows: 1 2 3 = shard/prism/bastion, M V L F B D = specials. For tests and the tutorial. */
+/** Builds a level from text rows: 1 2 3 = shard/prism/bastion, M V L F B D = specials, R = mirror, i f e = seals. For tests and the tutorial. */
 export function levelFromRows(rows: readonly string[], extra: Partial<LevelSpec> = {}): LevelSpec {
   const map: Readonly<Record<string, BrickType>> = {
     '1': 'shard', '2': 'prism', '3': 'bastion', M: 'monolith', V: 'volatile', L: 'living', F: 'phase', B: 'ember', D: 'drifter',
+    R: 'mirror', i: 'seal', f: 'seal', e: 'seal',
   };
+  const keys: Readonly<Record<string, Element>> = { i: 'ice', f: 'fire', e: 'energy' };
   const bricks: BrickSpec[] = [];
   rows.forEach((line, row) => [...line].forEach((ch, col) => {
     const type = map[ch];
-    if (type) bricks.push({ type, col, row, bonusHp: 0 });
+    if (type) bricks.push({ type, col, row, bonusHp: 0, ...(keys[ch] && { key: keys[ch] }) });
   }));
   return {
     name: 'Ensaio', biome: 'nexus', stage: 0, speed: BALL.baseSpeed, bricks, pillars: [], portals: null, well: null,

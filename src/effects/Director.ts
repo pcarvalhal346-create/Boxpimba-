@@ -2,6 +2,7 @@ import type { Sound } from '../audio/Sound';
 import type { GameLoop } from '../core/GameLoop';
 import { ARENA } from '../config/gameplay';
 import { POWER, POWERS } from '../config/powers';
+import { brickColor } from '../config/visuals';
 import { ELEMENTS, type Element } from '../elements/elements';
 import type { Brick } from '../entities/brick';
 import type { DamageCause, GameEvent } from '../gameplay/events';
@@ -131,7 +132,7 @@ export class Director {
         break;
       case 'brickDestroyed': {
         const b = e.brick;
-        const hex = b.frozen > 0 || e.shattered ? 0xbfeaff : v.look.bricks[b.type]!;
+        const hex = b.frozen > 0 || e.shattered ? 0xbfeaff : brickColor(v.look, b);
         if (e.shattered) {
           this.play('shatter', rnd(0.95, 1.08));
           this.shards(b.x, b.y, 7, 4.6, 0xbfeaff, 0.42, 0.055);
@@ -141,7 +142,7 @@ export class Director {
           this.play('smash', Math.pow(2, Math.min(14, w.combo) / 24) * rnd(0.985, 1.015));
           this.shards(b.x, b.y, 4, 3.4, hex, 0.42, 0.055);
         }
-        this.breakBrick(w, b, e.cause, e.shattered || b.frozen > 0, v.look.bricks[b.type]!);
+        this.breakBrick(w, b, e.cause, e.shattered || b.frozen > 0, brickColor(v.look, b));
         this.sparks(b.x, b.y, 7, 4, e.element ? tint(e.element) : hex, { life: 0.42 });
         if (e.cause === 'ball') {
           this.shake(0.12);
@@ -260,6 +261,17 @@ export class Director {
         }
         this.shake(0.08);
         break;
+      case 'sealOpened': {
+        const hex = tint(e.element);
+        this.play('unlock', 1.15);
+        v.waves.ring(e.x, e.y, 1.7, 0.5, hex);
+        v.waves.ring(e.x, e.y, 1, 0.35, WHITE);
+        this.shards(e.x, e.y, 12, 5.5, hex, 0.6, 0.08);
+        this.sparks(e.x, e.y, 22, 6, hex, { life: 0.7 });
+        this.shake(0.22);
+        this.buzz(25);
+        break;
+      }
       case 'telegraph':
         this.play('warn');
         break;

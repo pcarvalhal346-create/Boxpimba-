@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../../src/gameplay/events';
+import { BRICKS } from '../../src/entities/brick';
 import { ARENA } from '../../src/config/gameplay';
 import { generateLevel } from '../../src/levels/generator';
 import { IcosahedronGeometry } from 'three';
@@ -42,6 +43,60 @@ describe('light that splits', () => {
     w.level.pillars.push({ x: from.x, y: from.y + 1.2, r: 0.4 });
     const ice = split(shoot(w, from)).rays[1]!;
     expect(ice.points.at(-1)![1]).toBeLessThan(from.y + 0.9);
+  });
+  it('bounces off mirrors, which stay whole', () => {
+    const w = makeWorld(['...R....', '........', '........', '...2....'], {}, { light: true });
+    const e = split(shoot(w, at(w, 3, 3)));
+    const ice = e.rays[1]!;
+    expect(ice.mirrored).toBe(true);
+    expect(ice.points).toHaveLength(3);
+    expect(ice.points[2]![1]).toBeLessThan(ice.points[1]![1]);
+    expect(at(w, 3, 0).alive).toBe(true);
+  });
+  it('is not trapped for ever between two mirrors', () => {
+    const w = makeWorld(['...R....', '........', '...2....', '........', '...R....'], {}, { light: true });
+    const b = at(w, 3, 2);
+    const ice = split(shoot(w, { x: b.x, y: b.y })).rays[1]!;
+    expect(ice.points.length).toBeLessThan(10);
+  });
+  it('seals open only with a ray of their colour, and always pay', () => {
+    for (const [key, opens] of [['i', true], ['f', false], ['e', false]] as const) {
+      const w = makeWorld([`...${key}....`, '........', '........', '........', '...2....'], {}, { light: true, capsules: 1 });
+      const loot = w.loot;
+      const ev = shoot(w, at(w, 3, 4));
+      expect(count(ev, 'sealOpened'), key).toBe(opens ? 1 : 0);
+      expect(at(w, 3, 0).alive).toBe(!opens);
+      if (opens) {
+        expect(w.loot).toBeGreaterThan(loot);
+        expect(w.powers.capsules).toHaveLength(1);
+        expect(w.powers.capsules[0]!.id).not.toBe('unstable');
+      }
+    }
+  });
+  it('nothing else opens a seal: ball, ice, explosions', () => {
+    const w = makeWorld(['...i....', '3.......']);
+    const s = at(w, 3, 0);
+    for (const e of ['ice', 'fire', 'energy'] as const) shoot(w, s, e, 0.3);
+    w.crush(s.x, s.y, 2, 99);
+    expect(s.alive).toBe(true);
+    expect(s.frozen).toBe(0);
+  });
+  it('mirrors and seals are never required, nor under a brick that is', () => {
+    let mirrors = 0;
+    let seals = 0;
+    for (let seed = 0; seed < 300; seed++) for (const stage of [0, 1, 2, 4, 6, 8, 10]) {
+      const l = generateLevel(seed, stage);
+      for (const b of l.bricks) {
+        if (b.type !== 'mirror' && b.type !== 'seal') continue;
+        if (b.type === 'mirror') mirrors++; else seals++;
+        expect(stage).toBeGreaterThan(0);
+        expect(b.key !== undefined).toBe(b.type === 'seal');
+        expect(l.bricks.filter((k) => k.col === b.col && k.row < b.row && BRICKS[k.type].required)).toEqual([]);
+      }
+      if (stage) expect(l.bricks.some((b) => b.type === 'prism'), `${seed}/${stage}`).toBe(true);
+    }
+    expect(mirrors).toBeGreaterThan(1500);
+    expect(seals).toBeGreaterThan(1500);
   });
   it('is on in every level of a run', () => {
     for (let stage = 0; stage < 12; stage++) expect(generateLevel(3, stage).light).toBe(true);

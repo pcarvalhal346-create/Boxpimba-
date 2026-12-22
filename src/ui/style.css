@@ -135,7 +135,7 @@ h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
 .slab b { font-size: 20px; font-weight: 700; line-height: 1.15; display: block; }
 .slab p { font-size: 15.5px; line-height: 1.34; color: #d5daf2; margin-top: 3px; text-wrap: pretty; }
 .slab .meta { font-size: 14px; color: color-mix(in srgb, var(--k) 62%, #fff); font-weight: 600; display: block; }
-.k-fire { --k: #ff7a1f; } .k-ice { --k: #2fb2ee; } .k-energy { --k: #9b5cff; } .k-paddle { --k: #c9cfe8; } .k-ball { --k: #5de0b4; } .k-defense { --k: #f2c14e; }
+.k-fire { --k: #ff7a1f; } .k-ice { --k: #2fb2ee; } .k-energy { --k: #9b5cff; } .k-paddle { --k: #c9cfe8; } .k-ball { --k: #5de0b4; } .k-defense { --k: #f2c14e; } .k-light { --k: #e250b4; }
 .choose.gone .slab:not(.taken) { opacity: 0; transform: translateX(-30px); transition-delay: 0s; transition-duration: 0.18s; }
 .choose.gone .slab.taken { filter: brightness(1.6); }
 

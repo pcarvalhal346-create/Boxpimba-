@@ -9,7 +9,7 @@ import { TOTAL_STAGES, stageInfo } from '../levels/generator';
 import { ELEMENTS } from '../elements/elements';
 import { POWERS, POWER_IDS, type PowerId } from '../config/powers';
 import { Hud } from './Hud';
-import { duration, el, fmt, icon } from './dom';
+import { duration, el, fmt, icon, type IconId } from './dom';
 import licences from '../../THIRD_PARTY_LICENSES.txt?raw';
 
 export interface UiHost {
@@ -173,15 +173,18 @@ export class Ui {
 
   /** What every element and capsule does, in one line each */
   private guide(): HTMLElement[] {
-    const row = (id: PowerId, name: string, text: string): HTMLElement =>
-      el('div', { class: 'row', '--k': `#${POWERS[id].color.toString(16).padStart(6, '0')}` }, icon(id, 'gem'), el('div', {}, el('b', {}, name), el('p', {}, text)));
+    const line = (id: IconId, color: number, name: string, text: string): HTMLElement =>
+      el('div', { class: 'row', '--k': `#${color.toString(16).padStart(6, '0')}` }, icon(id, 'gem'), el('div', {}, el('b', {}, name), el('p', {}, text)));
+    const row = (id: PowerId, name: string, text: string): HTMLElement => line(id, POWERS[id].color, name, text);
     return [
       el('h3', { class: 'group' }, 'Elementos'),
       row('ice', 'Gelo', 'Congela o bloco e os vizinhos. Congelado, qualquer bloco parte-se com um só toque, por mais duro que seja. É a única forma de partir um Monólito.'),
       row('fire', 'Fogo', 'Explode e atinge os blocos à volta. Sobre um bloco congelado, a explosão é muito maior.'),
       row('energy', 'Energia', 'O raio salta de bloco em bloco e chega onde a bola não passa.'),
-      el('h3', { class: 'group' }, 'Luz dividida'),
-      el('p', { class: 'note' }, 'Quando a bola acerta num Prisma, o bloco cor-de-rosa, a luz sai dividida em três raios: um queima, um congela e outro eletrifica o primeiro bloco que encontrar. Outro Prisma pelo caminho desvia o raio.'),
+      el('h3', { class: 'group' }, 'Luz'),
+      line('light', 0xe250b4, 'Prisma', 'O bloco cor-de-rosa. Quando a bola lhe acerta, a luz sai em três raios: um queima, um congela e outro eletrifica o primeiro bloco que encontrar. Outro Prisma pelo caminho desvia o raio.'),
+      line('mirror', 0xdfe8ff, 'Espelho', 'Os raios fazem ricochete nele. Só se parte congelado e não é preciso destruí-lo para passar de nível.'),
+      line('ice', 0xffffff, 'Cristal-alvo', 'Mostra um símbolo e só abre com o raio dessa cor. Larga sempre uma cápsula boa e fragmentos. Não é obrigatório.'),
       el('h3', { class: 'group' }, 'Cápsulas'),
       el('p', { class: 'note' }, 'Caem dos blocos marcados com um símbolo e das peças dos bosses. Só duas podem estar ativas ao mesmo tempo.'),
       ...POWER_IDS.filter((id) => !(id in ELEMENTS)).map((id) => row(id, POWERS[id].name, POWERS[id].text)),

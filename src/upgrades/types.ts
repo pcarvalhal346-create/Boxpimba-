@@ -5,11 +5,11 @@ import type { World } from '../gameplay/World';
 import type { DamageCause } from '../gameplay/events';
 import type { Stats } from './stats';
 
-export type Category = 'fire' | 'ice' | 'energy' | 'paddle' | 'ball' | 'defense';
+export type Category = 'fire' | 'ice' | 'energy' | 'paddle' | 'ball' | 'defense' | 'light';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export const CATEGORY_NAMES: Readonly<Record<Category, string>> = {
-  fire: 'Fogo', ice: 'Gelo', energy: 'Energia', paddle: 'Plataforma', ball: 'Bola', defense: 'Defesa',
+  fire: 'Fogo', ice: 'Gelo', energy: 'Energia', paddle: 'Plataforma', ball: 'Bola', defense: 'Defesa', light: 'Luz',
 };
 export const RARITIES: Readonly<Record<Rarity, { name: string; weight: number; weightPerStage: number }>> = {
   common: { name: 'Comum', weight: 60, weightPerStage: -2 },
@@ -34,6 +34,8 @@ export interface Hooks {
   onExplosion?(w: World, x: number, y: number, info: { thermal: boolean; gen: number }, n: number): void;
   onChainEnd?(w: World, x: number, y: number, n: number): void;
   onElementSpent?(w: World, ball: Ball, element: Element, n: number): void;
+  /** The ball hit a prism and its light came out as rays */
+  onLightSplit?(w: World, ball: Ball, n: number): void;
   onBarrier?(w: World, ball: Ball, n: number): void;
   onBallLost?(w: World, n: number): void;
   /** Return true to cancel the end of the run */

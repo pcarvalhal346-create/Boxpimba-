@@ -1,3 +1,4 @@
+import type { Element } from '../elements/elements';
 import type { BrickType } from '../entities/brick';
 
 export type BiomeId = 'nexus' | 'abyss' | 'solar';
@@ -7,6 +8,8 @@ export interface BrickSpec {
   col: number;
   row: number;
   bonusHp: number;
+  /** Seals only */
+  key?: Element;
 }
 export interface Vec { x: number; y: number }
 export interface LevelSpec {
@@ -25,7 +28,7 @@ export interface LevelSpec {
   current: number;
   /** How many capsules fall in this level; 0 turns them off, bosses included */
   capsules: number;
-  /** Prisms split the ball's light into the three elements, and bricks are drawn as refractive glass */
+  /** Prisms split the ball's light into the three elements */
   light?: boolean;
   boss: string | null;
   /** Shown to the player when the level starts */

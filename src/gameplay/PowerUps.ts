@@ -88,6 +88,10 @@ export class PowerUps {
     this.capsules.push({ id, x: clamp(x, ARENA.left + 0.5, ARENA.right - 0.5), y });
     this.w.emit({ type: 'capsuleDropped', id, x, y });
   }
+  /** Always something good */
+  reward(x: number, y: number): void {
+    if (this.w.level.capsules > 0) this.drop(this.draw(['unstable']), x, y);
+  }
   /** A broken boss part, or a long wait, lets one go */
   bossDrop(x: number, y: number): void {
     const hurry = this.plain ? 0.6 : 1;
