@@ -1,3 +1,5 @@
+import { POWER_ICONS } from '../config/icons';
+
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, string | number | boolean | ((e: Event) => void) | null | undefined>;
 
@@ -26,9 +28,7 @@ const cutGem = (n: number): string => {
 };
 /** 24×24 paths. A leading "~" means stroked instead of filled. */
 const ICONS = {
-  ice: '~M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5',
-  fire: 'M12.6 1.5c.8 4.3 6.4 6.6 6.4 12.6a7 7 0 0 1-14 0c0-3 1.600-5 3.200-6.600 0 2 .7 3.200 1.800 3.700-.4-3.700.5-7.300 2.600-9.700z',
-  energy: 'M14.500 1.500L4.500 13.500h6l-1.200 9L19.500 10h-6.300z',
+  ...POWER_ICONS,
   paddle: 'M1.500 12l3-3.500h15l3 3.500-3 3.500h-15zM7 17.500h10l-2 2.500H9z',
   ball: '~M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M3 21l4-4M2.500 15.500l2-2M8.500 21.500l2-2',
   defense: '~M12 2.500l8 3v6.500c0 5-3.600 8.200-8 9.500-4.400-1.300-8-4.500-8-9.500V5.500z',

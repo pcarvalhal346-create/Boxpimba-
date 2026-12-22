@@ -16,6 +16,29 @@ Fogo sobre gelo provoca **choque térmico**, uma explosão maior. As cargas gast
 
 **Ressalto perfeito:** apanhar a bola no centro de uma zona dá mais uma carga e mais um de dano. É a recompensa por precisão que existe desde o primeiro segundo e nunca deixa de contar.
 
+## Cápsulas
+
+Alguns blocos têm um símbolo visível desde o início do nível. Ao partirem, largam uma cápsula que cai devagar; é preciso ir buscá-la com a plataforma. A marca torna-a uma escolha: vale a pena desviar a bola para aquele bloco? E apanhá-la custa atenção à bola.
+
+| Cápsula | Efeito | Duração |
+| --- | --- | --- |
+| Tiros | a plataforma dispara sozinha, com o elemento da última zona usada | 8 s |
+| Laser | feixe que corta de baixo para cima; um Monólito trava-o | 5 s |
+| Mísseis | três, dirigidos aos blocos mais resistentes | imediato |
+| Multibola | a bola divide-se em três | imediato |
+| Bola gigante | atravessa os blocos que parte | 9 s |
+| Barra larga | plataforma e zonas 40 % maiores | 14 s |
+| Íman | a bola cola-se à plataforma | 12 s |
+| Tempo lento | tudo a metade da velocidade, menos a plataforma | 7 s |
+| Escudo | uma rede salva a próxima bola | até usar |
+| Sobrecarga | os três elementos ao mesmo tempo | 8 s |
+| Buraco negro | puxa e esmaga os blocos à volta | imediato |
+| Instável (vermelha) | muitos pontos, plataforma 30 % mais estreita | 8 s |
+
+Regras: no máximo duas boas ativas (a mais antiga sai), tudo acaba ao perder uma vida ou ao mudar de nível, e nunca alteram a build. Os bosses largam-nas quando perdem peças. Verde-lima é sempre bom, vermelho é sempre risco.
+
+**Plataforma Clássica:** barra simples, sem zonas. O elemento vem só das cápsulas de gelo, fogo e energia (14 s cada) e aplica-se a toda a barra. Se passar 20 s sem elemento, cai uma do topo.
+
 ## Partida
 
 Três biomas, cada um com três níveis e um boss: 12 etapas. Entre etapas escolhe-se uma de três melhorias. A build desaparece no fim. Vidas: 3, até 5.
@@ -64,15 +87,15 @@ A imagem de base é um prisma a decompor luz branca em três cores. Daí vem o r
 
 ## Equilíbrio medido com o bot
 
-Percentagem de vitórias por nível de perícia simulada, 60 partidas cada:
+Percentagem de vitórias por nível de perícia simulada, 30 a 100 partidas cada:
 
-| Perícia | Vitórias |
-| --- | --- |
-| 0,45 | 3 % |
-| 0,55 | 32 % |
-| 0,70 | 95 % |
+| Perícia | Prisma (zonas) | Clássica |
+| --- | --- | --- |
+| 0,45 | 18 % | 13 % |
+| 0,55 | 51 % | 44 % |
+| 0,70 | 100 % | 97 % |
 
-Um nível demora 24 a 50 s e um boss 66 a 102 s (medianas). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
+Um nível demora 24 a 63 s e um boss 51 a 90 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
 
 ## Leitura visual
 

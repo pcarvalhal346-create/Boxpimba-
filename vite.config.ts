@@ -31,5 +31,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  test: { testTimeout: 30_000, include: ['tests/unit/**/*.test.ts'] },
 });

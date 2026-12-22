@@ -34,6 +34,9 @@ for (const [name, width, height] of [['phone', 390, 844], ['small phone', 320, 5
     await screen(page, 'equip');
     await checkLayout(page);
     await tap(page, 'next');
+    await expect(page.locator(id('item-name'))).toHaveText('Clássica');
+    await checkLayout(page);
+    await tap(page, 'next');
     await expect(page.locator(id('item-name'))).toHaveText('Glaciar');
     await tap(page, 'tab-ball');
     await expect(page.locator('section.on').locator(id('item-name'))).toHaveText('Fotão');
@@ -44,6 +47,9 @@ for (const [name, width, height] of [['phone', 390, 844], ['small phone', 320, 5
     await checkLayout(page);
     await tap(page, 'tab-achievements');
     await expect(page.getByText('Primeira Fenda')).toBeVisible();
+    await checkLayout(page);
+    await tap(page, 'tab-guide');
+    await expect(page.getByText('Buraco negro')).toBeAttached();
     await checkLayout(page);
     await tap(page, 'back');
 
@@ -65,6 +71,10 @@ for (const [name, width, height] of [['phone', 390, 844], ['small phone', 320, 5
     await tap(page, 'pause');
     await screen(page, 'pause');
     await checkLayout(page);
+    await tap(page, 'pause-guide');
+    await screen(page, 'guide');
+    await checkLayout(page);
+    await tap(page, 'back');
     await tap(page, 'pause-settings');
     await screen(page, 'settings');
     await tap(page, 'back');
@@ -95,6 +105,8 @@ test('buys and equips a paddle, and keeps it after a reload', async ({ page }) =
   await tap(page, 'equip-paddle');
   await screen(page, 'equip');
   await page.waitForTimeout(400);
+  await drag(page, [300, 300], [120, 300]);
+  await expect(page.locator(id('item-name'))).toHaveText('Clássica');
   await drag(page, [300, 300], [120, 300]);
   await expect(page.locator(id('item-name'))).toHaveText('Glaciar');
   await tap(page, 'buy');

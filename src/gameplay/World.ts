@@ -11,6 +11,8 @@ import type { Stats } from '../upgrades/stats';
 import { clamp } from '../utils/math';
 import { Rng } from '../utils/rng';
 import type { DamageCause, GameEvent } from './events';
+import { PowerUps } from './PowerUps';
+import { POWER } from '../config/powers';
 
 export type Phase = 'intro' | 'serve' | 'playing' | 'cleared' | 'over';
 
@@ -21,7 +23,9 @@ export interface SimInput {
   action: boolean;
 }
 
-export interface Shard { alive: boolean; x: number; y: number; vx: number; vy: number; element: Element | null; life: number }
+export interface Shard { alive: boolean; x: number; y: number; vx: number; vy: number; element: Element | null; life: number;
+  /** Fired by the Guns power: leaves the effect of its element on what it hits */
+  charged: boolean }
 export type HazardKind = 'ember' | 'orb' | 'icicle';
 export interface Hazard { alive: boolean; kind: HazardKind; x: number; y: number; vx: number; vy: number; r: number }
 export interface Telegraph { x: number; width: number; time: number; duration: number; kind: 'beam' | 'icicle' }
@@ -29,7 +33,7 @@ export interface Beam { x: number; width: number; time: number }
 
 interface Blast { t: number; x: number; y: number; r: number; dmg: number; gen: number }
 interface Chain { x: number; y: number; t: number; jumps: number; step: number; visited: Set<object> }
-type Target = Brick | BossPart;
+export type Target = Brick | BossPart;
 const isBrick = (t: Target): t is Brick => 'type' in t;
 
 export interface WorldStats {
@@ -73,6 +77,9 @@ export class World {
   readonly events: GameEvent[] = [];
   /** Practice mode: no lives lost, destroyed bricks grow back, the level never ends */
   practice = false;
+  readonly powers: PowerUps;
+  /** Element of the last paddle zone that touched a ball */
+  lastZone: Element | null = null;
 
   private rng: Rng;
   private nextId = 1;
@@ -88,6 +95,7 @@ export class World {
 
   constructor(readonly build: Build, private readonly seed: number, level: LevelSpec) {
     this.rng = Rng.stream(seed, 'world');
+    this.powers = new PowerUps(this, seed);
     this.loadLevel(level);
   }
 
@@ -106,8 +114,9 @@ export class World {
     this.boost = 1;
     this.lastDamage = this.time;
     this.combo = 0;
-    this.paddle.width = this.stats.paddleWidth;
-    this.paddle.disabled = this.stats.zones.map(() => 0);
+    this.paddle.disabled = this.stats.zones.length ? this.stats.zones.map(() => 0) : [0];
+    this.lastZone = null;
+    this.powers.startLevel(level.boss ? 0 : level.capsules, this.bricks, level.stage);
     this.barriers = this.stats.barriers;
     this.boss = level.boss ? createBoss(level.boss) : null;
     this.serve();
@@ -147,10 +156,15 @@ export class World {
         break;
     }
 
+    // Slow time holds back everything except the paddle, capsules and shots
+    const world = dt * this.powers.timeScale;
     if (this.phase !== 'cleared') {
-      this.updateBricks(dt);
-      if (this.phase === 'playing') this.boss?.step(dt, this);
-      this.updateThreats(dt);
+      this.updateBricks(world);
+      if (this.phase === 'playing') {
+        this.boss?.step(world, this);
+        this.powers.step(dt);
+      }
+      this.updateThreats(world);
       this.build.each('onStep', (fn, n) => fn(this, dt, n));
     }
     this.updateBlasts(dt);
@@ -158,7 +172,7 @@ export class World {
     this.updateShards(dt);
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const b = this.balls[i];
-      if (b) this.updateBall(b, dt);
+      if (b) this.updateBall(b, world);
     }
     this.checkEnd();
   }
@@ -195,14 +209,56 @@ export class World {
     this.boost = 2;
   }
 
-  fireShard(x: number, y: number, angle: number, element: Element | null): void {
+  /** Width comes from the build, times whatever power is running */
+  fitPaddle(): void {
+    const p = this.paddle;
+    p.width = this.stats.paddleWidth * this.powers.widthScale;
+    p.x = clamp(p.x, ARENA.left + p.width / 2, ARENA.right - p.width / 2);
+  }
+  /** Loads every ball at once, with one element or, for null, with all three */
+  charge(element: Element | null): void {
+    for (const b of this.balls) {
+      b.element = b.lastElement = element ?? b.element ?? 'fire';
+      b.spectrum = element === null;
+      b.charges = Math.max(b.charges, this.stats.charges[b.element]);
+    }
+  }
+  /** One ball becomes three */
+  splitBall(): void {
+    const from = this.balls.find((b) => !b.held && b.ttl === Infinity) ?? this.balls[0];
+    if (!from) return;
+    const base = from.held ? 0 : Math.atan2(from.vx, Math.abs(from.vy));
+    for (const side of [-1, 1]) {
+      const b = this.addBall(from.x, from.y, clamp(base + side * 0.5, -1.1, 1.1), Infinity, from.element);
+      if (!b) return;
+      b.charges = from.charges;
+      b.spectrum = from.spectrum;
+    }
+  }
+  /** Damages everything around a point without counting as an explosion */
+  crush(x: number, y: number, r: number, amount: number): void {
+    for (const b of this.bricks) if (b.alive && Math.hypot(b.x - x, b.y - y) <= r) this.damageBrick(b, amount, 'explosion', null, 4);
+    this.damageParts((p) => Math.hypot(p.x - x, p.y - y) <= r + p.r, amount, null);
+  }
+  lowestAbove(x: number, halfWidth: number, y: number): Target | null {
+    let best: Target | null = null;
+    for (const b of this.bricks) {
+      if (b.alive && !b.ghost && b.y > y && Math.abs(b.x - x) < halfWidth + GRID.brickW / 2 - 0.1 && (!best || b.y < best.y)) best = b;
+    }
+    if (this.boss && this.phase === 'playing') {
+      for (const p of this.boss.parts) if (p.active && p.y > y && Math.abs(p.x - x) < halfWidth + p.r - 0.1 && (!best || p.y < best.y)) best = p;
+    }
+    return best;
+  }
+
+  fireShard(x: number, y: number, angle: number, element: Element | null, charged = false): void {
     let s = this.shards.find((k) => !k.alive);
     if (!s) {
       if (this.shards.length >= 48) return;
-      s = { alive: false, x: 0, y: 0, vx: 0, vy: 0, element: null, life: 0 };
+      s = { alive: false, x: 0, y: 0, vx: 0, vy: 0, element: null, life: 0, charged: false };
       this.shards.push(s);
     }
-    Object.assign(s, { alive: true, x, y, vx: Math.sin(angle) * SHARD_SPEED, vy: Math.cos(angle) * SHARD_SPEED, element, life: 1.4 });
+    Object.assign(s, { alive: true, x, y, vx: Math.sin(angle) * SHARD_SPEED, vy: Math.cos(angle) * SHARD_SPEED, element, life: 1.4, charged });
     this.emit({ type: 'shardFired', x, y });
   }
 
@@ -297,14 +353,15 @@ export class World {
   queueExplosion(x: number, y: number, r: number, dmg: number, gen: number, delay: number): void {
     this.blasts.push({ x, y, r, dmg, gen, t: delay });
   }
-  strongestTarget(): Target | null {
-    const weak = this.boss?.parts.find((p) => p.active && p.role === 'weak');
+  strongestTarget(skip?: ReadonlySet<object>): Target | null {
+    const weak = this.boss?.parts.find((p) => p.active && p.role === 'weak' && !skip?.has(p));
     if (weak && this.phase === 'playing') return weak;
     let best: Brick | null = null;
     for (const b of this.bricks) {
-      if (!this.vulnerable(b)) continue;
+      if (!this.vulnerable(b) || skip?.has(b)) continue;
       if (!best || b.hp > best.hp || (b.hp === best.hp && b.y > best.y)) best = b;
     }
+    if (!best && this.phase === 'playing') return this.boss?.parts.find((p) => p.active && p.role !== 'armor' && !skip?.has(p)) ?? null;
     return best;
   }
   lightningStrike(dmg: number): void {
@@ -354,6 +411,10 @@ export class World {
     if (shattered) this.totals.shatters++;
     if (def.special || def.armored) this.loot += 1;
     this.emit({ type: 'brickDestroyed', brick: b, cause, element, shattered, points });
+    if (b.capsule) {
+      this.powers.drop(b.capsule, b.x, b.y);
+      b.capsule = null;
+    }
     if (this.practice) this.respawns.push({ t: 1.6, brick: b });
     if (b.type === 'volatile') this.queueExplosion(b.x, b.y, SPECIAL.volatileRadius, 1, Math.max(gen, 4), 0.1);
     if (b.type === 'ember' && !shattered) this.spawnHazard('ember', b.x, b.y, 0, -SPECIAL.emberFall);
@@ -361,11 +422,11 @@ export class World {
     return true;
   }
 
-  private damageTarget(t: Target, amount: number, cause: DamageCause, element: Element | null, gen = 0): void {
+  damageTarget(t: Target, amount: number, cause: DamageCause, element: Element | null, gen = 0): void {
     if (isBrick(t)) this.damageBrick(t, amount, cause, element, gen);
     else if (this.phase === 'playing' && t.active) this.boss?.hit(this, t, amount, cause, element);
   }
-  private damageParts(test: (p: BossPart) => boolean, amount: number, element: Element): void {
+  private damageParts(test: (p: BossPart) => boolean, amount: number, element: Element | null): void {
     if (!this.boss || this.phase !== 'playing') return;
     for (const p of this.boss.parts) if (p.active && test(p)) this.boss.hit(this, p, amount, 'explosion', element);
   }
@@ -423,6 +484,7 @@ export class World {
     const won = this.boss ? this.boss.hp <= 0 : this.requiredLeft <= 0;
     if (!won) return;
     this.setPhase('cleared');
+    this.powers.clear();
     this.hazards.length = this.telegraphs.length = this.beams.length = 0;
     this.chains.length = this.blasts.length = 0;
     this.loot += 6 + this.level.stage;
@@ -443,6 +505,8 @@ export class World {
     this.combo = 0;
     this.hazards.length = this.telegraphs.length = this.beams.length = 0;
     this.paddle.disabled.fill(0);
+    this.powers.clear();
+    this.lastZone = null;
     if (!this.practice) {
       this.lives--;
       this.totals.livesLost++;
@@ -482,9 +546,14 @@ export class World {
     const p = this.paddle;
     const s = this.stats;
     const offset = clamp((b.x - p.x) / (p.width / 2), -1, 1);
-    const { index, centre } = zoneAt(offset, s.zones.length);
+    const plain = s.zones.length === 0;
+    const index = plain ? 0 : zoneAt(offset, s.zones.length).index;
+    // A plain bar has one sweet spot, as wide as the middle zone of a three-zone paddle
+    const centre = plain ? Math.abs(offset) * 3 : zoneAt(offset, s.zones.length).centre;
     const active = p.disabled[index]! <= 0;
-    const element = active ? s.zones[index]! : null;
+    const all = active && this.powers.on('overload');
+    const element = !active ? null : (plain ? this.powers.element : s.zones[index]!) ?? (all ? 'fire' : null);
+    if (element) this.lastZone = element;
     const perfect = active && centre <= s.perfectWindow;
 
     b.speed = Math.min(BALL.maxSpeed, b.speed + BALL.speedPerPaddleHit);
@@ -496,7 +565,7 @@ export class World {
     if (element) b.lastElement = element;
     b.charges = element ? s.charges[element] + (perfect ? s.perfectCharges : 0) : 0;
     b.power = perfect ? RULES.perfectPower : 0;
-    b.spectrum = false;
+    b.spectrum = all;
     b.pierce = s.pierce;
     b.idleBounces = 0;
     b.neutralTime = 0;
@@ -509,16 +578,17 @@ export class World {
     }
     this.emit({ type: 'paddleHit', x: b.x, y: p.y + p.height / 2, element, perfect, zone: index });
     this.build.each('onPaddleHit', (fn, n) => fn(this, b, { element, perfect, offset }, n));
-    if (s.magnet) {
+    if (s.magnet || this.powers.on('magnet')) {
       b.held = true;
       b.offset = offset;
-      b.holdTimer = 0.9;
+      b.holdTimer = s.magnet ? 0.9 : 1.5;
     }
   }
 
   // ───────────────────────── ball
 
   private updateBall(b: Ball, dt: number): void {
+    b.radius = this.powers.on('giant') ? Math.max(b.baseRadius, Math.min(POWER.giantMax, b.baseRadius * POWER.giantScale)) : b.baseRadius;
     if (b.held) {
       b.holdTimer -= dt;
       if (b.holdTimer <= 0) this.release(b);
@@ -701,7 +771,8 @@ export class World {
       }
       const dmg = this.stats.damage + b.power;
       const breaks = this.vulnerable(what) && (what.frozen > 0 || what.hp <= dmg);
-      if (b.pierce > 0 && breaks) b.pierce--;
+      if (breaks && this.powers.on('giant')) { /* ploughs on */ }
+      else if (b.pierce > 0 && breaks) b.pierce--;
       else this.reflect(b, nx, ny);
     } else this.reflect(b, nx, ny);
 
@@ -908,7 +979,14 @@ export class World {
       s.y += dy * t;
       if (target) {
         s.alive = false;
-        this.damageTarget(target, 1, 'projectile', s.element, 1);
+        this.damageTarget(target, s.charged && !isBrick(target) ? 0.5 : 1, 'projectile', s.element, 1);
+        if (s.charged) {
+          if (s.element === 'energy') this.zapNearest(target.x, target.y, 1.6);
+          else if (s.element && isBrick(target) && target.alive) {
+            if (s.element === 'ice') this.freeze(target);
+            else this.burnAround(target.x, target.y, 0.1, 2);
+          }
+        }
       } else if (s.life <= 0 || s.y > ARENA.top || s.y < ARENA.bottom || Math.abs(s.x) > ARENA.right) s.alive = false;
     }
   }

@@ -1,4 +1,5 @@
 import type { World } from '../gameplay/World';
+import { POWERS, type PowerId } from '../config/powers';
 import { TOTAL_STAGES } from '../levels/generator';
 import { RUN } from '../config/gameplay';
 import { el, fmt, icon } from './dom';
@@ -17,6 +18,13 @@ export class Hud {
   private readonly bannerText = el('span');
   private readonly banner = el('div', { class: 'banner', 'aria-live': 'polite' }, this.bannerTitle, this.bannerText);
   private readonly hint = el('div', { class: 'hint' }, 'Arrasta para mover, toca para lançar');
+  private readonly powers = el('div', { class: 'powers' });
+  private readonly toastName = el('b');
+  private readonly toastText = el('span');
+  private readonly toast = el('div', { class: 'toast', 'aria-live': 'polite' }, this.toastName, this.toastText);
+  private readonly explained = new Set<string>();
+  private powerKey = '';
+  private toastTimer = 0;
   private shown = 0;
   private last = { score: -1, lives: -1, combo: -1, stage: -1, progress: -1, boss: '', hp: -1, hint: false };
   private timer = 0;
@@ -26,7 +34,7 @@ export class Hud {
     this.root = el('div', { class: 'hud' },
       el('div', { class: 'bar' }, this.score, this.combo, this.lives,
         el('button', { class: 'round', 'aria-label': 'Pausa', 'data-id': 'pause', click: onPause }, icon('pause'))),
-      this.path, this.bossBar, this.banner, this.hint);
+      this.path, this.bossBar, this.banner, this.powers, this.toast, this.hint);
   }
   show(on: boolean): void {
     this.root.classList.toggle('on', on);
@@ -41,6 +49,8 @@ export class Hud {
   }
   clearBanner(): void {
     clearTimeout(this.timer);
+    clearTimeout(this.toastTimer);
+    this.toast.classList.remove('on');
     this.banner.classList.remove('on');
   }
   announce(title: string, text: string, seconds: number, boss = false): void {
@@ -51,8 +61,38 @@ export class Hud {
     this.timer = window.setTimeout(() => this.banner.classList.remove('on'), seconds * 1000);
   }
 
+  /** Names a power as it is caught. The first time in each session it also says what it does. */
+  power(id: PowerId): void {
+    this.note(id, POWERS[id].name, POWERS[id].text, POWERS[id].color);
+  }
+  /** Freezing is the least obvious element, so it gets explained the first time it happens */
+  explainIce(): void {
+    if (!this.explained.has('ice')) this.note('ice', 'Congelado', 'Parte-se com um só toque, por mais duro que seja.', POWERS.ice.color);
+  }
+  private note(key: string, name: string, text: string, color: number): void {
+    const first = !this.explained.has(key);
+    this.explained.add(key);
+    this.toastName.textContent = name;
+    this.toastText.textContent = first ? text : '';
+    this.toast.style.setProperty('--k', `#${color.toString(16).padStart(6, '0')}`);
+    this.toast.classList.add('on');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('on'), first ? 3600 : 1300);
+  }
+  private drawPowers(w: World): void {
+    const { active } = w.powers;
+    const key = [...active.keys()].join();
+    if (key !== this.powerKey) {
+      this.powerKey = key;
+      this.powers.replaceChildren(...[...active.keys()].map((id) => el('div', { '--k': `#${POWERS[id].color.toString(16).padStart(6, '0')}`, 'aria-label': POWERS[id].name, role: 'img' }, icon(id), el('i'))));
+    }
+    let i = 0;
+    for (const [id, t] of active) (this.powers.children[i++] as HTMLElement).style.setProperty('--t', (t / POWERS[id].duration).toFixed(2));
+  }
+
   update(w: World, stage: number, firstRun: boolean, dt: number): void {
     const l = this.last;
+    this.drawPowers(w);
     this.shown += (w.score - this.shown) * Math.min(1, dt * 9);
     const score = Math.round(Math.abs(w.score - this.shown) < 1.5 ? w.score : this.shown);
     if (score !== l.score) this.score.textContent = fmt((l.score = score));

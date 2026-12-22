@@ -1,3 +1,4 @@
+import { elementsOf } from './stats';
 import type { Hooks, UpgradeDef } from './types';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -245,7 +246,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     describe: () => 'Quando a Rede de Luz salva a bola, devolve-a com os três elementos.',
     hooks: {
       onBarrier: (w, b) => {
-        b.element = b.element ?? w.stats.zones[0]!;
+        b.element = b.element ?? elementsOf(w.stats)[0]!;
         b.charges = Math.max(b.charges, 2);
         b.spectrum = true;
       },

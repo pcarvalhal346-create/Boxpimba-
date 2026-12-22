@@ -1,6 +1,7 @@
 import type { Sound } from '../audio/Sound';
 import type { GameLoop } from '../core/GameLoop';
 import { ARENA } from '../config/gameplay';
+import { POWER, POWERS } from '../config/powers';
 import { ELEMENTS, type Element } from '../elements/elements';
 import type { Brick } from '../entities/brick';
 import type { DamageCause, GameEvent } from '../gameplay/events';
@@ -205,6 +206,44 @@ export class Director {
         break;
       case 'upgradeProc':
         v.waves.ring(e.x, e.y, 0.7, 0.3, 0xfff0c0);
+        break;
+      case 'capsuleDropped':
+        this.play('capsule');
+        v.waves.ring(e.x, e.y, 0.9, 0.35, POWERS[e.id].color);
+        break;
+      case 'powerUp': {
+        const c = POWERS[e.id].color;
+        const bad = e.id === 'unstable';
+        this.play(bad ? 'dark' : 'power');
+        v.waves.ring(e.x, e.y, 1.9, 0.5, c);
+        this.sparks(e.x, e.y + 0.2, 22, 6, c, { dir: 0, arc: 1.3, life: 0.6, size: 0.09 });
+        this.shake(bad ? 0.35 : 0.1);
+        this.buzz(bad ? 35 : 18);
+        break;
+      }
+      case 'powerEnded':
+        this.play('tap', 0.7, 0.8);
+        break;
+      case 'laserCut':
+        this.play('laser', rnd(0.96, 1.05), 0.6);
+        this.sparks(e.x, e.y - 0.2, 5, 4, 0xe0ffa0, { dir: Math.PI, arc: 0.9, life: 0.3 });
+        break;
+      case 'missileFired':
+        this.play('launch', 1.3, 0.8);
+        this.sparks(e.x, e.y, 8, 4, POWERS.missiles.color, { dir: Math.PI, arc: 0.5, life: 0.35 });
+        break;
+      case 'holeOpened':
+        this.play('hole');
+        this.renderer.ripples(e.x, e.y, POWER.holeRadius);
+        break;
+      case 'holeBurst':
+        this.play('explosion', 0.8);
+        v.waves.ring(e.x, e.y, POWER.holeRadius * 1.4, 0.55, WHITE);
+        this.renderer.ripples(e.x, e.y, POWER.holeRadius * 1.5);
+        this.sparks(e.x, e.y, 34, 10, POWERS.hole.color, { gravity: 0, life: 0.6, size: 0.1 });
+        this.shake(0.5);
+        this.stop(0.05);
+        this.buzz(35);
         break;
       case 'telegraph':
         this.play('warn');

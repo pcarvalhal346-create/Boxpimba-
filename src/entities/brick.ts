@@ -1,4 +1,5 @@
 import { cellX, cellY } from '../config/gameplay';
+import type { PowerId } from '../config/powers';
 
 export type BrickType =
   | 'shard' | 'prism' | 'bastion' | 'monolith' // the four base types
@@ -52,6 +53,8 @@ export interface Brick {
   ghost: boolean;
   timer: number;
   vx: number;
+  /** Power it lets go when it breaks */
+  capsule: PowerId | null;
 }
 
 export function makeBrick(id: number, type: BrickType, col: number, row: number, bonusHp = 0): Brick {
@@ -62,5 +65,6 @@ export function makeBrick(id: number, type: BrickType, col: number, row: number,
     // Column-based offset makes phase bricks ripple instead of blinking together
     timer: type === 'phase' ? SPECIAL.phaseSolid * (0.4 + 0.15 * ((col + row) % 5)) : SPECIAL.livingRegen,
     vx: type === 'drifter' ? SPECIAL.drifterSpeed * (col < 4 ? 1 : -1) : 0,
+    capsule: null,
   };
 }

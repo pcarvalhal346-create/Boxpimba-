@@ -25,7 +25,7 @@ export const PADDLE = {
 export const BALL = {
   radius: 0.17,
   baseSpeed: 8,
-  speedPerStage: 0.2,
+  speedPerStage: 0.28,
   speedPerPaddleHit: 0.07,
   maxSpeed: 13.5,
   /** Deflection from vertical at the very edge of the paddle */

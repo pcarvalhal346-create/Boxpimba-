@@ -91,7 +91,7 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
   const speed = Math.min(BALL.maxSpeed - 2, (BALL.baseSpeed + stage * BALL.speedPerStage) * biome.speed);
   const level: LevelSpec = {
     name: '', biome: biome.id, stage, speed, bricks: [], pillars: [], portals: null, well: null,
-    current: 0, boss: null, modifier: null,
+    current: 0, capsules: stage === 0 ? 2 : 3, boss: null, modifier: null,
   };
 
   if (isBoss) {
@@ -114,7 +114,7 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
     half.flatMap((row, r) => row.flatMap((c, i) => (c === 'shard' ? [[r, i] as [number, number]] : [])));
 
   // Difficulty 1: toughness. Harder bricks go mostly to the back, so progress feels natural.
-  const budget = Math.round(filled().length * (0.12 + stage * 0.055));
+  const budget = Math.round(filled().length * (0.18 + stage * 0.075));
   for (let i = 0; i < budget; i++) {
     const list = filled();
     if (!list.length) break;
@@ -207,6 +207,6 @@ export function levelFromRows(rows: readonly string[], extra: Partial<LevelSpec>
   }));
   return {
     name: 'Ensaio', biome: 'nexus', stage: 0, speed: BALL.baseSpeed, bricks, pillars: [], portals: null, well: null,
-    current: 0, boss: null, modifier: null, ...extra,
+    current: 0, capsules: 0, boss: null, modifier: null, ...extra,
   };
 }

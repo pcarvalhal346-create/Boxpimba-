@@ -1,7 +1,7 @@
 import { Rng } from '../utils/rng';
 import { UPGRADES, upgradeById } from './catalog';
 import { ballById, paddleById } from './loadout';
-import { baseStats, type Stats } from './stats';
+import { baseStats, elementsOf, type Stats } from './stats';
 import { RARITIES, type Category, type Hooks, type UpgradeDef } from './types';
 
 /** The player's build for one run: loadout plus upgrade stacks. Discarded when the run ends. */
@@ -34,7 +34,7 @@ export class Build {
     if (this.level(def.id) >= def.max) return false;
     if (def.requires?.some((r) => this.level(r) === 0)) return false;
     if (def.requiresCategories?.some((c) => !this.has(c))) return false;
-    if (def.needsElements?.some((e) => !this.stats.zones.includes(e))) return false;
+    if (def.needsElements?.some((e) => !elementsOf(this.stats).includes(e))) return false;
     return true;
   }
 

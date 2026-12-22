@@ -49,7 +49,7 @@ describe('save', () => {
     }));
     expect(status).toBe('repaired');
     expect(profile.shards).toBe(0);
-    expect(profile.paddles).toEqual(['prisma', 'forja']);
+    expect(profile.paddles).toEqual(['prisma', 'classica', 'forja']);
     expect([profile.paddle, profile.ball]).toEqual(['prisma', 'fotao']);
     expect([profile.stats.runs, profile.stats.bricks]).toEqual([0, 12]);
     expect(profile.best).toHaveLength(1);

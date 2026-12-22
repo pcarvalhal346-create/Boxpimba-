@@ -30,6 +30,10 @@ export const PADDLES: readonly PaddleDef[] = [
     zones: ['ice', 'fire', 'energy'], cost: 0, apply: () => {},
   },
   {
+    id: 'classica', name: 'Clássica', trait: 'Barra simples, sem zonas. O gelo, o fogo e a energia caem em cápsulas.',
+    tradeoff: 'Mais estreita, e começa sem elementos.', zones: [], cost: 0, apply: (s) => { s.paddleWidth -= 0.55; },
+  },
+  {
     id: 'glaciar', name: 'Glaciar', trait: 'Gelo nos dois extremos, energia ao centro. O gelo dura mais.',
     tradeoff: 'Não tem fogo.', zones: ['ice', 'energy', 'ice'], cost: 140,
     apply: (s) => { s.ice.duration += 3; },

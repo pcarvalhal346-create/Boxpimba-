@@ -7,6 +7,7 @@ import { BALLS, PADDLES, ballById, paddleById, type BallDef, type PaddleDef } fr
 import { CATEGORY_NAMES, RARITIES, type UpgradeDef } from '../upgrades/types';
 import { TOTAL_STAGES, stageInfo } from '../levels/generator';
 import { ELEMENTS } from '../elements/elements';
+import { POWERS, POWER_IDS, type PowerId } from '../config/powers';
 import { Hud } from './Hud';
 import { duration, el, fmt, icon } from './dom';
 import licences from '../../THIRD_PARTY_LICENSES.txt?raw';
@@ -32,7 +33,7 @@ export interface UiHost {
   blip(id: 'tap' | 'pick' | 'unlock'): void;
 }
 type Kind = 'paddle' | 'ball';
-type Screen = 'none' | 'menu' | 'equip' | 'progress' | 'stats' | 'settings' | 'licences' | 'choose' | 'pause' | 'result';
+type Screen = 'none' | 'menu' | 'equip' | 'progress' | 'stats' | 'settings' | 'licences' | 'guide' | 'choose' | 'pause' | 'result';
 
 const ELEMENT_NAMES = Object.fromEntries(Object.entries(ELEMENTS).map(([k, v]) => [k, v.name])) as Record<string, string>;
 const bossName = (id: string): string => BOSS_INFO.find((b) => b.id === id)?.name ?? '';
@@ -142,7 +143,7 @@ export class Ui {
       [...dots.children].forEach((d, i) => { d.className = `${owned.includes(list[i]!.id) ? 'own' : ''} ${i === index ? 'on' : ''}`; });
       info.replaceChildren(
         el('h3', { 'data-id': 'item-name' }, item.name),
-        ...('zones' in item ? [el('div', { class: 'zones', role: 'img', 'aria-label': item.zones.map((z) => ELEMENT_NAMES[z]).join(', ') }, item.zones.map((z) => icon(z, z)))] : []),
+        ...('zones' in item && item.zones.length ? [el('div', { class: 'zones', role: 'img', 'aria-label': item.zones.map((z) => ELEMENT_NAMES[z]).join(', ') }, item.zones.map((z) => icon(z, z)))] : []),
         el('p', {}, item.trait), el('p', { class: 'cost' }, item.tradeoff));
       purse.replaceChildren(this.purse());
       const set = (): void => { p[kind] = item.id; host.save(); draw(); };
@@ -169,7 +170,25 @@ export class Ui {
     draw();
   }
 
-  progress(tab: 'upgrades' | 'achievements'): void {
+  /** What every element and capsule does, in one line each */
+  private guide(): HTMLElement[] {
+    const row = (id: PowerId, name: string, text: string): HTMLElement =>
+      el('div', { class: 'row', '--k': `#${POWERS[id].color.toString(16).padStart(6, '0')}` }, icon(id, 'gem'), el('div', {}, el('b', {}, name), el('p', {}, text)));
+    return [
+      el('h3', { class: 'group' }, 'Elementos'),
+      row('ice', 'Gelo', 'Congela o bloco e os vizinhos. Congelado, qualquer bloco parte-se com um só toque, por mais duro que seja. É a única forma de partir um Monólito.'),
+      row('fire', 'Fogo', 'Explode e atinge os blocos à volta. Sobre um bloco congelado, a explosão é muito maior.'),
+      row('energy', 'Energia', 'O raio salta de bloco em bloco e chega onde a bola não passa.'),
+      el('h3', { class: 'group' }, 'Cápsulas'),
+      el('p', { class: 'note' }, 'Caem dos blocos marcados com um símbolo e das peças dos bosses. Só duas podem estar ativas ao mesmo tempo.'),
+      ...POWER_IDS.filter((id) => !(id in ELEMENTS)).map((id) => row(id, POWERS[id].name, POWERS[id].text)),
+    ];
+  }
+  private guideScreen(back: () => void): void {
+    this.open('guide', 'veil', back, this.header('Guia', back), el('div', { class: 'fill scroll', tabindex: 0 }, this.guide()));
+  }
+
+  progress(tab: 'upgrades' | 'achievements' | 'guide'): void {
     const { host } = this;
     const p = host.profile;
     const list = el('div', { class: 'fill scroll', tabindex: 0 });
@@ -206,9 +225,13 @@ export class Ui {
         }));
     };
     this.open('progress', 'veil', () => this.menu(), this.header('Progressão', () => this.menu(), purse),
-      this.tabs([['upgrades', 'Melhorias'], ['achievements', 'Conquistas']], tab, (t) => this.progress(t)), list);
+      this.tabs([['upgrades', 'Melhorias'], ['achievements', 'Conquistas'], ['guide', 'Guia']], tab, (t) => this.progress(t)), list);
     if (tab === 'upgrades') drawUpgrades();
-    else drawAchievements();
+    else if (tab === 'achievements') drawAchievements();
+    else {
+      purse.replaceChildren(this.purse());
+      list.replaceChildren(...this.guide());
+    }
   }
 
   stats(): void {
@@ -302,7 +325,8 @@ export class Ui {
     const run = host.run;
     const build = run ? [...run.build.stacks] : [];
     this.open('pause', 'veil', () => host.unpause(),
-      el('header', { class: 'top rise' }, el('h2', {}, 'Pausa'), run ? el('span', { class: 'tag' }, `${run.biomeName}, ${run.stage + 1} de ${TOTAL_STAGES}`) : null),
+      el('header', { class: 'top rise' }, el('h2', {}, 'Pausa'), run ? el('span', { class: 'tag' }, `${run.biomeName}, ${run.stage + 1} de ${TOTAL_STAGES}`) : null,
+        el('button', { class: 'link', 'data-id': 'pause-guide', click: () => this.guideScreen(() => this.pause()) }, 'Guia')),
       el('div', { class: 'fill scroll', tabindex: 0 }, run && el('div', { class: 'rise' },
         build.length ? el('h3', { class: 'group' }, 'As tuas melhorias') : el('p', { class: 'note' }, 'Ainda sem melhorias. A primeira escolha chega no fim deste nível.'),
         ...build.map(([id, n]) => {

@@ -43,7 +43,7 @@ export interface Profile {
 export const defaultProfile = (): Profile => ({
   version: SAVE_VERSION,
   shards: 0,
-  paddles: ['prisma'],
+  paddles: ['prisma', 'classica'],
   balls: ['fotao'],
   upgrades: [],
   paddle: 'prisma',

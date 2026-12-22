@@ -1,6 +1,7 @@
 import type { Element } from '../elements/elements';
 import type { DamageCause } from '../gameplay/events';
 import type { World } from '../gameplay/World';
+import { elementsOf } from '../upgrades/stats';
 import { Boss, type BossPart } from './Boss';
 
 const PYLONS = 3;
@@ -42,7 +43,7 @@ export class Helios extends Boss {
 
   /** Locks only ever ask for elements this paddle can produce */
   private tune(w: World, offset: number): void {
-    const zones = [...new Set(w.stats.zones)];
+    const zones = [...new Set(elementsOf(w.stats))];
     this.pylons.forEach((p, i) => { p.lock = zones[(i + offset) % zones.length]!; });
   }
 

@@ -9,9 +9,11 @@ interface Step { title: string; text: string; goals?: readonly Element[] }
 const STEPS: readonly Step[] = [
   { title: 'Arrasta para mover', text: 'O dedo pode estar em qualquer ponto do ecrã. A plataforma acompanha o movimento.' },
   { title: 'Toca para lançar', text: 'Um toque rápido solta a bola.' },
-  { title: 'Cada zona é um elemento', text: 'Gelo congela, fogo explode, energia salta de bloco em bloco. Apanha a bola com as três zonas.', goals: ['ice', 'fire', 'energy'] },
+  { title: 'Cada zona é um elemento', text: 'Azul é gelo, laranja é fogo, violeta é energia. Apanha a bola com as três zonas.', goals: ['ice', 'fire', 'energy'] },
   { title: 'Acerta no centro da zona', text: 'Um ressalto perfeito, mesmo sobre o símbolo, dá mais uma carga e mais dano.' },
-  { title: 'Fogo sobre gelo', text: 'Congela um bloco e acerta-lhe com fogo: o choque térmico parte tudo à volta.' },
+  { title: 'O gelo torna os blocos frágeis', text: 'Estes blocos precisam de três golpes. Congela-os com a zona azul: passam a partir-se com um só toque.' },
+  { title: 'Fogo sobre gelo', text: 'Acerta com fogo num bloco congelado: o choque térmico rebenta tudo à volta.' },
+  { title: 'Apanha as cápsulas', text: 'Os blocos com um símbolo largam um poder. Verde-lima ajuda, vermelho atrapalha.' },
   { title: 'Estás pronto', text: 'Entre níveis escolhes melhorias. Combina-as à tua maneira.' },
 ];
 
@@ -27,9 +29,10 @@ export class Tutorial {
   private wait = 0;
   private stuck = 0;
   private finished = false;
+  private resupply = 0.6;
 
   constructor(private readonly onDone: () => void) {
-    this.world = new World(new Build('prisma', 'fotao'), 7, levelFromRows(['........', '........', '.221122.', '.211112.', '..1111..'], { name: 'Treino', speed: 6.4 }));
+    this.world = new World(new Build('prisma', 'fotao'), 7, levelFromRows(['........', '........', '.331133.', '.333333.', '..2332..'], { name: 'Treino', speed: 6.4 }));
     this.world.practice = true;
     this.draw();
   }
@@ -55,7 +58,9 @@ export class Tutorial {
       }
       if (this.step === 3 && e.perfect && ++this.perfects >= 1) this.advance();
     }
-    if (e.type === 'explosion' && e.thermal && this.step === 4) this.advance();
+    if (e.type === 'brickDestroyed' && e.shattered && this.step === 4) this.advance();
+    if (e.type === 'explosion' && e.thermal && this.step === 5) this.advance();
+    if (e.type === 'powerUp' && this.step === 6) this.advance();
   }
   /** Launching is blocked until the player has learnt to move */
   get canLaunch(): boolean {
@@ -67,8 +72,12 @@ export class Tutorial {
     this.lastX = x;
     if (this.step === 0 && this.travelled > 5) this.advance();
     this.stuck += dt;
-    // The combo step needs some luck: don't hold anyone hostage
-    if (this.step === 4 && this.stuck > 25) this.advance();
+    // These steps need some luck: don't hold anyone hostage
+    if (this.step >= 4 && this.step <= 6 && this.stuck > 25) this.advance();
+    if (this.step === 6 && (this.resupply -= dt) <= 0) {
+      this.resupply = 6;
+      this.world.powers.drop('guns', this.world.paddle.x > 0 ? -2 : 2, 3.4);
+    }
     if (this.wait > 0 && (this.wait -= dt) <= 0) {
       this.step++;
       this.draw();

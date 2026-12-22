@@ -9,8 +9,11 @@ import { partsFor, type Part, type PartShape } from './paddleParts';
 
 export const GLYPH: Readonly<Record<Element, number>> = { ice: Decal.ice, fire: Decal.fire, energy: Decal.energy };
 const HULL = 0x7b88bd;
+const PLAIN = 0xcfd9ff;
 
-export interface PaddleLook { x: number; y: number; width: number; zones: readonly Element[]; disabled: readonly number[]; stacks?: ReadonlyMap<string, number> }
+export interface PaddleLook { x: number; y: number; width: number; zones: readonly Element[]; disabled: readonly number[]; stacks?: ReadonlyMap<string, number>;
+  /** Element on a paddle without zones */
+  carried?: Element | null }
 
 const MAX_PARTS = 40;
 /** Seconds an added part takes to grow, and the pause before it starts */
@@ -91,7 +94,7 @@ export class PaddleView extends Group {
     for (const shape of ['blade', 'barrel', 'gem'] as const) this.shapes[shape].commit(n[shape]);
   }
 
-  private build(width: number, zones: readonly Element[]): void {
+  private build(width: number, zones: readonly (Element | null)[]): void {
     this.clearParts();
     const n = zones.length;
     const hw = width / 2;
@@ -144,10 +147,11 @@ export class PaddleView extends Group {
   }
 
   update(p: PaddleLook, decals: Decals, dt: number, time: number, scale = 1, spin = 0): void {
+    const zones = p.zones.length ? p.zones : [p.carried ?? null];
     const key = `${p.width.toFixed(3)}|${p.zones.join()}`;
     if (key !== this.key) {
       this.key = key;
-      this.build(p.width, p.zones);
+      this.build(p.width, zones);
       this.lastX = p.x;
     }
     this.recoil *= 1 - damp(13, dt);
@@ -162,7 +166,8 @@ export class PaddleView extends Group {
     const wave = this.recoil * 0.05;
     this.zones.forEach((m, i) => {
       const cx = m.userData.cx as number;
-      const e = ELEMENTS[p.zones[i]!];
+      const id = zones[i] ?? null;
+      const color = id ? ELEMENTS[id].color : PLAIN;
       this.flash[i]! *= 1 - damp(9, dt);
       const off = (p.disabled[i] ?? 0) > 0;
       this.dim[i]! += ((off ? 1 : 0) - this.dim[i]!) * damp(12, dt);
@@ -171,12 +176,12 @@ export class PaddleView extends Group {
       const f = this.flash[i]!;
       m.place(0, px, py - f * wave, f * 0.06, scale * (1 + f * 0.02), scale * (1 + f * 0.1), scale, this.lean + spin);
       const flicker = off ? (Math.sin(time * 40) > 0.86 ? 0.55 : 1) : 0;
-      m.paint(0, e.color, 0, 0, f * 0.55, 0, i * 0.37, 0, 0.3 + 0.08 * Math.sin(time * 3 + i), Math.max(this.dim[i]! * flicker, 0));
+      m.paint(0, color, 0, 0, f * 0.55, 0, i * 0.37, 0, (id ? 0.3 : 0.05) + 0.08 * Math.sin(time * 3 + i), Math.max(this.dim[i]! * flicker, 0));
       m.commit(1);
       const lit = 1 - this.dim[i]!;
       const g = 0.115 * scale;
-      decals.draw(GLYPH[p.zones[i]!], px, py, 0.36 * scale, g, g, 0xffffff, (0.5 + f * 1.4) * lit);
-      decals.draw(Decal.halo, px, py - 0.02, 0.05, (p.width / p.zones.length) * 0.75 * scale, 0.55 * scale, e.color, (0.2 + f * 0.9) * lit);
+      if (id) decals.draw(GLYPH[id], px, py, 0.36 * scale, g, g, 0xffffff, (0.5 + f * 1.4) * lit);
+      decals.draw(Decal.halo, px, py - 0.02, 0.05, (p.width / zones.length) * 0.75 * scale, 0.55 * scale, color, ((id ? 0.2 : 0.08) + f * 0.9) * lit);
     });
     this.hull!.place(0, p.x, y, 0, scale, scale, scale, this.lean + spin);
     this.hull!.paint(0, HULL, 0, 0, this.recoil * 0.12);

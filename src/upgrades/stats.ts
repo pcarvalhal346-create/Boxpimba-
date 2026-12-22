@@ -1,5 +1,5 @@
 import { BALL, PADDLE, RULES } from '../config/gameplay';
-import { ELEMENTS, type Element } from '../elements/elements';
+import { ELEMENTS, ELEMENT_IDS, type Element } from '../elements/elements';
 
 /** Everything a build can change. Rebuilt from scratch whenever the build changes, so nothing leaks between runs. */
 export interface Stats {
@@ -23,6 +23,9 @@ export interface Stats {
   /** Ball time dilation near the paddle, 0..1 */
   slowZone: number;
 }
+
+/** Elements a paddle can put on the ball. One without zones gets them from capsules, so any of the three. */
+export const elementsOf = (s: Stats): readonly Element[] => (s.zones.length ? s.zones : ELEMENT_IDS);
 
 export const baseStats = (): Stats => ({
   paddleWidth: PADDLE.width,

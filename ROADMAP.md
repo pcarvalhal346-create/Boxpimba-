@@ -9,6 +9,8 @@
 - [x] Tutorial interativo
 - [x] Funcionamento offline, pausa automática, três níveis gráficos e modo automático
 - [x] Reflexos no chão, fratura dos blocos e plataforma que evolui com as melhorias
+- [x] 12 cápsulas de poder, 3 de elemento e plataforma Clássica
+- [x] Guia de elementos e cápsulas (Progressão e Pausa)
 - [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
 
 ## Por validar
@@ -20,7 +22,7 @@ Tudo foi testado em Chromium com ecrã e toque emulados e gráficos por software
 - [ ] **Toque e vibração** num dispositivo: latência, sensibilidade, gestos junto às margens.
 - [ ] **App Android:** o APK compila mas nunca foi instalado. Arranque, botão Voltar, chamadas recebidas, morte do processo, recortes de ecrã, cópia de segurança.
 - [ ] **Consumo de bateria** e aquecimento em sessões de 20 minutos.
-- [ ] **Dificuldade com pessoas.** O equilíbrio foi feito com um bot.
+- [ ] **Dificuldade com pessoas.** O equilíbrio foi feito com um bot. Comparar zonas com a plataforma Clássica.
 - [ ] Safari e Firefox.
 - [ ] TalkBack e tamanho de letra aumentado.
 

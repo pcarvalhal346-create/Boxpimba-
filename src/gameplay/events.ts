@@ -1,4 +1,5 @@
 import type { Element } from '../elements/elements';
+import type { PowerId } from '../config/powers';
 import type { Brick } from '../entities/brick';
 
 export type DamageCause = 'ball' | 'explosion' | 'chain' | 'burn' | 'projectile';
@@ -25,6 +26,13 @@ export type GameEvent =
   | { type: 'revive' }
   | { type: 'shardFired'; x: number; y: number }
   | { type: 'upgradeProc'; id: string; x: number; y: number }
+  | { type: 'capsuleDropped'; id: PowerId; x: number; y: number }
+  | { type: 'powerUp'; id: PowerId; x: number; y: number }
+  | { type: 'powerEnded'; id: PowerId }
+  | { type: 'laserCut'; x: number; y: number }
+  | { type: 'missileFired'; x: number; y: number }
+  | { type: 'holeOpened'; x: number; y: number }
+  | { type: 'holeBurst'; x: number; y: number }
   | { type: 'telegraph'; x: number; duration: number }
   | { type: 'beam'; x: number; width: number }
   | { type: 'zoneDisabled'; zone: number; x: number }

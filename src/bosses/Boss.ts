@@ -80,6 +80,7 @@ export abstract class Boss {
     if (part.hp <= 0) {
       part.active = false;
       w.emit({ type: 'bossPartBroken', x: part.x, y: part.y });
+      if (w.level.capsules > 0) w.powers.bossDrop(part.x, part.y);
       this.onPartBroken(w, part);
     } else this.ping(w, part, element);
   }

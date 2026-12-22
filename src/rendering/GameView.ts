@@ -18,6 +18,9 @@ import { Decal, Decals } from './Decals';
 import { facetGeometry, trianglesOf } from './facets';
 import { PaddleView } from './PaddleView';
 import { HeroView } from './HeroView';
+import { PowersView } from './PowersView';
+import { elementsOf } from '../upgrades/stats';
+import { POWERS } from '../config/powers';
 import type { Renderer } from './Renderer';
 
 const HAZARD = { ember: 0xff6a24, orb: 0xffb347, icicle: 0xaeeaff } as const;
@@ -32,6 +35,7 @@ export class GameView {
   readonly boss = new BossView();
   readonly hero = new HeroView();
   readonly decals = new Decals();
+  readonly powers = new PowersView();
   readonly sparks = new Sparks(900);
   readonly debris = new Debris(facetGeometry(trianglesOf(new OctahedronGeometry(1), [0.8, 1.2, 0.5])), 420);
   readonly waves = new Waves(48);
@@ -49,9 +53,9 @@ export class GameView {
   private showTime = 0;
 
   constructor(private readonly renderer: () => Renderer) {
-    this.game.add(this.bricks, this.boss, this.bits);
+    this.game.add(this.bricks, this.boss, this.bits, this.powers);
     this.standing.add(this.game, this.paddle, this.balls, this.debris, this.shatter, this.sparks, this.waves);
-    this.scene.add(this.arena, this.hero, this.standing, this.decals);
+    this.scene.add(this.arena, this.hero, this.standing, this.decals, this.powers.glyphs);
     this.model.vx = 0;
   }
 
@@ -67,7 +71,7 @@ export class GameView {
   }
   /** What the renderer needs to mirror, or null on screens without a floor */
   get reflection(): { subject: Object3D; hidden: readonly Object3D[] } | null {
-    return this.arena.table.visible ? { subject: this.standing, hidden: [this.arena, this.decals] } : null;
+    return this.arena.table.visible ? { subject: this.standing, hidden: [this.arena, this.decals, this.powers.glyphs] } : null;
   }
   startLevel(w: World): void {
     this.setBiome(w.level.biome);
@@ -102,6 +106,7 @@ export class GameView {
     const d = this.decals;
     d.begin();
     this.paddle.visible = this.balls.visible = !this.hero.visible;
+    this.powers.update(this.showcase || this.hero.visible ? null : w, d, this.time, this.exhaust);
     if (this.showcase) this.drawShowcase(dt);
     else if (this.hero.visible) {
       this.arena.update(null, [], 0, dt, this.time);
@@ -115,6 +120,10 @@ export class GameView {
     this.waves.flush();
   }
 
+  private readonly exhaust = (x: number, y: number): void => {
+    this.sparks.spawn(x, y, 0.3, (Math.random() - 0.5) * 0.8, -0.6, 0, 0.32, 0.075, POWERS.missiles.color);
+  };
+
   private drawShowcase(dt: number): void {
     const { build, kind } = this.showcase!;
     this.showTime += dt;
@@ -125,7 +134,9 @@ export class GameView {
     this.arena.update(null, [], 0, dt, this.time);
     const big = kind === 'paddle';
     this.paddle.update(
-      { x: 0, y: big ? 3.1 : -30, width: s.paddleWidth, zones: s.zones, disabled: [] }, this.decals, dt, this.time,
+      { x: 0, y: big ? 3.1 : -30, width: s.paddleWidth, zones: s.zones, disabled: [],
+        // A plain bar shows, one after another, what it can become
+        carried: s.zones.length ? null : [null, ...elementsOf(s)][Math.floor(t / 1.3) % 4]! }, this.decals, dt, this.time,
       (0.75 + 0.25 * ease) * 2.5, Math.sin(t * 0.8) * 0.09 + (1 - ease) * 0.5,
     );
     const b = this.model;
@@ -133,7 +144,8 @@ export class GameView {
     b.held = true;
     b.x = 0;
     b.y = 3.1 + Math.sin(t * 1.4) * 0.12;
-    const cycle = s.zones[Math.floor(t / 1.6) % s.zones.length]!;
+    const all = elementsOf(s);
+    const cycle = all[Math.floor(t / 1.6) % all.length]!;
     b.element = cycle;
     b.charges = s.charges[cycle];
     this.balls.update(big ? [] : [b], this.decals, dt, 0, this.time, this.ballColor, 5 * ease);
@@ -146,9 +158,9 @@ export class GameView {
     const t = this.time;
     this.arena.update(L, w.bricks, w.paddle.x, dt, t);
     const over = w.phase === 'cleared' || w.phase === 'over';
-    this.bricks.update(w.bricks, this.look, dt, over && w.boss ? 1 : 0);
+    this.bricks.update(w.bricks, this.look, dt, over && w.boss ? 1 : 0, w.powers.hole);
     this.paddle.update(
-      { x: w.paddle.x + w.paddle.vx * ahead * 0.5, y: w.paddle.y, width: w.paddle.width, zones: w.stats.zones, disabled: w.paddle.disabled, stacks: w.build.stacks }, d, dt, t,
+      { x: w.paddle.x + w.paddle.vx * ahead * 0.5, y: w.paddle.y, width: w.paddle.width, zones: w.stats.zones, disabled: w.paddle.disabled, stacks: w.build.stacks, carried: w.powers.element }, d, dt, t,
     );
     this.balls.update(w.balls, d, dt, w.phase === 'playing' || w.phase === 'cleared' ? ahead : 0, t, this.ballColor);
     this.boss.update(d, dt, t, w.phase === 'intro' ? Math.min(1, 1 - Math.pow(1 - Math.min(1, w.phaseTime / 1.7), 3)) : 1);

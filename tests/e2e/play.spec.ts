@@ -105,3 +105,31 @@ test('losing every life ends in the defeat screen and pays out', async ({ page }
   await expect(page.locator(id('outcome'))).toHaveText('A luz apagou-se');
   expect(await page.evaluate(() => window.__prism.game.profile.best.length)).toBe(1);
 });
+
+test('catching a capsule shows its name and its timer, and both go away', async ({ page }) => {
+  await open(page);
+  await tap(page, 'play');
+  await page.evaluate(() => {
+    const p = window.__prism;
+    p.autopilot = true;
+    p.advance(20, () => p.game.world!.phase === 'playing');
+    const w = p.game.world!;
+    w.powers.drop('wide', w.paddle.x, w.paddle.y + 0.4);
+    p.advance(0.1);
+  });
+  await expect(page.locator('.toast.on')).toContainText('Barra larga');
+  await expect(page.locator('.powers > div')).toHaveCount(1);
+  await page.evaluate(() => { window.__prism.game.world!.powers.clear(); });
+  await expect(page.locator('.powers > div')).toHaveCount(0);
+});
+
+test('the plain paddle plays a whole level', async ({ page }) => {
+  await open(page, { version: 1, tutorialDone: true, paddle: 'classica', settings: { quality: 'low', sound: 0 } });
+  await tap(page, 'play');
+  const cleared = await page.evaluate(() => {
+    const p = window.__prism;
+    p.autopilot = true;
+    return p.advance(400, () => { if (p.game.world) p.game.world.lives = 3; return p.game.run?.state === 'choosing'; });
+  });
+  expect(cleared).toBe(true);
+});

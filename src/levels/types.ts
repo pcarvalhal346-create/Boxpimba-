@@ -23,6 +23,8 @@ export interface LevelSpec {
   well: (Vec & { r: number }) | null;
   /** Strength of the sideways current, 0 = none */
   current: number;
+  /** How many capsules fall in this level; 0 turns them off, bosses included */
+  capsules: number;
   boss: string | null;
   /** Shown to the player when the level starts */
   modifier: string | null;

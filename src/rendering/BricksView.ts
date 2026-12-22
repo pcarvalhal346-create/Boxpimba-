@@ -1,5 +1,6 @@
 import { Group } from 'three';
 import { BALL_Z, type BiomeLook } from '../config/visuals';
+import { POWER } from '../config/powers';
 import { BRICKS, type Brick, type BrickType } from '../entities/brick';
 import { damp } from '../utils/math';
 import { CrystalMesh } from './crystal';
@@ -54,7 +55,7 @@ export class BricksView extends Group {
     f.squash = 1;
   }
 
-  update(bricks: readonly Brick[], look: BiomeLook, dt: number, collapse: number): void {
+  update(bricks: readonly Brick[], look: BiomeLook, dt: number, collapse: number, hole: { x: number; y: number; time: number } | null = null): void {
     this.now += dt;
     for (const t of TYPES) this.counts.set(t, 0);
     for (const b of bricks) {
@@ -86,7 +87,18 @@ export class BricksView extends Group {
       const s = Math.max(0.001, pop) * (1 - collapse);
       const wobble = f.squash * Math.sin(f.squash * 14) * 0.1;
       const lift = b.type === 'phase' || b.type === 'drifter' ? 0.05 + Math.sin(this.now * 2 + b.id) * 0.03 : 0;
-      mesh.place(i, b.x, b.y + f.squash * 0.035, lift - f.squash * 0.1, s * (1 + wobble), s * (1 - wobble), s * (1 - f.squash * 0.16));
+      // Only for show: the simulation keeps bricks where they are until the hole bursts
+      let px = b.x;
+      let py = b.y;
+      if (hole) {
+        const d = Math.hypot(hole.x - b.x, hole.y - b.y);
+        if (d < POWER.holeRadius) {
+          const k = Math.pow(1 - hole.time / POWER.holeTime, 2);
+          px += (hole.x - b.x) * k * 0.4 + Math.sin(this.now * 50 + b.id) * 0.02 * k;
+          py += (hole.y - b.y) * k * 0.4;
+        }
+      }
+      mesh.place(i, px, py + f.squash * 0.035, lift - f.squash * 0.1, s * (1 + wobble), s * (1 - wobble), s * (1 - f.squash * 0.16));
       const def = BRICKS[b.type];
       let glow = EMISSIVE[b.type] ?? 0;
       if (b.type === 'volatile') glow *= 0.7 + 0.5 * Math.sin(this.now * 7 + b.id);

@@ -120,6 +120,8 @@ export class Game implements UiHost {
       this.director.handle(e, w);
       this.lesson?.event(e);
       if (this.mode !== 'run') continue;
+      if (e.type === 'powerUp') this.ui.hud.power(e.id);
+      else if (e.type === 'freeze') this.ui.hud.explainIce();
       if (e.type === 'levelStarted' && !w.boss) {
         const info = stageInfo(this.run!.stage);
         this.ui.hud.announce(e.name, w.level.modifier ?? info.biome.name, 2.6);

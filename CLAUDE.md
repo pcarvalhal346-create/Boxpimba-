@@ -33,13 +33,14 @@ Interface e documentação em português de Portugal; código e comentários em 
 - Reflexos: `Renderer` desenha `GameView.standing` virado ao contrário para `mirror`, que o chão lê. O que assenta no chão entra em `standing`; brilhos e fundo ficam de fora. Quem chamar `renderer.render` à mão tem de passar `view.reflection`.
 - Fratura: `rendering/fracture.ts` corta cada sólido em pedaços de Voronoi. Um tipo de bloco novo precisa de um sólido **convexo** em `SOLIDS`.
 - O bloom apanha só o que passa de 1.0 em HDR. Para algo não brilhar, baixar a emissão, não o bloom.
-- Ciano, laranja e violeta estão reservados aos três elementos. Cada zona tem também um símbolo, para não depender da cor.
+- Ciano, laranja e violeta estão reservados aos três elementos; verde-lima é das cápsulas boas. Cada zona tem também um símbolo, para não depender da cor.
 
 ## Como acrescentar
 
 - **Melhoria:** entrada em `upgrades/catalog.ts`, um teste em `tests/unit/upgrades.test.ts` e a sua peça em `rendering/paddleParts.ts`, sempre abaixo da superfície de ressalto.
 - **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts` (peças que se soltam com `ornament`). Mudar tamanhos altera a dificuldade: comparar com `npm run sim -- pace 40`. Os testes exigem folga para a bola junto às paredes.
 - **Bioma:** `levels/biomes.ts`, aspeto em `config/visuals.ts`, fundo em `ArenaView.ts`, ambiente em `audio/Sound.ts`.
+- **Cápsula:** entrada em `config/powers.ts`, símbolo em `config/icons.ts`, efeito em `gameplay/PowerUps.ts`, aspeto em `rendering/PowersView.ts`, teste em `tests/unit/powers.test.ts`. Nunca mexe em `Stats`: o `World` pergunta a `powers`. Uma plataforma pode não ter zonas: usar `elementsOf(stats)`.
 - **Formato de gravação:** subir `SAVE_VERSION` e escrever a migração. Nunca mudar o significado de um campo existente.
 
 ## Limites

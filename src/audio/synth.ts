@@ -96,6 +96,11 @@ export const BANK = {
   explosion: () => new Clip(0.8).tone(120, { f1: 42, slide: 0.08, decay: 0.24, gain: 1 }).noise(1200, { f1: 160, decay: 0.22, gain: 0.9 }).finish(0.8),
   thermal: () => new Clip(1).tone(150, { f1: 38, slide: 0.1, decay: 0.32, gain: 1 }).noise(3200, { f1: 260, decay: 0.3, gain: 0.8 }).tone(2637, { decay: 0.2, gain: 0.2, fm: 1 }).finish(0.88),
   chain: () => { const c = new Clip(0.4); for (let i = 0; i < 7; i++) c.noise(1500 + ((i * 977) % 1900), { at: i * 0.024, decay: 0.014, gain: 0.7, q: 0.2 }); return c.tone(1250, { f1: 320, slide: 0.05, decay: 0.09, gain: 0.3, fm: 3, ratio: 1.37 }).finish(0.5); },
+  // Powers
+  capsule: () => new Clip(0.4).tone(988, { decay: 0.06, fm: 0.5 }).tone(1319, { at: 0.06, decay: 0.09, gain: 0.5, fm: 0.4 }).finish(0.38),
+  power: () => chord(new Clip(0.7), [523, 784, 1047, 1568], 0.035, 0.16).tone(260, { f1: 1040, slide: 0.12, decay: 0.16, gain: 0.35, fm: 0.8 }).echo(0.08, 0.2).finish(0.6),
+  laser: () => new Clip(0.22).tone(1500, { f1: 900, slide: 0.05, decay: 0.07, fm: 2.2, ratio: 0.5 }).noise(3000, { decay: 0.03, gain: 0.3 }).finish(0.34),
+  hole: () => new Clip(1.3).tone(220, { f1: 38, slide: 0.5, decay: 0.5, gain: 0.9, fm: 2.4, ratio: 0.51, attack: 0.1 }).noise(2400, { f1: 200, decay: 0.45, gain: 0.4, attack: 0.3 }).finish(0.7),
   // Danger
   barrier: () => new Clip(0.6).tone(660, { decay: 0.16, fm: 1.2, ratio: 1.5 }).tone(990, { at: 0.04, decay: 0.16, gain: 0.3 }).finish(0.55),
   lose: () => new Clip(1).tone(392, { f1: 98, slide: 0.25, decay: 0.32, gain: 0.7, fm: 0.8, ratio: 1.01 }).noise(500, { f1: 120, decay: 0.3, gain: 0.35 }).finish(0.7),
