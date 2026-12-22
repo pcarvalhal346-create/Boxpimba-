@@ -1,0 +1,57 @@
+/** Gameplay tuning. World units; origin is the arena centre, +y points away from the player. */
+export const ARENA = { left: -4.5, right: 4.5, top: 7.4, bottom: -7.6 } as const;
+
+export const GRID = {
+  cols: 8,
+  rows: 10,
+  cellW: 1.08,
+  cellH: 0.6,
+  brickW: 0.98,
+  brickH: 0.5,
+  topY: 6.3,
+} as const;
+export const cellX = (col: number): number => (col - (GRID.cols - 1) / 2) * GRID.cellW;
+export const cellY = (row: number): number => GRID.topY - row * GRID.cellH;
+
+export const PADDLE = {
+  width: 2.6,
+  height: 0.38,
+  y: -5.9,
+  /** High on purpose: the paddle must feel glued to the finger */
+  maxSpeed: 90,
+  zoneDisable: 3.5,
+} as const;
+
+export const BALL = {
+  radius: 0.17,
+  baseSpeed: 8,
+  speedPerStage: 0.2,
+  speedPerPaddleHit: 0.07,
+  maxSpeed: 13.5,
+  /** Deflection from vertical at the very edge of the paddle */
+  maxBounceAngle: (60 * Math.PI) / 180,
+  /** Minimum |vy| as a fraction of speed: rules out endless horizontal rallies */
+  minVertical: 0.26,
+  launchAngle: 0.28,
+  /** Bounces without touching paddle or damaging anything before the path is nudged */
+  stallBounces: 14,
+  stallNudge: 0.16,
+  max: 10,
+} as const;
+
+export const RULES = {
+  lives: 3,
+  maxLives: 5,
+  comboStep: 0.1,
+  clearDelay: 1.3,
+  /** Fraction of a zone's half-width, around its centre, that counts as a perfect bounce */
+  perfectWindow: 0.34,
+  perfectCharges: 1,
+  perfectPower: 1,
+  /** Seconds without damage, with few targets left, before the ball starts seeking them */
+  assistDelay: 7,
+  assistTargets: 4,
+  assistTurn: 1.3,
+} as const;
+
+export const RUN = { stagesPerBiome: 4, choices: 3 } as const;
