@@ -29,7 +29,7 @@ const rows = await page.evaluate(() => {
       for (let i = 0; i < 40; i++) {
         p.advance(0.25);
         g.view.update(g.world, 1 / 60, 0);
-        g.renderer.render(1 / 60);
+        g.renderer.render(1 / 60, g.view.reflection);
         r.calls = Math.max(r.calls, gl.info.render.calls);
         r.triangles = Math.max(r.triangles, gl.info.render.triangles);
       }

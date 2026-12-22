@@ -12,11 +12,13 @@ export interface QualityLevel {
   /** Multiplier on particle and debris counts */
   readonly particles: number;
   readonly ambient: number;
+  /** Size of the floor reflection relative to the screen; 0 = none */
+  readonly reflection: number;
 }
 export const QUALITY: Readonly<Record<QualityLevel['id'], QualityLevel>> = {
-  high: { id: 'high', dpr: 2, post: true, msaa: 4, distortion: true, particles: 1, ambient: 90 },
-  medium: { id: 'medium', dpr: 1.5, post: true, msaa: 0, distortion: false, particles: 0.65, ambient: 50 },
-  low: { id: 'low', dpr: 1.25, post: false, msaa: 0, distortion: false, particles: 0.35, ambient: 0 },
+  high: { id: 'high', dpr: 2, post: true, msaa: 4, distortion: true, particles: 1, ambient: 90, reflection: 0.5 },
+  medium: { id: 'medium', dpr: 1.5, post: true, msaa: 0, distortion: false, particles: 0.65, ambient: 50, reflection: 0.3 },
+  low: { id: 'low', dpr: 1.25, post: false, msaa: 0, distortion: false, particles: 0.35, ambient: 0, reflection: 0 },
 };
 
 export interface BiomeLook {
@@ -53,4 +55,6 @@ export const LOOKS: Readonly<Record<BiomeId, BiomeLook>> = {
 };
 /** Camera pitch: seen from the player's side of the table, enough to read volume without distorting aim */
 export const CAMERA_TILT = (23 * Math.PI) / 180;
+/** Reflections are stretched downwards: a true mirror image would hide almost entirely under each brick */
+export const REFLECTION_DEPTH = 1.9;
 export const BALL_Z = 0.26;

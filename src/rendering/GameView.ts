@@ -1,9 +1,10 @@
-import { Group, OctahedronGeometry, Scene } from 'three';
+import { Group, OctahedronGeometry, Scene, type Object3D } from 'three';
 import { ARENA, PADDLE } from '../config/gameplay';
 import { LOOKS, type BiomeLook, type QualityLevel } from '../config/visuals';
 import { ELEMENTS, NEUTRAL_COLOR } from '../elements/elements';
 import { makeBall } from '../entities/ball';
 import { Debris, Sparks, Waves } from '../effects/bursts';
+import { Shatter } from '../effects/Shatter';
 import type { World } from '../gameplay/World';
 import type { BiomeId } from '../levels/types';
 import { Build } from '../upgrades/Build';
@@ -34,6 +35,9 @@ export class GameView {
   readonly sparks = new Sparks(900);
   readonly debris = new Debris(facetGeometry(trianglesOf(new OctahedronGeometry(1), [0.8, 1.2, 0.5])), 420);
   readonly waves = new Waves(48);
+  readonly shatter = new Shatter();
+  /** Everything that stands on the floor and is therefore mirrored in it */
+  private readonly standing = new Group();
   look: BiomeLook = LOOKS.nexus;
   time = 0;
   private readonly game = new Group();
@@ -46,7 +50,8 @@ export class GameView {
 
   constructor(private readonly renderer: () => Renderer) {
     this.game.add(this.bricks, this.boss, this.bits);
-    this.scene.add(this.arena, this.hero, this.game, this.paddle, this.balls, this.debris, this.decals, this.sparks, this.waves);
+    this.standing.add(this.game, this.paddle, this.balls, this.debris, this.shatter, this.sparks, this.waves);
+    this.scene.add(this.arena, this.hero, this.standing, this.decals);
     this.model.vx = 0;
   }
 
@@ -59,6 +64,10 @@ export class GameView {
   }
   setQuality(q: QualityLevel, pixelRatio: number): void {
     this.arena.setQuality(q.ambient, pixelRatio);
+  }
+  /** What the renderer needs to mirror, or null on screens without a floor */
+  get reflection(): { subject: Object3D; hidden: readonly Object3D[] } | null {
+    return this.arena.table.visible ? { subject: this.standing, hidden: [this.arena, this.decals] } : null;
   }
   startLevel(w: World): void {
     this.setBiome(w.level.biome);
@@ -102,6 +111,7 @@ export class GameView {
     d.end();
     this.sparks.flush();
     this.debris.flush();
+    this.shatter.flush();
     this.waves.flush();
   }
 
@@ -138,7 +148,7 @@ export class GameView {
     const over = w.phase === 'cleared' || w.phase === 'over';
     this.bricks.update(w.bricks, this.look, dt, over && w.boss ? 1 : 0);
     this.paddle.update(
-      { x: w.paddle.x + w.paddle.vx * ahead * 0.5, y: w.paddle.y, width: w.paddle.width, zones: w.stats.zones, disabled: w.paddle.disabled }, d, dt, t,
+      { x: w.paddle.x + w.paddle.vx * ahead * 0.5, y: w.paddle.y, width: w.paddle.width, zones: w.stats.zones, disabled: w.paddle.disabled, stacks: w.build.stacks }, d, dt, t,
     );
     this.balls.update(w.balls, d, dt, w.phase === 'playing' || w.phase === 'cleared' ? ahead : 0, t, this.ballColor);
     this.boss.update(d, dt, t, w.phase === 'intro' ? Math.min(1, 1 - Math.pow(1 - Math.min(1, w.phaseTime / 1.7), 3)) : 1);

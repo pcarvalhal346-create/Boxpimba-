@@ -14,6 +14,8 @@ npm run android:open     # abre o Android Studio
 
 No Android Studio, esperar pela sincronização do Gradle, ligar um telefone com depuração USB e carregar em Run. Repetir `npm run android:sync` sempre que o código do jogo mudar.
 
+Pela linha de comandos, com `ANDROID_HOME` definido e JDK 21: `cd android && ./gradlew assembleDebug bundleRelease`. Verificado com a plataforma 37.0 e as build-tools 37.0.0. O APK de teste fica com cerca de 5 MB e não contém bibliotecas nativas (`.so`), por isso a exigência de páginas de 16 KB não obriga a nada. O AAB sai sem assinatura.
+
 Se o npm 12 bloquear scripts de instalação, `npx cap doctor` diz quais aprovar.
 
 ## Pacote para o Google Play

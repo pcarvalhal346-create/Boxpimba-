@@ -73,3 +73,9 @@ Percentagem de vitórias por nível de perícia simulada, 60 partidas cada:
 | 0,70 | 95 % |
 
 Um nível demora 24 a 50 s e um boss 66 a 102 s (medianas). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
+
+## Leitura visual
+
+- **Fratura:** cada bloco parte-se nos pedaços do seu próprio corte. Seguem a direção do golpe, ressaltam no vidro e desaparecem em pouco mais de um segundo. Não têm colisão.
+- **Reflexos:** o chão devolve blocos, bola, estilhaços e plataforma, esbatidos e deslocados para baixo. A imagem refletida é sempre mais fraca do que a real, para a bola não se confundir. Desligados na qualidade baixa.
+- **Plataforma que evolui:** cada melhoria acrescenta uma peça. Gelo cresce nas pontas, fogo ao centro, energia entre os dois; sinergias são pares de gemas com as cores dos dois elementos. Só os canhões sobem acima da superfície de ressalto. As peças não alteram a colisão.

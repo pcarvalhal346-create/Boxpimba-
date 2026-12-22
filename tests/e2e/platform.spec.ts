@@ -82,6 +82,30 @@ test('GPU memory stays flat across levels, quality changes and menus', async ({ 
   expect(b).toEqual(a);
 });
 
+test('the floor mirrors the scene, except in low quality', async ({ page }) => {
+  await open(page, { version: 1, tutorialDone: true, settings: { quality: 'high', sound: 0, music: 0 } });
+  await page.evaluate(() => window.__prism.goto(2));
+  await page.waitForTimeout(2500); // bricks grow in at the start of a level
+  const lit = await page.evaluate(() => {
+    const { gl, mirror } = window.__prism.game.renderer;
+    const px = new Uint16Array(mirror!.width * mirror!.height * 4);
+    gl.readRenderTargetPixels(mirror!, 0, 0, mirror!.width, mirror!.height, px);
+    let n = 0;
+    // 0x3000 is 0.125 in half float
+    for (let i = 0; i < px.length; i += 4) if (Math.max(px[i]!, px[i + 1]!, px[i + 2]!) > 0x3000) n++;
+    return n / (px.length / 4);
+  });
+  expect(lit).toBeGreaterThan(0.01);
+  expect(lit).toBeLessThan(0.5);
+  const low = await page.evaluate(() => {
+    const { game: g } = window.__prism;
+    g.profile.settings.quality = 'low';
+    g.settingsChanged();
+    return g.renderer.mirror;
+  });
+  expect(low).toBeNull();
+});
+
 test('compiles its shaders before play, not during it', async ({ page }) => {
   await open(page, { version: 1, tutorialDone: true, settings: { quality: 'medium', sound: 0, music: 0 } });
   await page.waitForTimeout(500);

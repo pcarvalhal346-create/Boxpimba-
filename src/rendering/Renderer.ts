@@ -1,7 +1,7 @@
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, type Pass } from 'postprocessing';
-import { HalfFloatType, NeutralToneMapping, NoToneMapping, OrthographicCamera, Uniform, Vector2, Vector4, WebGLRenderer, type Scene } from 'three';
+import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NeutralToneMapping, NoToneMapping, OrthographicCamera, Uniform, Vector2, Vector4, WebGLRenderTarget, WebGLRenderer, type Object3D, type Scene } from 'three';
 import { ARENA } from '../config/gameplay';
-import { CAMERA_TILT, type QualityLevel } from '../config/visuals';
+import { CAMERA_TILT, REFLECTION_DEPTH, type QualityLevel } from '../config/visuals';
 
 const SHOCKS = 3;
 
@@ -43,6 +43,8 @@ export class Renderer {
   readonly gl: WebGLRenderer;
   readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   unitsPerPixel = 0.02;
+  /** Blurred mirror image of the scene, sampled by the glass floor. Null in low quality. */
+  mirror: WebGLRenderTarget | null = null;
   private composer: EffectComposer | null = null;
   private ripple: RippleEffect | null = null;
   private quality: QualityLevel | null = null;
@@ -65,6 +67,10 @@ export class Renderer {
     this.composer?.dispose();
     this.composer = null;
     this.ripple = null;
+    this.mirror?.dispose();
+    this.mirror = q.reflection
+      ? new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter })
+      : null;
     if (q.post) {
       this.gl.toneMapping = NoToneMapping;
       const composer = new EffectComposer(this.gl, { frameBufferType: HalfFloatType, multisampling: q.msaa, stencilBuffer: false });
@@ -112,6 +118,8 @@ export class Renderer {
     this.gl.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality.dpr));
     if (this.composer) this.composer.setSize(this.width, this.height, false);
     this.gl.setSize(this.width, this.height, false);
+    const k = this.gl.getPixelRatio() * this.quality.reflection;
+    this.mirror?.setSize(Math.max(4, Math.round(this.width * k)), Math.max(4, Math.round(this.height * k)));
   }
   get pixelRatio(): number {
     return this.gl.getPixelRatio();
@@ -147,8 +155,24 @@ export class Renderer {
     this.ripple.fire(p.x / this.width, 1 - p.y / this.height, (radius / this.unitsPerPixel / this.height) * 1.5);
   }
 
-  render(dt: number): void {
+  /** Draws `subject` flipped under the floor. `hidden` is left out: background, floor and glows that would double up. */
+  private renderMirror(target: WebGLRenderTarget, subject: Object3D, hidden: readonly Object3D[]): void {
+    const were = hidden.map((o) => o.visible);
+    for (const o of hidden) o.visible = false;
+    subject.scale.z = -REFLECTION_DEPTH;
+    this.gl.setClearColor(0x000000);
+    this.gl.setRenderTarget(target);
+    this.gl.clear(); // the composer turns autoClear off
+    this.gl.render(this.scene, this.camera);
+    this.gl.setRenderTarget(null);
+    this.gl.setClearColor(0x05040d);
+    subject.scale.z = 1;
+    hidden.forEach((o, i) => { o.visible = were[i]!; });
+  }
+
+  render(dt: number, reflect?: { subject: Object3D; hidden: readonly Object3D[] } | null): void {
     this.gl.info.reset();
+    if (this.mirror && reflect) this.renderMirror(this.mirror, reflect.subject, reflect.hidden);
     if (this.composer) {
       this.ripple?.advance(dt, this.aspect);
       this.composer.render(dt);

@@ -27,6 +27,8 @@ float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash1(i),hash1(i+vec2(1,0)),f.x),mix(hash1(i+vec2(0,1)),hash1(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+11.3; a*=.5; } return s; }`;
 
+export const CRYSTAL_VARYINGS = 'varying vec4 vEdge; varying vec3 vN; varying vec3 vLocal; varying vec3 vWorld; varying vec4 vColor; varying vec4 vState; varying vec4 vExtra;';
+
 const VERTEX = /* glsl */ `
 attribute vec4 aEdge;
 attribute vec4 iColor; // rgb, edge strength
@@ -43,7 +45,7 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*w;
 }`;
 
-const FRAGMENT = /* glsl */ `
+export const CRYSTAL_FRAGMENT = /* glsl */ `
 uniform float uTime; uniform vec3 uView,uEnvHigh,uEnvLow,uKey;
 uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}];
 varying vec4 vEdge; varying vec3 vN; varying vec3 vLocal; varying vec3 vWorld; varying vec4 vColor; varying vec4 vState; varying vec4 vExtra;
@@ -118,7 +120,7 @@ void main(){
 let material: ShaderMaterial | null = null;
 /** One program for every solid crystal in the game */
 export function crystalMaterial(): ShaderMaterial {
-  return (material ??= new ShaderMaterial({ uniforms: shared, vertexShader: VERTEX, fragmentShader: FRAGMENT }));
+  return (material ??= new ShaderMaterial({ uniforms: shared, vertexShader: VERTEX, fragmentShader: CRYSTAL_FRAGMENT }));
 }
 
 const M = new Matrix4();

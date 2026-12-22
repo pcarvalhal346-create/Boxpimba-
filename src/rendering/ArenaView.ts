@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DataTexture, Group, IcosahedronGeometry, LinearFilter, Mesh, OrthographicCamera,
-  PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, WebGLRenderTarget, type WebGLRenderer,
+  PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Texture, type WebGLRenderer,
 } from 'three';
 import { ARENA, GRID, cellX, cellY } from '../config/gameplay';
 import { CAMERA_TILT, LOOKS, type BiomeLook } from '../config/visuals';
@@ -40,10 +40,10 @@ export class ArenaView extends Group {
     const w = ARENA.right - ARENA.left;
     const h = ARENA.top - ARENA.bottom;
     this.floor = new Mesh(new PlaneGeometry(w, h), new ShaderMaterial({
-      uniforms: { ...shared, uFloor: { value: new Color() }, uLine: { value: new Color() }, uSpill: { value: this.spillTex }, uPulse: { value: 0 } },
+      uniforms: { ...shared, uFloor: { value: new Color() }, uLine: { value: new Color() }, uSpill: { value: this.spillTex }, uPulse: { value: 0 }, uMirror: { value: null }, uMirrorOn: { value: 0 }, uRes: { value: new Vector2(1, 1) } },
       vertexShader: `varying vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime,uPulse; uniform vec3 uFloor,uLine; uniform sampler2D uSpill; uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}]; varying vec3 vP;
+        uniform float uTime,uPulse; uniform vec3 uFloor,uLine; uniform sampler2D uSpill,uMirror; uniform float uMirrorOn; uniform vec2 uRes; uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}]; varying vec3 vP;
         ${GLSL_NOISE}
         float g(float x){ float f=abs(fract(x-.5)-.5)/fwidth(x); return 1.-min(f*.8,1.); }
         void main(){
@@ -56,6 +56,12 @@ export class ArenaView extends Group {
           vec4 s=texture2D(uSpill,clamp(uv,0.,1.)); c*=1.-.55*s.a; c+=s.rgb*s.rgb*.24;
           for(int i=0;i<${MAX_LIGHTS};i++){ vec2 d=p-uLightPos[i].xy; float r2=dot(d,d); float a=uLightPos[i].w; vec3 lc=uLightColor[i];
             c+=lc*a*(.17*exp(-r2*1.3)+.022*exp(-r2*.14)); lit+=a*.8*exp(-r2*.55); }
+          if(uMirrorOn>.5){ // each etched tile is set at a slightly different angle, like cut glass
+            vec2 cell=floor(vec2(t.x-t.y*.5,t.y)), fc=fract(vec2(t.x-t.y*.5,t.y)); float up=step(1.,fc.x+fc.y);
+            vec2 tilt=(hash2(cell+up*31.7)-.5)*.010; vec2 suv=gl_FragCoord.xy/uRes+tilt;
+            float rough=.6+1.7*vnoise(p*1.7+3.);
+            vec3 m=textureLod(uMirror,suv,rough).rgb*.62+textureLod(uMirror,suv,rough+2.6).rgb*.5;
+            c+=min(m,vec3(3.))*(.62+.25*hash1(cell+up*9.1)); }
           c+=uLine*l*lit*(.4+.6*edge);
           c+=uLine*.10*(1.-edge);
           float fall=smoothstep(-6.2,-7.6,p.y); c+=vec3(.42,.03,.07)*fall*fall*.07;
@@ -169,6 +175,12 @@ export class ArenaView extends Group {
     this.motes.visible = motes > 0;
     this.motes.geometry.setDrawRange(0, motes);
     this.motes.material.uniforms.uPx!.value = px;
+  }
+  setMirror(texture: Texture | null, width: number, height: number): void {
+    const u = this.floor.material.uniforms;
+    u.uMirror!.value = texture;
+    u.uMirrorOn!.value = texture ? 1 : 0;
+    u.uRes!.value.set(width, height);
   }
   resize(aspect: number): void {
     this.sky.material.uniforms.uAspect!.value = aspect;

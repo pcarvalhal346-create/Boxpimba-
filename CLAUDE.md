@@ -29,12 +29,14 @@ Interface e documentação em português de Portugal; código e comentários em 
 - Todos os cristais partilham um programa (`rendering/crystal.ts`). Usar `CrystalMesh`, não criar materiais por objeto.
 - A geometria vem de `facetGeometry`: o atributo `aEdge` guarda a distância às arestas. Limitar sempre a `max(0, …)` no shader (o MSAA extrapola).
 - Formas luminosas por frame: `Decals`. Efeitos de disparo único: `effects/bursts.ts`, animados na GPU.
+- Reflexos: `Renderer` desenha `GameView.standing` virado ao contrário para `mirror`, que o chão lê. O que assenta no chão entra em `standing`; brilhos e fundo ficam de fora. Quem chamar `renderer.render` à mão tem de passar `view.reflection`.
+- Fratura: `rendering/fracture.ts` corta cada sólido em pedaços de Voronoi. Um tipo de bloco novo precisa de um sólido **convexo** em `SOLIDS`.
 - O bloom apanha só o que passa de 1.0 em HDR. Para algo não brilhar, baixar a emissão, não o bloom.
 - Ciano, laranja e violeta estão reservados aos três elementos. Cada zona tem também um símbolo, para não depender da cor.
 
 ## Como acrescentar
 
-- **Melhoria:** entrada em `upgrades/catalog.ts` e um teste em `tests/unit/upgrades.test.ts`.
+- **Melhoria:** entrada em `upgrades/catalog.ts` um teste em `tests/unit/upgrades.test.ts` e a sua peça em `rendering/paddleParts.ts`, sempre abaixo da superfície de ressalto.
 - **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts`.
 - **Bioma:** `levels/biomes.ts`, aspeto em `config/visuals.ts`, fundo em `ArenaView.ts`, ambiente em `audio/Sound.ts`.
 - **Formato de gravação:** subir `SAVE_VERSION` e escrever a migração. Nunca mudar o significado de um campo existente.

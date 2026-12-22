@@ -8,17 +8,19 @@ import { shared } from '../rendering/crystal';
  * Fire-and-forget effects animated entirely on the GPU. The CPU writes a few numbers when something is
  * spawned and never touches it again; the oldest entry is recycled when the ring is full.
  */
-abstract class GpuRing extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
+export abstract class GpuRing extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
   private next = 0;
   private dirtyFrom = Infinity;
   private dirtyTo = -1;
   private wrapped = false;
   private aliveUntil = 0;
+  /** Slots written since the ring was last empty: only these are drawn */
+  private used = 0;
   protected readonly attrs: InstancedBufferAttribute[] = [];
 
   constructor(base: BufferGeometry | null, material: ShaderMaterial, private readonly capacity: number, names: readonly string[]) {
     const g = new InstancedBufferGeometry();
-    if (base) for (const n of ['position', 'normal']) g.setAttribute(n, base.getAttribute(n)!);
+    if (base) for (const n of Object.keys(base.attributes)) g.setAttribute(n, base.getAttribute(n)!);
     else {
       g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
       g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -38,6 +40,7 @@ abstract class GpuRing extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
     const i = this.next;
     this.next = (i + 1) % this.capacity;
     if (this.next === 0) this.wrapped = true;
+    this.used = Math.max(this.used, i + 1);
     this.dirtyFrom = Math.min(this.dirtyFrom, i);
     this.dirtyTo = Math.max(this.dirtyTo, i);
     this.aliveUntil = Math.max(this.aliveUntil, shared.uTime.value + life);
@@ -46,6 +49,8 @@ abstract class GpuRing extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
   /** Uploads only what was spawned since the last frame, and skips drawing when nothing is alive. */
   flush(): void {
     this.visible = shared.uTime.value < this.aliveUntil;
+    if (!this.visible) this.next = this.used = 0;
+    this.geometry.instanceCount = this.used;
     if (this.dirtyTo < 0) return;
     for (const a of this.attrs) {
       a.clearUpdateRanges();

@@ -8,16 +8,17 @@
 - [x] Render, efeitos, som sintetizado e interface por toque
 - [x] Tutorial interativo
 - [x] Funcionamento offline, pausa automática, três níveis gráficos e modo automático
-- [x] Projeto Android configurado
+- [x] Reflexos no chão, fratura dos blocos e plataforma que evolui com as melhorias
+- [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
 
 ## Por validar
 
 Tudo foi testado em Chromium com ecrã e toque emulados e gráficos por software. Falta:
 
-- [ ] **Taxa de fotogramas em telefones reais.** O custo de CPU foi medido, o de GPU não. Experimentar um modelo modesto e confirmar que o modo automático desce de nível quando deve.
+- [ ] **Taxa de fotogramas em telefones reais.** O custo de CPU foi medido, o de GPU não. Experimentar um modelo modesto e confirmar que o modo automático desce de nível quando deve. Os reflexos duplicam os draw calls (até 75) e são o primeiro candidato a reduzir (`reflection` em `config/visuals.ts`).
 - [ ] **Som.** As formas de onda foram verificadas por medição; ninguém as ouviu. Ouvir em coluna de telefone e auscultadores e afinar volumes.
 - [ ] **Toque e vibração** num dispositivo: latência, sensibilidade, gestos junto às margens.
-- [ ] **App Android:** arranque, botão Voltar, chamadas recebidas, morte do processo, recortes de ecrã, cópia de segurança.
+- [ ] **App Android:** o APK compila mas nunca foi instalado. Arranque, botão Voltar, chamadas recebidas, morte do processo, recortes de ecrã, cópia de segurança.
 - [ ] **Consumo de bateria** e aquecimento em sessões de 20 minutos.
 - [ ] **Dificuldade com pessoas.** O equilíbrio foi feito com um bot.
 - [ ] Safari e Firefox.
@@ -30,6 +31,7 @@ Tudo foi testado em Chromium com ecrã e toque emulados e gráficos por software
 - Só em português.
 - Em paisagem num telefone a arena fica pequena; o jogo foi pensado para retrato.
 - three não pode subir para 0.188 enquanto o postprocessing não o aceitar.
+- `./gradlew lintDebug` rebenta com um erro interno da ferramenta (`Index 24 out of bounds`) ao escrever o relatório. O relatório parcial tem 0 erros e 12 avisos.
 - `npm audit` acusa vulnerabilidades transitivas em ferramentas de build (Capacitor CLI e Workbox). Nenhuma vai na app: `npm audit --omit=dev` dá zero.
 
 ## A seguir

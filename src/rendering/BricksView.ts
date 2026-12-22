@@ -17,6 +17,12 @@ const CUTS: Readonly<Record<BrickType, () => P3[][]>> = {
   ember: () => gem([0.49, 0.25, 0.14, 0], [0.34, 0.16, 0.1, 0.42], [0.22, 0.08, 0.05, 0.42], [0.14, 0.04, 0.03, 0.2]),
   drifter: () => gem([0.49, 0.22, 0.21, 0], [0.49, 0.22, 0.21, 0.18], [0.2, 0.14, 0.08, 0.4]),
 };
+/** Convex stand-ins used when a brick breaks: two cuts have a hollow top, which can't be sliced cleanly */
+export const SOLIDS: typeof CUTS = {
+  ...CUTS,
+  phase: () => gem([0.49, 0.25, 0.02, 0], [0.49, 0.25, 0.02, 0.24]),
+  ember: () => gem([0.49, 0.25, 0.14, 0], [0.34, 0.16, 0.1, 0.42]),
+};
 const EMISSIVE: Partial<Record<BrickType, number>> = { volatile: 0.55, ember: 0.7, phase: 0.25, living: 0.3 };
 const TYPES = Object.keys(CUTS) as BrickType[];
 const CAPACITY = 88;

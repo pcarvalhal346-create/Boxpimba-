@@ -2,7 +2,8 @@ import type { Sound } from '../audio/Sound';
 import type { GameLoop } from '../core/GameLoop';
 import { ARENA } from '../config/gameplay';
 import { ELEMENTS, type Element } from '../elements/elements';
-import type { GameEvent } from '../gameplay/events';
+import type { Brick } from '../entities/brick';
+import type { DamageCause, GameEvent } from '../gameplay/events';
 import type { World } from '../gameplay/World';
 import type { GameView } from '../rendering/GameView';
 import type { Renderer } from '../rendering/Renderer';
@@ -21,6 +22,7 @@ export class Director {
   private trauma = 0;
   private seed = 0;
   private slow = 0;
+  private readonly blast = { x: 0, y: 0, at: -1 };
 
   constructor(private readonly view: GameView, private readonly renderer: Renderer, private readonly sound: Sound, private readonly loop: GameLoop) {}
 
@@ -125,13 +127,14 @@ export class Director {
         const hex = b.frozen > 0 || e.shattered ? 0xbfeaff : v.look.bricks[b.type]!;
         if (e.shattered) {
           this.play('shatter', rnd(0.95, 1.08));
-          this.shards(b.x, b.y, 15, 4.6, 0xbfeaff, 0.42, 0.07);
+          this.shards(b.x, b.y, 7, 4.6, 0xbfeaff, 0.42, 0.055);
           v.waves.ring(b.x, b.y, 0.95, 0.32, 0x9fe4ff);
         } else {
           // Rising scale: a combo is something you can hear
           this.play('smash', Math.pow(2, Math.min(14, w.combo) / 24) * rnd(0.985, 1.015));
-          this.shards(b.x, b.y, 10, 3.4, hex, 0.42);
+          this.shards(b.x, b.y, 4, 3.4, hex, 0.42, 0.055);
         }
+        this.breakBrick(w, b, e.cause, e.shattered || b.frozen > 0, v.look.bricks[b.type]!);
         this.sparks(b.x, b.y, 7, 4, e.element ? tint(e.element) : hex, { life: 0.42 });
         if (e.cause === 'ball') {
           this.shake(0.12);
@@ -145,6 +148,7 @@ export class Director {
         this.sparks(e.brick.x, e.brick.y, 4, 1.4, 0xbfeaff, { gravity: 0.6, life: 0.6, size: 0.05 });
         break;
       case 'explosion':
+        Object.assign(this.blast, { x: e.x, y: e.y, at: w.time });
         this.play(e.thermal ? 'thermal' : 'explosion', rnd(0.94, 1.06));
         this.sparks(e.x, e.y, e.thermal ? 34 : 22, e.radius * 4.4, 0xff7a1f, { life: 0.55, size: 0.1 });
         this.sparks(e.x, e.y, 8, e.radius * 2.4, 0xffd9a0, { life: 0.35, size: 0.13 });
@@ -191,6 +195,7 @@ export class Director {
         break;
       case 'shardFired':
         this.play('tap', 1.5, 0.5);
+        if (Math.abs(e.y - w.paddle.y) < 0.6) v.paddle.fire();
         break;
       case 'upgradeProc':
         v.waves.ring(e.x, e.y, 0.7, 0.3, 0xfff0c0);
@@ -265,6 +270,27 @@ export class Director {
       default:
         break;
     }
+  }
+
+  /** Throws the pieces the way the blow was going: along the ball's path, or away from the explosion */
+  private breakBrick(w: World, b: Brick, cause: DamageCause, frozen: boolean, hex: number): void {
+    let dx = 0;
+    let dy = 0;
+    let power = frozen ? 1.25 : 1;
+    if (cause === 'explosion' && w.time - this.blast.at < 0.2) {
+      const d = Math.hypot(b.x - this.blast.x, b.y - this.blast.y) || 1;
+      dx = (b.x - this.blast.x) / d;
+      dy = (b.y - this.blast.y) / d;
+      power = 1.7;
+    } else if (cause === 'ball') {
+      let best = 1.2;
+      for (const o of w.balls) {
+        const d = Math.hypot(o.x - b.x, o.y - b.y);
+        // The ball has already bounced: from the ball towards the brick is still the way it was hit
+        if (d < best && d > 0) { best = d; dx = (b.x - o.x) / d; dy = (b.y - o.y) / d; }
+      }
+    }
+    this.view.shatter.spawn(b.type, b.x, b.y, dx, dy, power, hex, frozen);
   }
 
   private kickNear(w: World, x: number, y: number): void {

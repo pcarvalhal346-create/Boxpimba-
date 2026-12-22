@@ -141,7 +141,7 @@ export class Game implements UiHost {
     this.director.update(live ? dt : 0, live && this.mode === 'run');
     this.view.update(w, live ? dt : 0, live ? alpha * SIM_DT : 0);
     if (this.mode === 'run' && w) this.ui.hud.update(w, this.run!.stage, this.profile.stats.runs === 0, dt);
-    this.renderer.render(dt);
+    this.renderer.render(dt, this.view.reflection);
     this.watchSpeed(dt);
   }
 
@@ -209,6 +209,7 @@ export class Game implements UiHost {
     this.enter('run');
     this.ui.close();
     this.ui.hud.reset(run.world.score);
+    this.view.paddle.resetParts(run.build.stacks);
     this.sound.ambience(run.world.level.biome);
     if (run.state === 'choosing') {
       run.world.events.length = 0;
@@ -373,14 +374,20 @@ export class Game implements UiHost {
     const q = QUALITY[s === 'auto' ? this.autoLevel : s];
     this.renderer.setQuality(q);
     this.view.setQuality(q, this.renderer.pixelRatio);
+    this.connectMirror();
     this.renderer.warmUp();
     this.director.particles = q.particles;
+  }
+  private connectMirror(): void {
+    const { gl, mirror } = this.renderer;
+    this.view.arena.setMirror(mirror?.texture ?? null, gl.domElement.width, gl.domElement.height);
   }
   private resize(): void {
     const css = getComputedStyle(this.probe);
     const px = (v: string): number => parseFloat(v) || 0;
     this.renderer.resize(innerWidth, innerHeight, { top: px(css.paddingTop) + HUD_HEIGHT, bottom: px(css.paddingBottom) });
     this.view.arena.resize(this.renderer.aspect);
+    this.connectMirror();
     // Halfway down the screen, whatever its shape
     this.view.hero.y = this.renderer.toArenaY(innerHeight * 0.5);
   }
