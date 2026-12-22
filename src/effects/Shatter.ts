@@ -3,7 +3,7 @@ import type { BrickType } from '../entities/brick';
 import { CRYSTAL_FRAGMENT, CRYSTAL_VARYINGS, shared } from '../rendering/crystal';
 import { SOLIDS } from '../rendering/BricksView';
 import { fractureGeometry } from '../rendering/fracture';
-import { glassPieceMaterial } from '../rendering/glass';
+import { glassPieceMaterial, inFront } from '../rendering/glass';
 import { GpuRing } from './bursts';
 
 const PIECES = 7;
@@ -62,6 +62,7 @@ export class Shatter extends Group {
     (Object.keys(SOLIDS) as BrickType[]).forEach((type, i) => {
       const ring = new Ring(type, 11 + i);
       this.rings.set(type, ring);
+      inFront(ring);
       this.add(ring);
     });
   }

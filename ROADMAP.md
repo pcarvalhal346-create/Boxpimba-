@@ -11,17 +11,14 @@
 - [x] Reflexos no chão, fratura dos blocos e plataforma que evolui com as melhorias
 - [x] 12 cápsulas de poder, 3 de elemento e plataforma Clássica
 - [x] Guia de elementos e cápsulas (Progressão e Pausa)
+- [x] Cristal refrativo em blocos, bosses, plataforma e menu; luz que se divide nos Prismas
 - [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
-
-## Em experiência
-
-- [ ] **Cristal refrativo e luz que se divide** (menu, "Experimentar o cristal novo"). Falta ler os fotogramas por segundo num iPhone e decidir se passa para o jogo todo; nesse caso, reequilibrar, porque os raios partem muitos blocos.
 
 ## Por validar
 
 Tudo foi testado em Chromium com ecrã e toque emulados e gráficos por software. Falta:
 
-- [ ] **Taxa de fotogramas em telefones reais.** O custo de CPU foi medido, o de GPU não. Experimentar um modelo modesto e confirmar que o modo automático desce de nível quando deve. Os reflexos duplicam os draw calls (até 75) e são o primeiro candidato a reduzir (`reflection` em `config/visuals.ts`).
+- [ ] **Taxa de fotogramas em telefones reais.** O custo de CPU foi medido, o de GPU não. Experimentar um modelo modesto e confirmar que o modo automático desce de nível quando deve. O cristal refrativo custa mais 40 a 60 % por fotograma em gráficos por software; quase tudo vem da imagem extra do fundo, não das reflexões internas. As Definições mostram as imagens por segundo. Primeiros candidatos a reduzir: `glass` e `reflection` em `config/visuals.ts`.
 - [ ] **Som.** As formas de onda foram verificadas por medição; ninguém as ouviu. Ouvir em coluna de telefone e auscultadores e afinar volumes.
 - [ ] **Toque e vibração** num dispositivo: latência, sensibilidade, gestos junto às margens.
 - [ ] **App Android:** o APK compila mas nunca foi instalado. Arranque, botão Voltar, chamadas recebidas, morte do processo, recortes de ecrã, cópia de segurança.

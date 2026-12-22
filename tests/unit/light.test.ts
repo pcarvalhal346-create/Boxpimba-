@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../../src/gameplay/events';
 import { ARENA } from '../../src/config/gameplay';
-import { Rng } from '../../src/utils/rng';
-import { SIM_DT } from '../../src/core/GameLoop';
-import { Bot } from '../../src/gameplay/Bot';
-import { World } from '../../src/gameplay/World';
-import { validateLevel } from '../../src/levels/generator';
-import { lightLevel } from '../../src/levels/lab';
+import { generateLevel } from '../../src/levels/generator';
+import { IcosahedronGeometry } from 'three';
+import { gem, trianglesOf } from '../../src/rendering/facets';
 import { gemPlanes } from '../../src/rendering/glass';
 import { SOLIDS } from '../../src/rendering/BricksView';
-import { Build } from '../../src/upgrades/Build';
 import { at, count, makeWorld, shoot } from './helpers';
 
 const split = (ev: GameEvent[]): Extract<GameEvent, { type: 'lightSplit' }> => ev.find((e) => e.type === 'lightSplit') as never;
@@ -40,20 +36,24 @@ describe('light that splits', () => {
     const on = makeWorld(['...3....', '1.......'], {}, { light: true });
     expect(count(shoot(on, at(on, 3, 0)), 'lightSplit')).toBe(0);
   });
-  it('the trial level is valid and can be finished', () => {
-    expect(validateLevel(lightLevel())).toEqual([]);
-    for (let s = 0; s < 5; s++) {
-      const w = new World(new Build(), s, lightLevel());
-      const rng = Rng.stream(s, 'bot');
-      const bot = new Bot(() => rng.next());
-      const input = { targetX: null, action: false };
-      while (w.phase !== 'cleared' && w.time < 200) { w.lives = 5; bot.think(w, input); w.step(SIM_DT, input); w.events.length = 0; }
-      expect(w.phase).toBe('cleared');
-    }
+  it('stops at pillars', () => {
+    const w = makeWorld(['11111111', '........', '........', '........', '...2....'], {}, { light: true, pillars: [] });
+    const from = at(w, 3, 4);
+    w.level.pillars.push({ x: from.x, y: from.y + 1.2, r: 0.4 });
+    const ice = split(shoot(w, from)).rays[1]!;
+    expect(ice.points.at(-1)![1]).toBeLessThan(from.y + 0.9);
+  });
+  it('is on in every level of a run', () => {
+    for (let stage = 0; stage < 12; stage++) expect(generateLevel(3, stage).light).toBe(true);
   });
 });
 
 describe('gem planes', () => {
+  it('keep a closed solid as it is and follow one that is off centre', () => {
+    expect(gemPlanes(trianglesOf(new IcosahedronGeometry(1, 0)))).toHaveLength(20);
+    const moved = gemPlanes(gem([0.4, 0.2, 0.05, 0], [0.3, 0.1, 0.05, 0.3]).map((f) => f.map((p) => [p[0] + 3, p[1] + 5, p[2]] as const)));
+    for (const p of moved) expect(p.w - p.x * 3 - p.y * 5 - p.z * 0.05).toBeGreaterThan(0);
+  });
   it('enclose every cut and close it from below', () => {
     for (const [type, faces] of Object.entries(SOLIDS)) {
       const planes = gemPlanes(faces());

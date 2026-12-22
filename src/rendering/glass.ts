@@ -1,6 +1,6 @@
-import { Matrix4, ShaderMaterial, Vector4, type IUniform, type Texture } from 'three';
-import { CRYSTAL_VERTEX, GLSL_NOISE, MAX_LIGHTS, shared } from './crystal';
-import type { P3 } from './facets';
+import { Matrix4, ShaderMaterial, Vector4, type IUniform, type Object3D, type Texture } from 'three';
+import { CRYSTAL_VERTEX, CrystalMesh, GLSL_NOISE, MAX_LIGHTS, crystalMaterial, shared } from './crystal';
+import { facetGeometry, type P3 } from './facets';
 
 const MAX_PLANES = 48;
 
@@ -8,11 +8,28 @@ const MAX_PLANES = 48;
 export const behind = {
   uBehind: { value: null as Texture | null },
   uVP: { value: new Matrix4() },
+  /** Internal reflections followed; the floor's blurred mirror image makes do with one */
+  uBounces: { value: 4 },
 };
 
+function normalOf(f: readonly P3[]): P3 | null {
+  let x = 0;
+  let y = 0;
+  let z = 0;
+  f.forEach((p, i) => {
+    const q = f[(i + 1) % f.length]!;
+    x += (p[1] - q[1]) * (p[2] + q[2]);
+    y += (p[2] - q[2]) * (p[0] + q[0]);
+    z += (p[0] - q[0]) * (p[1] + q[1]);
+  });
+  const l = Math.hypot(x, y, z);
+  return l < 1e-6 ? null : [x / l, y / l, z / l];
+}
+const closedBelow = (faces: readonly (readonly P3[])[]): boolean => faces.some((f) => (normalOf(f)?.[2] ?? 0) < -0.1);
+
 /**
- * Bounding planes of a convex solid, outward normal in xyz and distance in w. Faces that something sticks out
- * of are dropped, and an underside the player never sees is added: without a pointed back a gem can't return light.
+ * Bounding planes of a solid, outward normal in xyz and distance in w. Faces that something sticks out of are
+ * dropped. A solid open underneath gets a pointed back the player never sees: without one a gem can't return light.
  */
 export function gemPlanes(faces: readonly (readonly P3[])[]): Vector4[] {
   const points = faces.flat();
@@ -20,8 +37,16 @@ export function gemPlanes(faces: readonly (readonly P3[])[]): Vector4[] {
   const add = (x: number, y: number, z: number, d: number): void => {
     if (out.length < MAX_PLANES && !out.some((o) => o.x * x + o.y * y + o.z * z > 0.9995 && Math.abs(o.w - d) < 0.004)) out.push(new Vector4(x, y, z, d));
   };
-  const hw = Math.max(...points.map((p) => p[0]));
-  const hh = Math.max(...points.map((p) => p[1]));
+  const span = (k: 0 | 1 | 2): [mid: number, half: number, low: number] => {
+    const v = points.map((p) => p[k]);
+    const lo = Math.min(...v);
+    const hi = Math.max(...v);
+    return [(lo + hi) / 2, (hi - lo) / 2, lo];
+  };
+  const [cx, hw] = span(0);
+  const [cy, hh] = span(1);
+  const base = span(2)[2];
+  const size = Math.min(hw, hh) / 0.25;
   // Two tiers of facets all the way round, turned against each other, that meet in a keel
   const reach = (a: number): number => Math.abs(Math.cos(a)) * hw * 0.92 + Math.abs(Math.sin(a)) * hh * 0.92;
   const tier = (n: number, turn: number, slope: number, inset: number, z: number): void => {
@@ -30,24 +55,19 @@ export function gemPlanes(faces: readonly (readonly P3[])[]): Vector4[] {
       // Uneven slopes, like a hand-cut stone: no two facets show the same part of the room
       const t = slope + 0.05 * Math.sin(i * 2.4 + n);
       const sin = Math.sin(t);
-      add(Math.cos(a) * sin, Math.sin(a) * sin, -Math.cos(t), sin * reach(a) * inset - Math.cos(t) * z);
+      const nx = Math.cos(a) * sin;
+      const ny = Math.sin(a) * sin;
+      add(nx, ny, -Math.cos(t), nx * cx + ny * cy + sin * reach(a) * inset - Math.cos(t) * (base + z * size));
     }
   };
-  tier(12, 0.13, 0.86, 1, 0.02);
-  tier(8, 0.3, 0.6, 0.62, -0.12);
+  if (!closedBelow(faces)) {
+    tier(12, 0.13, 0.86, 1, 0.02);
+    tier(8, 0.3, 0.6, 0.62, -0.12);
+  }
   for (const f of faces) {
-    let x = 0;
-    let y = 0;
-    let z = 0;
-    f.forEach((p, i) => {
-      const q = f[(i + 1) % f.length]!;
-      x += (p[1] - q[1]) * (p[2] + q[2]);
-      y += (p[2] - q[2]) * (p[0] + q[0]);
-      z += (p[0] - q[0]) * (p[1] + q[1]);
-    });
-    const l = Math.hypot(x, y, z);
-    if (l < 1e-6) continue;
-    x /= l; y /= l; z /= l;
+    const n = normalOf(f);
+    if (!n) continue;
+    const [x, y, z] = n;
     const d = x * f[0]![0] + y * f[0]![1] + z * f[0]![2];
     if (points.every((p) => x * p[0] + y * p[1] + z * p[2] <= d + 1e-3)) add(x, y, z, d);
   }
@@ -57,7 +77,10 @@ export function gemPlanes(faces: readonly (readonly P3[])[]): Vector4[] {
 const FRAGMENT = /* glsl */ `
 uniform float uTime; uniform vec3 uView,uEnvHigh,uEnvLow,uKey;
 uniform vec4 uLightPos[${MAX_LIGHTS}]; uniform vec3 uLightColor[${MAX_LIGHTS}];
-uniform sampler2D uBehind; uniform mat4 uVP; uniform vec4 uPlanes[${MAX_PLANES}]; uniform int uPlaneCount;
+uniform sampler2D uBehind; uniform mat4 uVP; uniform vec4 uPlanes[${MAX_PLANES}]; uniform int uPlaneCount,uBounces; uniform float uDense;
+#ifndef PIECE
+varying vec3 vAx,vAy,vAz;
+#endif
 varying vec4 vEdge; varying vec3 vN; varying vec3 vLocal; varying vec3 vWorld; varying vec4 vColor; varying vec4 vState; varying vec4 vExtra;
 ${GLSL_NOISE}
 const float IOR=1.56;
@@ -121,18 +144,22 @@ void main(){
   light=leave(D,normalize(vec3(-D.xy*.5+N.yx*.35,-1.)),vWorld)*e*(1.-fres);
   float len=.45;
 #else
-  vec3 p=vLocal; float w=1.-fres, len=0.;
-  for(int b=0;b<4;b++){
+  // Traced in the solid's own space, where its planes are fixed; distances along the ray are the same in both
+  vec3 ax=vAx/dot(vAx,vAx), ay=vAy/dot(vAy,vAy), az=vAz/dot(vAz,vAz);
+  vec3 p=vLocal, at=vWorld; float w=1.-fres, len=0.;
+  for(int b=0;b<4;b++){ if(b>=uBounces) break;
+    vec3 E=vec3(dot(ax,D),dot(ay,D),dot(az,D));
     float t=1e3; vec3 n=vec3(0.,0.,-1.);
     for(int i=0;i<${MAX_PLANES};i++){ if(i>=uPlaneCount) break;
-      vec4 P=uPlanes[i]; float den=dot(P.xyz,D);
+      vec4 P=uPlanes[i]; float den=dot(P.xyz,E);
       if(den>1e-3){ float k=(P.w-dot(P.xyz,p))/den; if(k>1e-3&&k<t){ t=k; n=P.xyz; } } }
     if(t>900.) break;
-    p+=D*t; len+=t;
+    p+=E*t; at+=D*t; len+=t*length(E)*uDense;
+    n=normalize(ax*n.x+ay*n.y+az*n.z);
     float c=dot(D,n), s2=(1.-c*c)*IOR*IOR;
     if(s2<1.){
       float F=.045+.955*pow(1.-sqrt(1.-s2),5.);
-      light+=w*(1.-F)*exp(-absorb*len)*leave(D,n,vWorld+p-vLocal);
+      light+=w*(1.-F)*exp(-absorb*len)*leave(D,n,at);
       w*=F;
     }
     if(w<.06) break;
@@ -165,6 +192,7 @@ void main(){
   }
   if(vExtra.y>.01){ float h=fbm(vLocal.xy*6.+vec2(0.,-uTime*1.3)+seed); col+=vec3(1.7,.42,.06)*smoothstep(.42,.72,h)*vExtra.y; }
   col+=base*vExtra.z;
+  col=mix(col,vec3(dot(base,vec3(.3,.6,.1))*.10+.02)+line*.05,vExtra.w);
   col=mix(col,vec3(1.9),clamp(vState.z,0.,1.));
   if(vState.w>.01) col=mix(col,base*.55,vState.w*.7);
   gl_FragColor=vec4(min(col,vec3(5.)),1.);
@@ -172,14 +200,50 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-/** All types share one program; only the list of planes differs */
-export function glassMaterial(faces: readonly (readonly P3[])[]): ShaderMaterial {
+/** All solids share one program; only the list of planes differs */
+function glassMaterial(faces: readonly (readonly P3[])[]): ShaderMaterial {
   const planes = gemPlanes(faces);
   const count = planes.length;
   while (planes.length < MAX_PLANES) planes.push(new Vector4(0, 0, 1, 99));
-  const uniforms: Record<string, IUniform> = { ...shared, ...behind, uPlanes: { value: planes }, uPlaneCount: { value: count } };
-  return new ShaderMaterial({ uniforms, vertexShader: CRYSTAL_VERTEX, fragmentShader: FRAGMENT });
+  const extent = (k: 0 | 1): number => { const v = faces.flat().map((p) => p[k]); return Math.max(...v) - Math.min(...v); };
+  const uniforms: Record<string, IUniform> = {
+    ...shared, ...behind, uPlanes: { value: planes }, uPlaneCount: { value: count },
+    // Colour depth relative to a brick, so that a boss is not black and a spire not colourless
+    uDense: { value: 0.5 / Math.min(extent(0), extent(1)) },
+  };
+  return new ShaderMaterial({ uniforms, vertexShader: `#define GLASS\n${CRYSTAL_VERTEX}`, fragmentShader: FRAGMENT });
 }
 /** Broken pieces have no fixed shape to trace, so they bend light once */
 export const glassPieceMaterial = (vertexShader: string): ShaderMaterial =>
-  new ShaderMaterial({ uniforms: { ...shared, ...behind, uPlanes: { value: [new Vector4()] }, uPlaneCount: { value: 0 } }, vertexShader, fragmentShader: `#define PIECE\n${FRAGMENT}` });
+  new ShaderMaterial({ uniforms: { ...shared, ...behind, uPlanes: { value: [new Vector4()] }, uPlaneCount: { value: 0 }, uDense: { value: 1 } }, vertexShader, fragmentShader: `#define PIECE\n${FRAGMENT}` });
+
+/** Camera layer of whatever glass must not see through itself: the glass, and what floats in front of it */
+export const FRONT_LAYER = 1;
+export const inFront = (...objects: Object3D[]): void => { for (const o of objects) o.layers.set(FRONT_LAYER); };
+
+const live = new Set<GlassMesh>();
+let enabled = false;
+/** Switches every glass mesh between traced glass and the plain crystal */
+export function useGlass(on: boolean): void {
+  enabled = on;
+  for (const m of live) m.refresh();
+}
+
+/** Crystal that becomes real glass when the device can afford it. `inside` replaces the solid light travels in. */
+export class GlassMesh extends CrystalMesh {
+  private pane: ShaderMaterial | null = null;
+  constructor(faces: readonly (readonly P3[])[], capacity: number, private readonly inside = faces) {
+    super(facetGeometry(faces), capacity);
+    inFront(this);
+    live.add(this);
+    this.refresh();
+  }
+  refresh(): void {
+    this.material = enabled ? (this.pane ??= glassMaterial(this.inside)) : crystalMaterial();
+  }
+  override release(): void {
+    live.delete(this);
+    this.pane?.dispose();
+    super.release();
+  }
+}

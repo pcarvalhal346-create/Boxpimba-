@@ -91,7 +91,7 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
   const speed = Math.min(BALL.maxSpeed - 2, (BALL.baseSpeed + stage * BALL.speedPerStage) * biome.speed);
   const level: LevelSpec = {
     name: '', biome: biome.id, stage, speed, bricks: [], pillars: [], portals: null, well: null,
-    current: 0, capsules: stage === 0 ? 2 : 3, boss: null, modifier: null,
+    current: 0, capsules: 2, boss: null, light: true, modifier: null,
   };
 
   if (isBoss) {
@@ -114,12 +114,13 @@ export function generateLevel(seed: number, stage: number): LevelSpec {
     half.flatMap((row, r) => row.flatMap((c, i) => (c === 'shard' ? [[r, i] as [number, number]] : [])));
 
   // Difficulty 1: toughness. Harder bricks go mostly to the back, so progress feels natural.
-  const budget = Math.round(filled().length * (0.18 + stage * 0.075));
+  // Capped: specials replace what is left of the plain bricks.
+  const budget = Math.round(filled().length * Math.min(0.78, 0.32 + stage * 0.095));
   for (let i = 0; i < budget; i++) {
     const list = filled();
     if (!list.length) break;
     const [r, c] = rng.weighted(list, ([row]) => 1 + (rowCount - row));
-    half[r]![c] = rng.chance(Math.min(0.6, 0.05 + stage * 0.05)) ? 'bastion' : 'prism';
+    half[r]![c] = rng.chance(Math.min(0.6, 0.2 + stage * 0.08)) ? 'bastion' : 'prism';
   }
   // Difficulty 2: behaviour. The first level of a run stays plain on purpose.
   const specials = stage === 0 ? 0 : Math.min(6, 1 + Math.floor(stage / 2));

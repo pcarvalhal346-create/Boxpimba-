@@ -861,6 +861,7 @@ export class World {
         const wall = Math.min(ux > 0 ? (ARENA.right - x) / ux : ux < 0 ? (ARENA.left - x) / ux : Infinity, uy > 0 ? (ARENA.top - y) / uy : uy < 0 ? (ARENA.bottom - y) / uy : Infinity);
         let t = 1;
         let hit: Brick | null = null;
+        for (const p of this.level.pillars) if (sweepCircle(x, y, ux * wall, uy * wall, 0.03, p.x, p.y, p.r, this.hit)) t = Math.min(t, this.hit.t);
         for (const b of this.bricks) {
           if (b.alive && !b.ghost && !crossed.has(b) && sweepBox(x, y, ux * wall, uy * wall, 0.03, b.x, b.y, GRID.brickW / 2, GRID.brickH / 2, this.hit) && this.hit.t < t) {
             t = this.hit.t;

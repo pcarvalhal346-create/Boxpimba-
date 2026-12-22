@@ -39,6 +39,10 @@ Regras: no máximo duas boas ativas (a mais antiga sai), tudo acaba ao perder um
 
 **Plataforma Clássica:** barra simples, sem zonas. O elemento vem só das cápsulas de gelo, fogo e energia (14 s cada) e aplica-se a toda a barra. Se passar 20 s sem elemento, cai uma do topo.
 
+## Luz dividida
+
+Quando a bola acerta num Prisma (cor-de-rosa), a luz sai do outro lado em três raios: fogo e energia tiram um ponto ao primeiro bloco que encontram, gelo congela-o. Um raio que apanhe outro Prisma atravessa-o e muda de ângulo, até três vezes. Os pilares param os raios. Só a bola divide a luz: um raio não cria outros. Em troca há mais blocos duros, menos uma cápsula por nível e bola um pouco mais rápida.
+
 ## Partida
 
 Três biomas, cada um com três níveis e um boss: 12 etapas. Entre etapas escolhe-se uma de três melhorias. A build desaparece no fim. Vidas: 3, até 5.
@@ -87,15 +91,15 @@ A imagem de base é um prisma a decompor luz branca em três cores. Daí vem o r
 
 ## Equilíbrio medido com o bot
 
-Percentagem de vitórias por nível de perícia simulada, 30 a 100 partidas cada:
+Percentagem de vitórias por nível de perícia simulada, 60 a 200 partidas cada:
 
 | Perícia | Prisma (zonas) | Clássica |
 | --- | --- | --- |
-| 0,45 | 18 % | 13 % |
-| 0,55 | 51 % | 44 % |
-| 0,70 | 100 % | 97 % |
+| 0,45 | 22 % | 12 % |
+| 0,55 | 49 % | 53 % |
+| 0,70 | 98 % | 100 % |
 
-Um nível demora 24 a 63 s e um boss 51 a 90 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
+Um nível demora 21 a 63 s e um boss 47 a 106 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
 
 ## Leitura visual
 
@@ -103,4 +107,4 @@ Um nível demora 24 a 63 s e um boss 51 a 90 s (medianas, conforme a plataforma)
 - **Reflexos:** o chão devolve blocos, bola, estilhaços e plataforma, esbatidos e deslocados para baixo. A imagem refletida é sempre mais fraca do que a real, para a bola não se confundir. Desligados na qualidade baixa.
 - **Plataforma que evolui:** cada melhoria acrescenta uma peça. Gelo cresce nas pontas, fogo ao centro, energia entre os dois; sinergias são pares de gemas com as cores dos dois elementos. Só os canhões sobem acima da superfície de ressalto. As peças não alteram a colisão.
 - **Bosses:** ocupam cerca de metade da largura da arena e perdem espigões, chifres ou raios à medida que perdem vida, deixando feridas a brilhar. A barra de vida confirma o que o corpo já mostra. As peças que caem não têm colisão.
-- **Solar Ruins:** noite fria com blocos de ouro, jade e marfim. Vermelho e laranja ficam só para o que arde ou explode.
+- **Solar Ruins:** noite fria com blocos de ouro, rosa e marfim. Vermelho e laranja ficam só para o que arde ou explode.

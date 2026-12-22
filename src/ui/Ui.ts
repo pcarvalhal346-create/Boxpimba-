@@ -16,12 +16,12 @@ export interface UiHost {
   readonly profile: Profile;
   readonly run: Run | null;
   readonly hasCheckpoint: boolean;
+  readonly graphics: { id: Settings['quality']; glass: boolean; fps: number };
   /** False when progress can't be written to this device */
   readonly persistent: boolean;
   play(): void;
   resumeSaved(): void;
   tutorial(): void;
-  lab(): void;
   pause(): void;
   unpause(): void;
   abandon(): void;
@@ -105,7 +105,6 @@ export class Ui {
       el('h1', { class: 'logo', 'aria-label': 'PRISM RIFT' },
         ...['a', 'b'].map((c) => el('span', { class: c, 'aria-hidden': 'true' }, 'PRISM', el('br'), 'RIFT')), el('i')),
       el('div', { class: 'fill' }),
-      el('button', { class: 'link try rise', 'data-id': 'lab', click: () => this.host.lab() }, 'Experimentar o cristal novo', icon('next')),
       el('div', { class: 'gear rise' }, gear('paddle', 'Plataforma', paddleById(p.paddle).name), gear('ball', 'Bola', ballById(p.ball).name)),
       saved
         ? el('div', { class: 'stack rise' },
@@ -181,6 +180,8 @@ export class Ui {
       row('ice', 'Gelo', 'Congela o bloco e os vizinhos. Congelado, qualquer bloco parte-se com um só toque, por mais duro que seja. É a única forma de partir um Monólito.'),
       row('fire', 'Fogo', 'Explode e atinge os blocos à volta. Sobre um bloco congelado, a explosão é muito maior.'),
       row('energy', 'Energia', 'O raio salta de bloco em bloco e chega onde a bola não passa.'),
+      el('h3', { class: 'group' }, 'Luz dividida'),
+      el('p', { class: 'note' }, 'Quando a bola acerta num Prisma, o bloco cor-de-rosa, a luz sai dividida em três raios: um queima, um congela e outro eletrifica o primeiro bloco que encontrar. Outro Prisma pelo caminho desvia o raio.'),
       el('h3', { class: 'group' }, 'Cápsulas'),
       el('p', { class: 'note' }, 'Caem dos blocos marcados com um símbolo e das peças dos bosses. Só duas podem estar ativas ao mesmo tempo.'),
       ...POWER_IDS.filter((id) => !(id in ELEMENTS)).map((id) => row(id, POWERS[id].name, POWERS[id].text)),
@@ -273,12 +274,19 @@ export class Ui {
     const qualities: [Settings['quality'], string][] = [['auto', 'Auto'], ['low', 'Baixa'], ['medium', 'Média'], ['high', 'Alta']];
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Qualidade gráfica' }, qualities.map(([q, name]) => el('button', {
       'aria-pressed': String(s.quality === q), 'data-id': `q-${q}`,
-      click: (e) => { s.quality = q; for (const b of seg.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); changed(); },
+      click: (e) => { s.quality = q; for (const b of seg.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); changed(); describe(); },
     }, name)));
+    const now = el('p', { class: 'note', 'data-id': 'graphics' });
+    const describe = (): void => {
+      const g = host.graphics;
+      const name = qualities.find(([q]) => q === g.id)![1];
+      now.textContent = `A usar: ${name}, cristal ${g.glass ? 'verdadeiro' : 'simples'}${g.fps ? `, ${g.fps} imagens por segundo` : ''}.`;
+    };
+    describe();
     const pct = (v: number): string => `${Math.round(v * 100)} %`;
     this.open('settings', 'veil', back, this.header('Definições', back),
       el('div', { class: 'fill scroll', tabindex: 0 },
-        el('div', { class: 'set rise' }, el('label', {}, 'Qualidade gráfica'), seg),
+        el('div', { class: 'set rise' }, el('label', {}, 'Qualidade gráfica'), seg, now),
         slider('Efeitos sonoros', 'sound', 0, 1, pct), slider('Ambiente', 'music', 0, 1, pct),
         slider('Sensibilidade do toque', 'sensitivity', 0.8, 2, (v) => `${v.toFixed(2).replace('.', ',')}×`),
         toggle('Tremor de ecrã', 'shake'), toggle('Vibração', 'haptics'),

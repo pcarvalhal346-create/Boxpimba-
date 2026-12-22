@@ -17,6 +17,7 @@ import { CrystalMesh, applyLook, shared } from './crystal';
 import { Decal, Decals } from './Decals';
 import { facetGeometry, trianglesOf } from './facets';
 import { PaddleView } from './PaddleView';
+import { inFront, useGlass } from './glass';
 import { HeroView } from './HeroView';
 import { PowersView } from './PowersView';
 import { elementsOf } from '../upgrades/stats';
@@ -57,6 +58,7 @@ export class GameView {
     this.game.add(this.bricks, this.boss, this.bits, this.powers);
     this.standing.add(this.game, this.paddle, this.balls, this.debris, this.shatter, this.sparks, this.waves);
     this.scene.add(this.arena, this.hero, this.standing, this.decals, this.powers.glyphs);
+    inFront(this.debris, this.powers.glyphs);
     this.model.vx = 0;
   }
 
@@ -70,16 +72,12 @@ export class GameView {
   setQuality(q: QualityLevel, pixelRatio: number): void {
     this.arena.setQuality(q.ambient, pixelRatio);
   }
-  /** Refractive bricks on or off, wherever they are drawn */
+  /** Real glass or plain crystal */
   setGlass(on: boolean): void {
     this.glass = on;
-    this.bricks.setGlass(on);
+    useGlass(on);
     this.shatter.setGlass(on);
     this.arena.setClear(on);
-  }
-  /** What must be left out of the picture the glass looks through */
-  get solids(): readonly Object3D[] {
-    return this.glass ? [this.bricks, this.shatter, this.debris, this.powers.glyphs] : [];
   }
   /** What the renderer needs to mirror, or null on screens without a floor */
   get reflection(): { subject: Object3D; hidden: readonly Object3D[] } | null {

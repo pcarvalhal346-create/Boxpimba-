@@ -1,11 +1,12 @@
 import { AdditiveBlending, Color, Group, Mesh, PlaneGeometry, ShaderMaterial } from 'three';
 import { ELEMENTS } from '../elements/elements';
 import { CrystalMesh, GLSL_NOISE, shared } from './crystal';
+import { GlassMesh } from './glass';
 import { facetGeometry, gem, loft, type P3 } from './facets';
 
 /** The menu's centrepiece and the game's idea in one image: white light enters a crystal and leaves as three elements. */
 export class HeroView extends Group {
-  private readonly prism: CrystalMesh;
+  private readonly prism: GlassMesh;
   private readonly chips = new CrystalMesh(facetGeometry(gem([0.5, 0.25, 0.14, -0.2], [0.5, 0.25, 0.14, 0.1], [0.1, 0.05, 0.03, 0.4])), 14);
   private readonly light: Mesh<PlaneGeometry, ShaderMaterial>;
   private t = 0;
@@ -25,7 +26,7 @@ export class HeroView extends Group {
     };
     const flip = (f: P3[][]): P3[][] => f.map((q) => q.map((p) => [p[0], p[1], -p[2]] as const).reverse());
     const half = loft([{ pts: tri(1.55), z: 0 }, { pts: tri(1.55), z: 0.28 }, { pts: tri(0.85), z: 0.72 }, { pts: tri(0.3), z: 0.84 }]);
-    this.prism = new CrystalMesh(facetGeometry([...half, ...flip(half)]), 1);
+    this.prism = new GlassMesh([...half, ...flip(half)], 1);
     this.light = new Mesh(new PlaneGeometry(16, 9), new ShaderMaterial({
       uniforms: { uTime: shared.uTime, uGrow: { value: 0 }, uIce: { value: new Color(ELEMENTS.ice.color) }, uFire: { value: new Color(ELEMENTS.fire.color) }, uEnergy: { value: new Color(ELEMENTS.energy.color) } },
       transparent: true, depthWrite: false, blending: AdditiveBlending,

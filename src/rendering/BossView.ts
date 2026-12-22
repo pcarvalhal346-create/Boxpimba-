@@ -4,9 +4,9 @@ import type { Helios } from '../bosses/Helios';
 import type { Leviathan } from '../bosses/Leviathan';
 import { ELEMENTS } from '../elements/elements';
 import { damp } from '../utils/math';
-import { CrystalMesh } from './crystal';
+import { GlassMesh } from './glass';
 import { Decal, type Decals } from './Decals';
-import { facetGeometry, gem, loft, regular, trianglesOf, type P3 } from './facets';
+import { gem, loft, regular, trianglesOf, type P3 } from './facets';
 import { GLYPH } from './PaddleView';
 
 const shift = (faces: P3[][], x: number, y: number, z = 0): P3[][] => faces.map((f) => f.map((p) => [p[0] + x, p[1] + y, p[2] + z] as const));
@@ -58,14 +58,14 @@ abstract class Model extends Group {
     }
     return this.kept[k]!;
   }
-  protected mesh(faces: P3[][], capacity: number): CrystalMesh {
-    const m = new CrystalMesh(facetGeometry(faces), capacity);
+  protected mesh(faces: P3[][], capacity: number, inside = faces): GlassMesh {
+    const m = new GlassMesh(faces, capacity, inside);
     m.edge = 0.6;
     this.add(m);
     return m;
   }
   release(): void {
-    for (const c of [...this.children]) if (c instanceof CrystalMesh) c.release();
+    for (const c of [...this.children]) if (c instanceof GlassMesh) c.release();
     this.removeFromParent();
   }
 }
@@ -194,7 +194,8 @@ class LeviathanModel extends Model {
 }
 
 class HeliosModel extends Model {
-  private readonly core = this.mesh(trianglesOf(new IcosahedronGeometry(1, 1), [1, 1, 0.8]), 1);
+  // Eighty faces outside, twenty inside: tracing them all would cost too much
+  private readonly core = this.mesh(trianglesOf(new IcosahedronGeometry(1, 1), [1, 1, 0.8]), 1, trianglesOf(new IcosahedronGeometry(1.12, 0), [1, 1, 0.8]));
   private readonly plates = this.mesh(loft([
     { pts: [[0.5, -0.28], [0.62, 0.3], [-0.62, 0.3], [-0.5, -0.28]], z: 0 },
     { pts: [[0.5, -0.28], [0.62, 0.3], [-0.62, 0.3], [-0.5, -0.28]], z: 0.24 },

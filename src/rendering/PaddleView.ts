@@ -3,6 +3,7 @@ import { PADDLE } from '../config/gameplay';
 import { ELEMENTS, type Element } from '../elements/elements';
 import { damp } from '../utils/math';
 import { CrystalMesh } from './crystal';
+import { GlassMesh } from './glass';
 import { Decal, type Decals } from './Decals';
 import { facetGeometry, gem, loft, octagon } from './facets';
 import { partsFor, type Part, type PartShape } from './paddleParts';
@@ -22,7 +23,7 @@ const GROW_DELAY = 0.45;
 
 /** Three (or five) cut crystals set in a dark hull. Rebuilt only when the zones or the width change. */
 export class PaddleView extends Group {
-  private zones: CrystalMesh[] = [];
+  private zones: GlassMesh[] = [];
   private hull: CrystalMesh | null = null;
   private key = '';
   private flash: number[] = [];
@@ -35,13 +36,13 @@ export class PaddleView extends Group {
   private stackKey = '';
   private fired = 0;
   private readonly shapes: Readonly<Record<PartShape, CrystalMesh>> = {
-    blade: new CrystalMesh(facetGeometry(loft([
+    blade: new GlassMesh(loft([
       { pts: [[1, 0], [0.55, 0.45], [0, 1], [-0.55, 0.45], [-1, 0], [0, -0.12]], z: 0 }, { pts: [[0.2, 0.06], [0.12, 0.4], [0, 0.8], [-0.12, 0.4], [-0.2, 0.06], [0, 0]], z: 0.12 },
-    ])), MAX_PARTS),
+    ]), MAX_PARTS),
     barrel: new CrystalMesh(facetGeometry(loft([
       { pts: octagon(1, 1, 0.35), z: 0 }, { pts: octagon(1, 1, 0.35), z: 0.1 }, { pts: octagon(0.5, 0.86, 0.2), z: 0.2 },
     ])), MAX_PARTS),
-    gem: new CrystalMesh(facetGeometry(gem([1, 1, 0.6, 0], [0.92, 0.92, 0.55, 0.07], [0.45, 0.45, 0.26, 0.17])), MAX_PARTS),
+    gem: new GlassMesh(gem([1, 1, 0.6, 0], [0.92, 0.92, 0.55, 0.07], [0.45, 0.45, 0.26, 0.17]), MAX_PARTS),
   };
   private charge = 0;
 
@@ -114,7 +115,7 @@ export class PaddleView extends Group {
         const b = hh - insetY;
         return [[a, -b + right], [a, b - right], [a - right, b], [-a + left, b], [-a, b - left], [-a, -b + left], [-a + left, -b], [a - right, -b]];
       };
-      const mesh = new CrystalMesh(facetGeometry(loft([{ pts: shape(0, 0), z: 0.06 }, { pts: shape(0, 0), z: 0.2 }, { pts: shape(0.05, 0.085), z: 0.32 }])), 1);
+      const mesh = new GlassMesh(loft([{ pts: shape(0, 0), z: 0.06 }, { pts: shape(0, 0), z: 0.2 }, { pts: shape(0.05, 0.085), z: 0.32 }]), 1);
       mesh.userData.cx = cx;
       this.zones.push(mesh);
       this.add(mesh);

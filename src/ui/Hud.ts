@@ -69,6 +69,9 @@ export class Hud {
   explainIce(): void {
     if (!this.explained.has('ice')) this.note('ice', 'Congelado', 'Parte-se com um só toque, por mais duro que seja.', POWERS.ice.color);
   }
+  explainLight(): void {
+    if (!this.explained.has('light')) this.note('light', 'Luz dividida', 'Acertar num bloco cor-de-rosa parte a luz da bola em três raios: fogo, gelo e energia.', 0xe6ebff);
+  }
   private note(key: string, name: string, text: string, color: number): void {
     const first = !this.explained.has(key);
     this.explained.add(key);

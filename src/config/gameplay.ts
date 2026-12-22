@@ -24,8 +24,8 @@ export const PADDLE = {
 
 export const BALL = {
   radius: 0.17,
-  baseSpeed: 8,
-  speedPerStage: 0.28,
+  baseSpeed: 8.2,
+  speedPerStage: 0.32,
   speedPerPaddleHit: 0.07,
   maxSpeed: 13.5,
   /** Deflection from vertical at the very edge of the paddle */
@@ -54,7 +54,7 @@ export const RULES = {
   assistTurn: 1.3,
 } as const;
 
-/** Levels with `light`: what happens when the ball hits a prism */
+/** What happens when the ball hits a prism in levels with `light` */
 export const LIGHT = {
   /** Angle between neighbouring rays */
   spread: 0.4,

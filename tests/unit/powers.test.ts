@@ -24,7 +24,7 @@ describe('capsules', () => {
     const marks = (seed: number, stage: number, paddle = 'prisma'): string[] =>
       new World(new Build(paddle), seed, generateLevel(seed, stage)).bricks.filter((b) => b.capsule).map((b) => `${b.capsule}@${b.x.toFixed(2)},${b.row}`);
     for (let seed = 0; seed < 30; seed++) for (const stage of [0, 1, 5, 10]) {
-      expect(marks(seed, stage)).toHaveLength(stage ? 3 : 2);
+      expect(marks(seed, stage)).toHaveLength(2);
       expect(marks(seed, stage)).toEqual(marks(seed, stage));
       const w = new World(new Build(), seed, generateLevel(seed, stage));
       for (const b of w.bricks) if (b.capsule) expect(BRICKS[b.type].required).toBe(true);

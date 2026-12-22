@@ -35,11 +35,17 @@ attribute vec4 iColor; // rgb, edge strength
 attribute vec4 iState; // damage, frost, flash, ghost
 attribute vec4 iExtra; // seed, burn, emissive, dimmed
 varying vec4 vEdge; varying vec3 vN; varying vec3 vLocal; varying vec3 vWorld; varying vec4 vColor; varying vec4 vState; varying vec4 vExtra;
+#ifdef GLASS
+varying vec3 vAx,vAy,vAz; // axes of the solid in the world
+#endif
 void main(){
   vEdge=aEdge; vLocal=position; vColor=iColor; vState=iState; vExtra=iExtra;
   mat4 m=modelMatrix*instanceMatrix;
   vec4 w=m*vec4(position,1.);
   mat3 r=mat3(m);
+#ifdef GLASS
+  vAx=r[0]; vAy=r[1]; vAz=r[2];
+#endif
   vN=r*(normal/vec3(dot(r[0],r[0]),dot(r[1],r[1]),dot(r[2],r[2])));
   vWorld=w.xyz;
   gl_Position=projectionMatrix*viewMatrix*w;

@@ -1,7 +1,7 @@
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, type Pass } from 'postprocessing';
 import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NeutralToneMapping, NoToneMapping, OrthographicCamera, Uniform, Vector2, Vector4, WebGLRenderTarget, WebGLRenderer, type Object3D, type Scene } from 'three';
 import { ARENA } from '../config/gameplay';
-import { behind } from './glass';
+import { FRONT_LAYER, behind } from './glass';
 import { CAMERA_TILT, REFLECTION_DEPTH, type QualityLevel } from '../config/visuals';
 
 const SHOCKS = 3;
@@ -48,6 +48,7 @@ export class Renderer {
   mirror: WebGLRenderTarget | null = null;
   /** The frame without its crystals, for them to bend. Exists only while glass is on. */
   private back: WebGLRenderTarget | null = null;
+  private bounces = 0;
   private composer: EffectComposer | null = null;
   private ripple: RippleEffect | null = null;
   private quality: QualityLevel | null = null;
@@ -62,6 +63,7 @@ export class Renderer {
     this.camera.position.set(0, -Math.sin(CAMERA_TILT) * 40, Math.cos(CAMERA_TILT) * 40);
     this.camera.up.set(0, 1, 0);
     this.camera.lookAt(0, 0, 0);
+    this.camera.layers.enable(FRONT_LAYER);
   }
 
   setQuality(q: QualityLevel): void {
@@ -92,8 +94,9 @@ export class Renderer {
   }
 
   /** Glass needs linear HDR input, so it is only possible with post-processing. Returns whether it is on. */
-  setGlass(on: boolean): boolean {
-    const ok = on && this.composer !== null;
+  setGlass(bounces: number): boolean {
+    const ok = bounces > 0 && this.composer !== null;
+    this.bounces = bounces;
     if (ok && !this.back) {
       this.back = new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
       this.applySize();
@@ -189,21 +192,24 @@ export class Renderer {
     hidden.forEach((o, i) => { o.visible = were[i]!; });
   }
 
-  private renderBack(target: WebGLRenderTarget, glass: readonly Object3D[]): void {
+  private renderBack(target: WebGLRenderTarget): void {
     behind.uVP.value.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-    const were = glass.map((o) => o.visible);
-    for (const o of glass) o.visible = false;
+    this.camera.layers.disable(FRONT_LAYER);
     this.gl.setRenderTarget(target);
     this.gl.clear();
     this.gl.render(this.scene, this.camera);
     this.gl.setRenderTarget(null);
-    glass.forEach((o, i) => { o.visible = were[i]!; });
+    this.camera.layers.enable(FRONT_LAYER);
   }
 
-  render(dt: number, reflect?: { subject: Object3D; hidden: readonly Object3D[] } | null, glass: readonly Object3D[] = []): void {
+  render(dt: number, reflect?: { subject: Object3D; hidden: readonly Object3D[] } | null): void {
     this.gl.info.reset();
-    if (this.mirror && reflect) this.renderMirror(this.mirror, reflect.subject, reflect.hidden);
-    if (this.back) this.renderBack(this.back, glass);
+    if (this.mirror && reflect) {
+      behind.uBounces.value = 1;
+      this.renderMirror(this.mirror, reflect.subject, reflect.hidden);
+    }
+    behind.uBounces.value = this.bounces;
+    if (this.back) this.renderBack(this.back);
     if (this.composer) {
       this.ripple?.advance(dt, this.aspect);
       this.composer.render(dt);
