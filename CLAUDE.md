@@ -38,7 +38,7 @@ Interface e documentação em português de Portugal; código e comentários em 
 ## Como acrescentar
 
 - **Melhoria:** entrada em `upgrades/catalog.ts`, um teste em `tests/unit/upgrades.test.ts` e a sua peça em `rendering/paddleParts.ts`, sempre abaixo da superfície de ressalto.
-- **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts`.
+- **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts` (peças que se soltam com `ornament`). Mudar tamanhos altera a dificuldade: comparar com `npm run sim -- pace 40`. Os testes exigem folga para a bola junto às paredes.
 - **Bioma:** `levels/biomes.ts`, aspeto em `config/visuals.ts`, fundo em `ArenaView.ts`, ambiente em `audio/Sound.ts`.
 - **Formato de gravação:** subir `SAVE_VERSION` e escrever a migração. Nunca mudar o significado de um campo existente.
 

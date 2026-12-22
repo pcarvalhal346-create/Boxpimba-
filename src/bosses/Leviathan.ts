@@ -3,7 +3,7 @@ import type { DamageCause } from '../gameplay/events';
 import type { World } from '../gameplay/World';
 import { Boss, type BossPart } from './Boss';
 
-const SEGMENTS = 6;
+const SEGMENTS = 9;
 const DELAY = 0.5;
 
 /**
@@ -23,14 +23,14 @@ export class Leviathan extends Boss {
     super({
       id: 'leviata', name: 'Leviatã', title: 'Fome do Frozen Abyss',
       hint: 'Acerta na boca quando inspira. O fogo derrete a armadura.', relic: 'relic_abyss',
-    }, 22);
-    this.head = this.part('armor', 0.62);
-    for (let i = 0; i < SEGMENTS; i++) this.body.push(this.part('shield', 0.44 - i * 0.03, 2));
+    }, 30);
+    this.head = this.part('armor', 0.92);
+    for (let i = 0; i < SEGMENTS; i++) this.body.push(this.part('shield', 0.66 - i * 0.035, 2));
   }
 
   private path(t: number): [number, number] {
     const s = this.phase === 2 ? 0.72 : 0.5;
-    return [Math.sin(t * s) * 3.1, 3.9 + Math.sin(t * s * 2 + 0.6) * 1.25];
+    return [Math.sin(t * s) * 3, 4.1 + Math.sin(t * s * 2 + 0.6) * 1.25];
   }
 
   pose(): void {

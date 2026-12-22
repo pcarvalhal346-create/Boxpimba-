@@ -24,7 +24,13 @@ export class Director {
   private slow = 0;
   private readonly blast = { x: 0, y: 0, at: -1 };
 
-  constructor(private readonly view: GameView, private readonly renderer: Renderer, private readonly sound: Sound, private readonly loop: GameLoop) {}
+  constructor(private readonly view: GameView, private readonly renderer: Renderer, private readonly sound: Sound, private readonly loop: GameLoop) {
+    view.boss.onShed = (x, y, dx, dy, hex) => {
+      view.shatter.spawn('bastion', x, y, dx, dy, 1.3, hex, false);
+      this.shards(x, y, 6, 4.5, hex, 0.5, 0.07);
+      this.play('shatter', 0.7, 0.7);
+    };
+  }
 
   private play(id: Parameters<Sound['play']>[0], rate = 1, gain = 1): void {
     this.sound.play(id, rate, gain);

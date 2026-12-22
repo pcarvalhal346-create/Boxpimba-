@@ -154,7 +154,7 @@ export class GameView {
     this.boss.update(d, dt, t, w.phase === 'intro' ? Math.min(1, 1 - Math.pow(1 - Math.min(1, w.phaseTime / 1.7), 3)) : 1);
 
     if (L.portals) L.portals.forEach((p, i) => d.draw(Decal.portal, p.x, p.y, 0.1, 0.62, 0.62, i ? 0xff6fb4 : 0x66e0ff, 0.95, 0, 0));
-    if (L.well) d.draw(Decal.sun, L.well.x, L.well.y, 0.05, L.well.r, L.well.r, 0xffa040, 0.8);
+    if (L.well) d.draw(Decal.sun, L.well.x, L.well.y, 0.05, L.well.r, L.well.r, 0xf2cf7a, 0.6);
     if (L.current) {
       const flow = Math.sin(w.time * 0.55);
       for (let i = 0; i < 6; i++) {

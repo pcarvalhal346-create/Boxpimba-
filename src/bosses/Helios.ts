@@ -4,7 +4,7 @@ import type { World } from '../gameplay/World';
 import { Boss, type BossPart } from './Boss';
 
 const PYLONS = 3;
-const POSITIONS: readonly [number, number][] = [[-3, 2.4], [3, 2.4], [0, 1.2]];
+const POSITIONS: readonly [number, number][] = [[-2.95, 2.65], [2.95, 2.65], [0, 1.15]];
 
 /**
  * Solar Ruins. A sealed sun held shut by three obelisks, each tuned to an element. One strike with the
@@ -22,10 +22,10 @@ export class Helios extends Boss {
     super({
       id: 'helios', name: 'Hélios Partido', title: 'Último sol das Solar Ruins',
       hint: 'Parte cada obelisco com o elemento que ele mostra. Depois ataca o núcleo.', relic: 'relic_sun',
-    }, 16);
+    }, 18);
     this.y = 4.4;
-    this.core = this.part('armor', 0.82);
-    for (let i = 0; i < PYLONS; i++) this.pylons.push(this.part('pylon', 0.42, 5, 'ice'));
+    this.core = this.part('armor', 1.15);
+    for (let i = 0; i < PYLONS; i++) this.pylons.push(this.part('pylon', 0.56, 5, 'ice'));
     this.exposed = false;
   }
 
@@ -34,7 +34,7 @@ export class Helios extends Boss {
     this.core.y = this.y;
     this.pylons.forEach((p, i) => {
       const [x, y] = POSITIONS[i]!;
-      p.x = x + Math.sin(this.time * 0.6 + i * 2.1) * (this.phase === 2 ? 0.8 : 0.35);
+      p.x = x + Math.sin(this.time * 0.6 + i * 2.1) * (this.phase === 2 ? 0.65 : 0.35);
       p.y = y + Math.cos(this.time * 0.8 + i) * 0.2;
     });
     if (this.time === 0) this.pylons.forEach((p, i) => { p.lock = (['ice', 'fire', 'energy'] as const)[i]!; });
@@ -51,7 +51,7 @@ export class Helios extends Boss {
       this.volley = 1;
       this.tune(w, 0);
     }
-    this.x = this.exposed ? this.x * (1 - dt) : Math.sin(this.time * 0.35) * 0.9;
+    this.x = this.exposed ? this.x * (1 - dt) : Math.sin(this.time * 0.35) * 0.6;
     if (this.exposed && (this.open -= dt) <= 0) {
       this.exposed = false;
       this.core.role = 'armor';
@@ -71,7 +71,7 @@ export class Helios extends Boss {
       this.attack = this.phase === 2 ? 3.8 : 5;
       if (this.volley++ % 2) w.telegraph('beam', w.paddle.x, 1, 1.2);
       else {
-        for (const side of this.phase === 2 ? [-1, 0, 1] : [-1, 1]) w.spawnHazard('orb', this.x, this.y - 0.9, side * 1.9, -3.4);
+        for (const side of this.phase === 2 ? [-1, 0, 1] : [-1, 1]) w.spawnHazard('orb', this.x, this.y - 1.3, side * 1.9, -3.4);
       }
     }
     this.pose();

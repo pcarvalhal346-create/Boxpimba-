@@ -113,10 +113,10 @@ export class ArenaView extends Group {
             c+=vec3(.12,.50,.56)*ray*smoothstep(-1.1,1.,p.y)*.55; c+=vec3(.02,.14,.17)*pow(m,1.6)*.6;
             float ridge=smoothstep(.02,-.02,p.y+1.-.36*fbm(vec2(p.x*3.,1.))-.25*abs(p.x)); c*=1.-.75*ridge; c+=vec3(.6,.9,1.)*st*.14;
           } else { // ruins: an eclipse over a dust horizon
-            c=mix(vec3(.030,.009,.010),vec3(.085,.026,.018),smoothstep(-1.1,.7,p.y+n*.3));
+            c=mix(vec3(.010,.007,.026),vec3(.034,.022,.078),smoothstep(-1.1,.7,p.y+n*.3)); c+=vec3(.06,.03,.10)*pow(m,2.2)*.8;
             vec2 q=p-vec2(.12,.52); float r=length(q),a=atan(q.y,q.x); float cor=pow(fbm(vec2(a*2.2,r*2.)),1.4);
-            c+=vec3(1.,.42,.12)*(.34*exp(-max(r-.30,0.)*6.)*(.4+1.2*cor)+.9*exp(-abs(r-.305)*70.)); c*=mix(.06,1.,smoothstep(.29,.305,r));
-            float dune=smoothstep(.015,-.015,p.y+.72-.12*sin(p.x*3.+1.)-.10*fbm(vec2(p.x*4.,8.))); c=mix(c,vec3(.028,.010,.010),dune);
+            c+=vec3(1.,.70,.36)*(.24*exp(-max(r-.30,0.)*7.)*(.3+1.4*cor)+.85*exp(-abs(r-.305)*75.)); c*=mix(.06,1.,smoothstep(.29,.305,r));
+            float dune=smoothstep(.015,-.015,p.y+.72-.12*sin(p.x*3.+1.)-.10*fbm(vec2(p.x*4.,8.))); c=mix(c,vec3(.012,.009,.024),dune);
             c+=vec3(1.,.8,.6)*st*.25*(1.-dune)*step(.31,r);
           }
           gl_FragColor=vec4(sqrt(max(c,0.)),1.); }`,

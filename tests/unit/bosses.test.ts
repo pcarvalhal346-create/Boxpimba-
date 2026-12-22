@@ -3,6 +3,9 @@ import type { Element } from '../../src/elements/elements';
 import type { Helios } from '../../src/bosses/Helios';
 import type { Leviathan } from '../../src/bosses/Leviathan';
 import type { World } from '../../src/gameplay/World';
+import { ARENA, BALL } from '../../src/config/gameplay';
+import { BossView } from '../../src/rendering/BossView';
+import type { Decals } from '../../src/rendering/Decals';
 import { makeWorld, run, types } from './helpers';
 
 const fight = (boss: string): World => {
@@ -46,6 +49,37 @@ describe.each(['prismarca', 'leviata', 'helios'])('%s', (id) => {
     (w.boss as unknown as { hurt(...a: unknown[]): void }).hurt(w, 999, target, null);
     const end = types(run(w, 3));
     expect(end).toEqual(expect.arrayContaining(['bossDefeated', 'levelDone']));
+  });
+});
+
+describe.each(['prismarca', 'leviata', 'helios'])('%s body', (id) => {
+  it.each([1, 2])('never leaves a gap by the walls too narrow for the ball (phase %i)', (phase) => {
+    const w = fight(id);
+    w.boss!.phase = phase;
+    for (let i = 0; i < 120 * 60; i++) {
+      w.boss!.step(1 / 120, w);
+      for (const p of w.boss!.parts) {
+        const gap = Math.min(ARENA.right - p.x - p.r, p.x - p.r - ARENA.left, ARENA.top - p.y - p.r);
+        expect(gap).toBeGreaterThan(BALL.radius * 2);
+      }
+    }
+  });
+  it('sheds its ornaments one by one as health drops, never on arrival', () => {
+    const w = fight(id);
+    const view = new BossView();
+    const decals = { draw: () => {} } as unknown as Decals;
+    let shed = 0;
+    view.onShed = () => { shed++; };
+    view.show(w.boss);
+    const settle = () => { for (let i = 0; i < 10; i++) view.update(decals, 1 / 60, i / 60, 1); };
+    settle();
+    expect(shed).toBe(0);
+    const counts = [0.7, 0.4, 0.05].map((k) => { w.boss!.hp = w.boss!.maxHp * k; settle(); return shed; });
+    expect(counts[0]).toBeGreaterThan(0);
+    expect(counts[1]).toBeGreaterThan(counts[0]!);
+    expect(counts[2]).toBeGreaterThan(counts[1]!);
+    settle();
+    expect(shed, 'each piece falls once').toBe(counts[2]);
   });
 });
 

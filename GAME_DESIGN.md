@@ -8,7 +8,7 @@ Num brick breaker clássico, o ponto de contacto decide só o ângulo. Aqui deci
 
 | Zona | Efeito | Leitura |
 | --- | --- | --- |
-| Gelo | congela o bloco e os vizinhos; um bloco congelado sofre mais e perde a armadura | rasto liso, som de vidro |
+| Gelo | congela o bloco e os vizinhos; um bloco congelado perde a armadura e parte-se ao golpe seguinte, seja qual for a resistência | rasto liso, som de vidro |
 | Fogo | explode em área | rasto ondulante, som grave |
 | Energia | o raio salta entre blocos | rasto elétrico, som sintético |
 
@@ -79,3 +79,5 @@ Um nível demora 24 a 50 s e um boss 66 a 102 s (medianas). O bot não é uma pe
 - **Fratura:** cada bloco parte-se nos pedaços do seu próprio corte. Seguem a direção do golpe, ressaltam no vidro e desaparecem em pouco mais de um segundo. Não têm colisão.
 - **Reflexos:** o chão devolve blocos, bola, estilhaços e plataforma, esbatidos e deslocados para baixo. A imagem refletida é sempre mais fraca do que a real, para a bola não se confundir. Desligados na qualidade baixa.
 - **Plataforma que evolui:** cada melhoria acrescenta uma peça. Gelo cresce nas pontas, fogo ao centro, energia entre os dois; sinergias são pares de gemas com as cores dos dois elementos. Só os canhões sobem acima da superfície de ressalto. As peças não alteram a colisão.
+- **Bosses:** ocupam cerca de metade da largura da arena e perdem espigões, chifres ou raios à medida que perdem vida, deixando feridas a brilhar. A barra de vida confirma o que o corpo já mostra. As peças que caem não têm colisão.
+- **Solar Ruins:** noite fria com blocos de ouro, jade e marfim. Vermelho e laranja ficam só para o que arde ou explode.

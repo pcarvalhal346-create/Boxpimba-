@@ -49,8 +49,9 @@ export const LOOKS: Readonly<Record<BiomeId, BiomeLook>> = {
   },
   solar: {
     index: 2,
-    bricks: { ...COMMON, shard: 0xcf8a2c, prism: 0xc2412f, bastion: 0xd8b271, phase: 0xffd36a, living: 0x8cf5ff, ember: 0xff4a12 },
-    envHigh: 0xffc98a, envLow: 0x2a0d12, key: 0xfff3dc, floor: 0x160a0c, line: 0x71402a, rail: 0x86583a, ambient: 0xffa14a, ambientDrift: 0.7,
+    // Gold, jade and ivory against a cold night: red and orange are left for what burns or explodes
+    bricks: { ...COMMON, shard: 0xd3a416, prism: 0x1a8073, bastion: 0xe4d9c6, phase: 0xf2f0a0, living: 0x8cf5ff, ember: 0xff4a12 },
+    envHigh: 0xffe9cc, envLow: 0x121030, key: 0xfff6e6, floor: 0x0b0a1a, line: 0x4d456f, rail: 0x7d7079, ambient: 0xffd694, ambientDrift: 0.7,
   },
 };
 /** Camera pitch: seen from the player's side of the table, enough to read volume without distorting aim */
