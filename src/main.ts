@@ -1,12 +1,17 @@
 import './ui/style.css';
 import { Game } from './core/Game';
 import { el } from './ui/dom';
+import { registerSW } from 'virtual:pwa-register';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 const ui = document.querySelector<HTMLElement>('#ui')!;
 
 try {
   const game = new Game(canvas, ui);
+  if ('Capacitor' in window && (window.Capacitor as { isNativePlatform?: () => boolean }).isNativePlatform?.()) {
+    // The APK already ships every file: a service worker would only risk serving stale ones after an update
+    void import('./core/android').then((m) => m.connect(game));
+  } else registerSW({ immediate: true });
   // Test and profiling hook: only with ?debug in the address
   if (new URLSearchParams(location.search).has('debug')) void import('./core/debug').then((m) => m.expose(game));
 } catch (error) {

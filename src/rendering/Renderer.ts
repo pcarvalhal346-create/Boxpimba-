@@ -82,6 +82,13 @@ export class Renderer {
     this.applySize();
   }
 
+  /** Compiles every shader now, for the target they will really draw to, so the first explosion doesn't stutter */
+  warmUp(): void {
+    this.gl.setRenderTarget(this.composer?.inputBuffer ?? null);
+    this.gl.compile(this.scene, this.camera);
+    this.gl.setRenderTarget(null);
+  }
+
   /** Fits the arena between the HUD and the bottom edge, leaving spare height under the paddle for the finger. */
   resize(width: number, height: number, insets: Insets): void {
     this.width = Math.max(1, width);

@@ -82,6 +82,26 @@ test('GPU memory stays flat across levels, quality changes and menus', async ({ 
   expect(b).toEqual(a);
 });
 
+test('compiles its shaders before play, not during it', async ({ page }) => {
+  await open(page, { version: 1, tutorialDone: true, settings: { quality: 'medium', sound: 0, music: 0 } });
+  await page.waitForTimeout(500);
+  const count = () => page.evaluate(() => window.__prism.game.renderer.gl.info.programs!.length);
+  const before = await count();
+  await page.evaluate(async () => {
+    window.__prism.autopilot = true;
+    window.__prism.goto(8, [['embers', 1]]);
+    for (let i = 0; i < 12; i++) { window.__prism.advance(1); await new Promise((r) => requestAnimationFrame(r)); }
+  });
+  expect(await count()).toBe(before);
+});
+
+test('inside the Android app no service worker is registered', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+  await open(page);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+});
+
 test('survives losing the WebGL context', async ({ page }) => {
   await open(page);
   await tap(page, 'play');

@@ -1,0 +1,75 @@
+# Desenho do jogo
+
+## Ideia central
+
+Num brick breaker clássico, o ponto de contacto decide só o ângulo. Aqui decide também o **elemento**. Cada receção é uma escolha entre apontar bem e carregar bem, e as melhorias mudam o valor dessa escolha ao longo da partida.
+
+## Elementos
+
+| Zona | Efeito | Leitura |
+| --- | --- | --- |
+| Gelo | congela o bloco e os vizinhos; um bloco congelado sofre mais e perde a armadura | rasto liso, som de vidro |
+| Fogo | explode em área | rasto ondulante, som grave |
+| Energia | o raio salta entre blocos | rasto elétrico, som sintético |
+
+Fogo sobre gelo provoca **choque térmico**, uma explosão maior. As cargas gastam-se em cada impacto; sem cargas a bola fica neutra, o que obriga a voltar à plataforma com intenção.
+
+**Ressalto perfeito:** apanhar a bola no centro de uma zona dá mais uma carga e mais um de dano. É a recompensa por precisão que existe desde o primeiro segundo e nunca deixa de contar.
+
+## Partida
+
+Três biomas, cada um com três níveis e um boss: 12 etapas. Entre etapas escolhe-se uma de três melhorias. A build desaparece no fim. Vidas: 3, até 5.
+
+O estado é guardado no início de cada nível e em cada escolha. Fechar a app custa, no máximo, um nível.
+
+### Biomas
+
+| Bioma | Mecânica | Blocos próprios | Boss |
+| --- | --- | --- | --- |
+| Crystal Nexus | portais entre os dois lados | fase (alternam entre sólido e intangível) | Prismarca |
+| Frozen Abyss | corrente lateral que muda de sentido | vivos | Leviatã |
+| Solar Ruins | sol que curva e incendeia a bola | brasa e voláteis | Hélios Partido |
+
+O gerador valida cada nível: tudo o que é obrigatório destruir tem de ser alcançável. Os testes cobrem 2000 sementes nas 12 etapas.
+
+### Bosses
+
+- **Prismarca:** seis escudos em órbita. O gelo abranda-os e abre o caminho até ao núcleo.
+- **Leviatã:** só é vulnerável quando abre a boca para inspirar. O fogo derrete a armadura.
+- **Hélios Partido:** três obeliscos, cada um quebrado pelo elemento que mostra; depois o núcleo fica exposto.
+
+Todos têm duas fases e ataques anunciados. Os ataques não tiram vidas: **apagam uma zona da plataforma** durante 3,5 s. Isto mantém a bola como única ameaça de morte e ataca aquilo que interessa neste jogo, a escolha de elemento.
+
+## Melhorias
+
+24 de origem, 6 desbloqueáveis e 3 relíquias, em seis categorias e quatro raridades, com acumulação, pré-requisitos e sinergias. Regra de seleção: uma melhoria tem de mudar uma decisão ou criar uma interação. Percentagens simples ficam de fora.
+
+## Progressão permanente
+
+Horizontal. Os fragmentos ganham-se a jogar e compram estilos, não potência: cada plataforma e cada bola têm uma contrapartida. Os bosses oferecem equipamento exclusivo. Há 14 conquistas. Sem pagamentos nem publicidade.
+
+## Ajudas discretas
+
+- Com quatro blocos ou menos e 7 s sem acertar, a bola curva ligeiramente para eles. Evita o pior momento do género.
+- Após 14 ressaltos sem efeito, o trajeto é desviado. Não há ciclos infinitos.
+- A bola nunca fica quase horizontal.
+
+## Sensação
+
+Os efeitos seguem uma escala: ressalto, bloco, explosão, choque térmico, fase de boss, morte de boss. Só os últimos usam tremor forte e câmara lenta. As pausas de impacto vão de 12 a 80 ms e nunca bloqueiam o input. O combo ouve-se: cada bloco do combo soa um quarto de tom acima do anterior.
+
+## Direção de arte
+
+A imagem de base é um prisma a decompor luz branca em três cores. Daí vem o resto: cristais lapidados (cada tipo de bloco com o seu corte), luz que vem da bola, interface em planos cortados. O branco é a cor da interface e as três cores vivas pertencem aos elementos.
+
+## Equilíbrio medido com o bot
+
+Percentagem de vitórias por nível de perícia simulada, 60 partidas cada:
+
+| Perícia | Vitórias |
+| --- | --- |
+| 0,45 | 3 % |
+| 0,55 | 32 % |
+| 0,70 | 95 % |
+
+Um nível demora 24 a 50 s e um boss 66 a 102 s (medianas). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.

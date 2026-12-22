@@ -4,6 +4,7 @@
   font-weight: 200 800;
   font-display: swap;
 }
+/* Capacitor injects --safe-area-inset-* on WebViews whose env() values are wrong */
 :root {
   --ink: #f1f3ff;
   --soft: #b3bbdc;
@@ -15,10 +16,10 @@
   --fire: #ff8a35;
   --energy: #a874ff;
   --danger: #ff6377;
-  --st: env(safe-area-inset-top, 0px);
-  --sb: env(safe-area-inset-bottom, 0px);
-  --sl: env(safe-area-inset-left, 0px);
-  --sr: env(safe-area-inset-right, 0px);
+  --st: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sb: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sl: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --sr: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --cut: 14px;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }

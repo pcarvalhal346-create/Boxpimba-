@@ -57,7 +57,7 @@ export class Game implements UiHost {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches && this.store.status === 'new') this.profile.settings.shake = false;
 
     // Safe-area insets are only available to CSS: read them back through a hidden element
-    this.probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+    this.probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:var(--st);padding-bottom:var(--sb)';
     document.body.append(this.probe);
 
     this.input = new Input(canvas, {
@@ -233,6 +233,7 @@ export class Game implements UiHost {
   private offer(): void {
     this.input.reset();
     this.loop.simulate = false;
+    this.loop.maxFps = 30;
     this.ui.hud.show(false);
     this.ui.choose(this.run!);
   }
@@ -249,6 +250,7 @@ export class Game implements UiHost {
     this.input.reset();
     this.director.reset();
     this.loop.simulate = !this.paused;
+    this.loop.maxFps = 0;
     this.checkpoints.set(run.checkpoint());
     this.sound.ambience(run.world.level.biome);
     this.drain(run.world);
@@ -295,7 +297,8 @@ export class Game implements UiHost {
     // An upgrade choice is already a pause; only an explicit back press opens the menu over it
     this.paused = true;
     this.loop.simulate = false;
-    this.loop.maxFps = 30;
+    // Nothing moves behind the pause menu
+    this.loop.maxFps = 10;
     this.input.reset();
     this.ui.hud.show(false);
     this.ui.pause();
@@ -327,7 +330,8 @@ export class Game implements UiHost {
     return false;
   }
 
-  private background(hidden: boolean): void {
+  /** App hidden or shown again: stops everything, saves, and waits for the player to resume */
+  background(hidden: boolean): void {
     if (this.hidden === hidden) return;
     this.hidden = hidden;
     this.sound.suspend(hidden);
@@ -369,6 +373,7 @@ export class Game implements UiHost {
     const q = QUALITY[s === 'auto' ? this.autoLevel : s];
     this.renderer.setQuality(q);
     this.view.setQuality(q, this.renderer.pixelRatio);
+    this.renderer.warmUp();
     this.director.particles = q.particles;
   }
   private resize(): void {

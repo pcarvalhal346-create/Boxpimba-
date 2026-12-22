@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered by hand in main.ts, and never inside the Android app
+      injectRegister: null,
       includeAssets: ['icons/*.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'] },
       manifest: {

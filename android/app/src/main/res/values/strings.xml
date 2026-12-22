@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PRISM RIFT</string>
+    <string name="title_activity_main">PRISM RIFT</string>
+    <string name="package_name">com.prismrift.game</string>
+    <string name="custom_url_scheme">com.prismrift.game</string>
+</resources>

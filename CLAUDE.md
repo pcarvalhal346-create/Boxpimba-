@@ -1,0 +1,47 @@
+# PRISM RIFT
+
+Brick breaker roguelite original, em 3D, para browser e Android (Capacitor). Three.js + TypeScript strict + Vite, sem React nem motor de física.
+Interface e documentação em português de Portugal; código e comentários em inglês.
+
+## Comandos
+
+| Comando | Para quê |
+| --- | --- |
+| `npm run dev` | servidor local; `?debug` expõe `window.__prism` (`goto`, `advance`, `autopilot`, `game`) |
+| `npm run check` | tipos, lint, testes unitários e build |
+| `npm run test:e2e` | Playwright contra a build de produção (correr `npm run build` antes) |
+| `npm run sim -- pace 40` | simulações de equilíbrio com o bot |
+| `node tools/perf.mjs` | auditoria de desempenho (precisa de `npm run preview`) |
+| `npm run icons`, `node tools/store-shots.mjs` | ícones e imagens da loja (precisam de `npm run dev`) |
+| `npm run android:sync` | build e cópia para `android/` (Node 24+) |
+
+## Regras de arquitetura
+
+- **A simulação é pura e determinista.** `config physics elements entities upgrades levels bosses gameplay meta utils` não importam three, DOM, relógio nem `Math.random`. Um teste verifica-o.
+- A simulação comunica por `world.events`. `effects/Director.ts` traduz cada evento em luz, som, câmara e vibração. O render lê o estado e nunca o altera.
+- Só `core/Game.ts` conhece todas as camadas.
+- Passo fixo de 120 Hz e colisão contínua (`physics/sweep.ts`). Não trocar por sub-passos: já causaram bolas fora da arena.
+- Aleatoriedade apenas por `Rng.stream(seed, rótulo)`. Efeitos visuais podem usar `Math.random`.
+- `Build` recalcula `Stats` do zero a cada melhoria. Uma melhoria nunca altera `Stats` a meio do nível.
+
+## Render
+
+- Todos os cristais partilham um programa (`rendering/crystal.ts`). Usar `CrystalMesh`, não criar materiais por objeto.
+- A geometria vem de `facetGeometry`: o atributo `aEdge` guarda a distância às arestas. Limitar sempre a `max(0, …)` no shader (o MSAA extrapola).
+- Formas luminosas por frame: `Decals`. Efeitos de disparo único: `effects/bursts.ts`, animados na GPU.
+- O bloom apanha só o que passa de 1.0 em HDR. Para algo não brilhar, baixar a emissão, não o bloom.
+- Ciano, laranja e violeta estão reservados aos três elementos. Cada zona tem também um símbolo, para não depender da cor.
+
+## Como acrescentar
+
+- **Melhoria:** entrada em `upgrades/catalog.ts` e um teste em `tests/unit/upgrades.test.ts`.
+- **Boss:** classe em `bosses/`, registo em `bosses/index.ts`, modelo em `rendering/BossView.ts`.
+- **Bioma:** `levels/biomes.ts`, aspeto em `config/visuals.ts`, fundo em `ArenaView.ts`, ambiente em `audio/Sound.ts`.
+- **Formato de gravação:** subir `SAVE_VERSION` e escrever a migração. Nunca mudar o significado de um campo existente.
+
+## Limites
+
+- three está fixo em 0.187.0 porque postprocessing 6.39 exige `<0.188`.
+- Sem pagamentos, publicidade, contas ou servidores. O jogo não faz pedidos de rede.
+- Não publicar a app: esse passo é do autor.
+- Não declarar algo concluído sem o testar. O que falta validar está em `ROADMAP.md`.
