@@ -7,7 +7,18 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { ROOT } from './artlib';
 
-interface Frame { x: number; y: number; w: number; h: number; ox: number; oy: number; cw: number; ch: number; pvx: number; pvy: number }
+interface Frame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  ox: number;
+  oy: number;
+  cw: number;
+  ch: number;
+  pvx: number;
+  pvy: number;
+}
 
 function loadAtlas(id: string): { png: PNG; frames: Record<string, Frame> } {
   const dir = path.join(ROOT, 'assets/atlases');
@@ -20,7 +31,10 @@ const img = new PNG({ width: S, height: S });
 const put = (x: number, y: number, r: number, g: number, b: number): void => {
   if (x < 0 || y < 0 || x >= S || y >= S) return;
   const i = (y * S + x) * 4;
-  img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+  img.data[i] = r;
+  img.data[i + 1] = g;
+  img.data[i + 2] = b;
+  img.data[i + 3] = 255;
 };
 // backdrop: purple night with a gold spotlight disc and ring ropes (palette colours)
 for (let y = 0; y < S; y++)
@@ -48,13 +62,17 @@ for (let y = 0; y < Math.ceil(f.h / scale); y++)
     let best = 1e9;
     for (let dy = 0; dy < scale; dy++)
       for (let dx = 0; dx < scale; dx++) {
-        const sx = f.x + x * scale + dx, sy = f.y + y * scale + dy;
+        const sx = f.x + x * scale + dx,
+          sy = f.y + y * scale + dy;
         if (sx >= f.x + f.w || sy >= f.y + f.h) continue;
         const i = (sy * kiko.png.width + sx) * 4;
         if (kiko.png.data[i + 3]! < 128) continue;
         const lum = kiko.png.data[i]! + kiko.png.data[i + 1]! + kiko.png.data[i + 2]!;
         const edge = dx === 0 && dy === 0 ? 0 : 1;
-        if (lum + edge * 40 < best) { best = lum + edge * 40; hit = i; }
+        if (lum + edge * 40 < best) {
+          best = lum + edge * 40;
+          hit = i;
+        }
       }
     if (hit >= 0) put(left + x, top + y, kiko.png.data[hit]!, kiko.png.data[hit + 1]!, kiko.png.data[hit + 2]!);
   }
@@ -67,9 +85,17 @@ function scaled(size: number, pad: number): PNG {
       const sx = Math.min(S - 1, Math.max(0, Math.floor(((x - pad) / inner) * S)));
       const sy = Math.min(S - 1, Math.max(0, Math.floor(((y - pad) / inner) * S)));
       const inside = x >= pad && y >= pad && x < size - pad && y < size - pad;
-      const i = (sy * S + sx) * 4, o = (y * size + x) * 4;
-      if (inside) { out.data[o] = img.data[i]!; out.data[o + 1] = img.data[i + 1]!; out.data[o + 2] = img.data[i + 2]!; }
-      else { out.data[o] = 0x28; out.data[o + 1] = 0x20; out.data[o + 2] = 0x3c; }
+      const i = (sy * S + sx) * 4,
+        o = (y * size + x) * 4;
+      if (inside) {
+        out.data[o] = img.data[i]!;
+        out.data[o + 1] = img.data[i + 1]!;
+        out.data[o + 2] = img.data[i + 2]!;
+      } else {
+        out.data[o] = 0x28;
+        out.data[o + 1] = 0x20;
+        out.data[o + 2] = 0x3c;
+      }
       out.data[o + 3] = 255;
     }
   return out;

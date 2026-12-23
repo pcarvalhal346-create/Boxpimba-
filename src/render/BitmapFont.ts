@@ -14,7 +14,15 @@ export function textWidth(s: string, big = false): number {
 }
 
 /** draws text with its top-left at (x, y); align: 0 left, 0.5 centre, 1 right */
-export function drawText(batch: SpriteBatch, s: string, x: number, y: number, big = false, align = 0, o?: DrawOpts): void {
+export function drawText(
+  batch: SpriteBatch,
+  s: string,
+  x: number,
+  y: number,
+  big = false,
+  align = 0,
+  o?: DrawOpts,
+): void {
   const adv = big ? FONT.bigAdvance : FONT.advance;
   let cx = Math.round(x - textWidth(s, big) * align);
   for (let i = 0; i < s.length; i++) {

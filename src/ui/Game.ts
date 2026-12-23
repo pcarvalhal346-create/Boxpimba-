@@ -16,8 +16,8 @@ import { FightView } from '../render/FightView';
 import { Renderer } from '../render/Renderer';
 import { button, h } from './dom';
 
-type Screen = 'loading' | 'splash' | 'menu' | 'prefight' | 'fight' | 'pause' | 'between' | 'result' | 'settings' | 'credits';
-
+type Screen =
+  'loading' | 'splash' | 'menu' | 'prefight' | 'fight' | 'pause' | 'between' | 'result' | 'settings' | 'credits';
 
 export interface TestHooks {
   game: Game;
@@ -113,7 +113,14 @@ export class Game {
   }
 
   async boot(): Promise<void> {
-    this.show(h('div', { class: 'screen' }, h('h1', { class: 'logo' }, STR.title), h('div', { class: 'subtitle blink' }, STR.loading)));
+    this.show(
+      h(
+        'div',
+        { class: 'screen' },
+        h('h1', { class: 'logo' }, STR.title),
+        h('div', { class: 'subtitle blink' }, STR.loading),
+      ),
+    );
     await this.atlases.loadAll();
     this.view = new FightView(this.renderer, this.atlases, this.opponent.atlas);
     this.view.setOpponentName(this.opponent.name.split(' ')[0]!);
@@ -133,7 +140,12 @@ export class Game {
       document.body.appendChild(this.safeProbe);
     }
     const cs = getComputedStyle(this.safeProbe);
-    return { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    return {
+      t: parseFloat(cs.paddingTop) || 0,
+      r: parseFloat(cs.paddingRight) || 0,
+      b: parseFloat(cs.paddingBottom) || 0,
+      l: parseFloat(cs.paddingLeft) || 0,
+    };
   }
 
   layout(): void {
@@ -335,7 +347,9 @@ export class Game {
       button(STR.menu.settings, () => this.ui_go(() => this.settings('menu')), '', 'menu-settings'),
       button(STR.menu.credits, () => this.ui_go(() => this.credits()), '', 'menu-credits'),
     );
-    this.show(h('div', { class: 'screen overlay', 'data-screen': 'menu' }, h('h1', { class: 'logo' }, STR.title), items));
+    this.show(
+      h('div', { class: 'screen overlay', 'data-screen': 'menu' }, h('h1', { class: 'logo' }, STR.title), items),
+    );
   }
 
   private ui_go(fn: () => void): void {
@@ -610,7 +624,11 @@ export class Game {
             { class: 'panel', style: 'max-width: 300px' },
             win
               ? h('p', { class: 'quote' }, lines[secs % lines.length]!)
-              : h('div', { class: 'coach' }, h('div', {}, h('div', { class: 'who' }, R.coachSays), h('div', {}, this.coachTip(f)))),
+              : h(
+                  'div',
+                  { class: 'coach' },
+                  h('div', {}, h('div', { class: 'who' }, R.coachSays), h('div', {}, this.coachTip(f))),
+                ),
           ),
         ),
         h(
@@ -632,8 +650,20 @@ export class Game {
       this.applySettings();
       this.save.save();
     };
-    const range = (label: string, key: 'music' | 'sfx' | 'crowd' | 'controlsScale' | 'controlsOpacity', min: number, max: number, testId: string) => {
-      const inp = h('input', { type: 'range', min: String(min), max: String(max), step: '0.05', 'data-testid': testId });
+    const range = (
+      label: string,
+      key: 'music' | 'sfx' | 'crowd' | 'controlsScale' | 'controlsOpacity',
+      min: number,
+      max: number,
+      testId: string,
+    ) => {
+      const inp = h('input', {
+        type: 'range',
+        min: String(min),
+        max: String(max),
+        step: '0.05',
+        'data-testid': testId,
+      });
       inp.value = String(st[key]);
       inp.addEventListener('input', () => {
         st[key] = Number(inp.value);
@@ -670,16 +700,18 @@ export class Game {
     );
     const extras: HTMLElement[] = [];
     if (this.deferredInstall?.prompt) {
-      extras.push(
-        button(S.install, () => void this.deferredInstall?.prompt?.(), 'small', 'settings-install'),
-      );
+      extras.push(button(S.install, () => void this.deferredInstall?.prompt?.(), 'small', 'settings-install'));
     } else if (/iPhone|iPad/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) {
       extras.push(h('div', { class: 'subtitle' }, S.iosInstall));
     }
     this.show(
       h(
         'div',
-        { class: 'screen overlay', 'data-screen': 'settings', style: 'justify-content: flex-start; overflow-y: auto; touch-action: pan-y' },
+        {
+          class: 'screen overlay',
+          'data-screen': 'settings',
+          style: 'justify-content: flex-start; overflow-y: auto; touch-action: pan-y',
+        },
         h('h2', { class: 'result-title lose', style: 'font-size: 18px' }, S.title),
         h(
           'div',
@@ -698,7 +730,12 @@ export class Game {
           'div',
           { class: 'row' },
           reset,
-          button(S.back, () => this.ui_back(() => (from === 'pause' ? this.pauseBack() : this.menu())), 'gold', 'settings-back'),
+          button(
+            S.back,
+            () => this.ui_back(() => (from === 'pause' ? this.pauseBack() : this.menu())),
+            'gold',
+            'settings-back',
+          ),
         ),
       ),
     );
@@ -717,7 +754,11 @@ export class Game {
         'div',
         { class: 'screen overlay', 'data-screen': 'credits' },
         h('h2', { class: 'result-title lose', style: 'font-size: 18px' }, C.title),
-        h('div', { class: 'panel col', style: 'align-items: flex-start; gap: 8px; font-size: 9px; line-height: 1.6' }, ...C.lines.map((l) => h('div', {}, l))),
+        h(
+          'div',
+          { class: 'panel col', style: 'align-items: flex-start; gap: 8px; font-size: 9px; line-height: 1.6' },
+          ...C.lines.map((l) => h('div', {}, l)),
+        ),
         button(STR.menu.back, () => this.ui_back(() => this.menu()), 'gold', 'credits-back'),
       ),
     );
@@ -753,4 +794,3 @@ export class Game {
     };
   }
 }
-

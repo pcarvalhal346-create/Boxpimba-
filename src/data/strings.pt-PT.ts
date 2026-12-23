@@ -75,7 +75,10 @@ export const STR = {
     win: 'Vitória!',
     lose: 'Derrota',
     draw: 'Empate',
-    method: { KO: 'por K.O.', TKO: 'por K.O. técnico', DEC: 'por decisão', DRAW: 'por pontos' } as Record<string, string>,
+    method: { KO: 'por K.O.', TKO: 'por K.O. técnico', DEC: 'por decisão', DRAW: 'por pontos' } as Record<
+      string,
+      string
+    >,
     rematch: 'Revanche!',
     menu: 'Menu',
     score: 'Pontos',
@@ -133,13 +136,13 @@ export const FIGHTER_TEXT: Record<
       'Já fritei bifes mais duros do que tu.',
       'Despacha-te, que tenho o tacho ao lume!',
     ],
-    betweenRounds: [
-      'Cheira-me a... derrota. A tua!',
-      'Isto ainda é só o couvert.',
-      'Ó chefe, traz-me uma imperial!',
-    ],
+    betweenRounds: ['Cheira-me a... derrota. A tua!', 'Isto ainda é só o couvert.', 'Ó chefe, traz-me uma imperial!'],
     win: ['Volta quando tiveres fome de verdade.', 'Bitoque bem passado: tu!', 'A casa ganha sempre.'],
-    lose: ['Fui ao tapete... e nem levei sobremesa.', 'Ó miúdo, tens mão de peso!', 'Fecha a tasca, que eu vou dormir.'],
+    lose: [
+      'Fui ao tapete... e nem levei sobremesa.',
+      'Ó miúdo, tens mão de peso!',
+      'Fecha a tasca, que eu vou dormir.',
+    ],
     coachTips: [
       'Quando ele recua o braço, esquiva e responde logo a seguir!',
       'Ficou a cheirar o petisco? Bate-lhe! Vale uma estrela.',

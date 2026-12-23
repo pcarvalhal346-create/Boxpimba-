@@ -5,7 +5,7 @@ import { STR } from '../data/strings.pt-PT';
 import { BLOCK, DUST, Effects, HIT, SPARKLE, STAR } from '../effects/Effects';
 import type { AtlasStore } from './Atlas';
 import { drawText } from './BitmapFont';
-import { ARENA_H, type Renderer } from './Renderer';
+import type { Renderer } from './Renderer';
 import { SpriteBatch, type DrawOpts } from './SpriteBatch';
 
 const FEET_Y = 169;
@@ -230,7 +230,8 @@ export class FightView {
         }
         if (!active) return ['stance', 0];
         if (!follow) return ['stance', 2];
-        const name = f.punch === 'jabL' ? 'jab_l' : f.punch === 'jabR' ? 'jab_r' : f.punch === 'bodyL' ? 'body_l' : 'body_r';
+        const name =
+          f.punch === 'jabL' ? 'jab_l' : f.punch === 'jabR' ? 'jab_r' : f.punch === 'bodyL' ? 'body_l' : 'body_r';
         return [name, 8];
       }
       case 'dodgeL':
@@ -418,7 +419,7 @@ export class FightView {
     drawText(t, STR.arena.player, 5, 2);
     bar(h, 5, 15, f.pHealth, PLAYER.maxHealth, 'bar_p', false);
     h.draw('glove', 40, 7);
-    drawText(t, String(f.stamina).padStart(2, '0'), 46, 2, false, 0, f.exhausted && (this.t & 16) ? RED : undefined);
+    drawText(t, String(f.stamina).padStart(2, '0'), 46, 2, false, 0, f.exhausted && this.t & 16 ? RED : undefined);
     for (let i = 0; i < PLAYER.maxStars; i++) h.draw(i < f.stars ? 'star' : 'star_empty', 69 + i * 10, 7);
     // opponent (right)
     drawText(t, this.oppName, W - 5, 2, false, 1);
@@ -448,7 +449,6 @@ export class FightView {
       const need = f.getUpTapsNeeded;
       bar(this.hud, W / 2 - 50, cy + 52, f.getUpTaps, need, 'bar_p', false, 25);
     }
-    void ARENA_H;
   }
 }
 
@@ -456,7 +456,16 @@ const RED: DrawOpts = { tr: 1, tg: 0.35, tb: 0.3 };
 const GOLD: DrawOpts = { tr: 1, tg: 0.85, tb: 0.3 };
 
 /** segmented bar: 4 px per segment (3 lit + 1 gap) */
-function bar(b: SpriteBatch, x: number, y: number, v: number, max: number, lit: string, rightAlign: boolean, segs = 25): void {
+function bar(
+  b: SpriteBatch,
+  x: number,
+  y: number,
+  v: number,
+  max: number,
+  lit: string,
+  rightAlign: boolean,
+  segs = 25,
+): void {
   const filled = Math.ceil((Math.max(0, v) / max) * segs);
   for (let i = 0; i < segs; i++) {
     const sx = rightAlign ? x - (i + 1) * 4 + 1 : x + i * 4;

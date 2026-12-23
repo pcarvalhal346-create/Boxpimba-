@@ -27,7 +27,8 @@ describe('Tozé — bot validation (CLAUDE.md VII.4)', () => {
 
   it('mashing bot loses most fights (opponent 1 may be lenient, but not this lenient)', () => {
     let wins = 0;
-    for (let s = 1; s <= 10; s++) if (runFight(new Fight(TOZE, { seed: s }), mashBot, s * 13).result?.winner === 'player') wins++;
+    for (let s = 1; s <= 10; s++)
+      if (runFight(new Fight(TOZE, { seed: s }), mashBot, s * 13).result?.winner === 'player') wins++;
     expect(wins).toBeLessThanOrEqual(3);
   });
 
@@ -42,7 +43,8 @@ describe('Tozé — bot validation (CLAUDE.md VII.4)', () => {
   it('secret instant knockdown (uppercut during taunt) is reachable', () => {
     const f = runFight(new Fight(TOZE, { seed: 11 }), perfectBot);
     const all = [f];
-    for (let s = 12; s < 20 && !all.some((x) => x.stats.instantKOs.length); s++) all.push(runFight(new Fight(TOZE, { seed: s }), perfectBot));
+    for (let s = 12; s < 20 && !all.some((x) => x.stats.instantKOs.length); s++)
+      all.push(runFight(new Fight(TOZE, { seed: s }), perfectBot));
     expect(all.some((x) => x.stats.instantKOs.includes('toze_sniff'))).toBe(true);
   });
 });

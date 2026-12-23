@@ -123,7 +123,11 @@ function buildSheet(sheet: Sheet): void {
   fs.writeFileSync(path.join(outDir, `${def.id}.png`), PNG.sync.write(png));
   fs.writeFileSync(
     path.join(outDir, `${def.id}.json`),
-    JSON.stringify({ id: def.id, image: `${def.id}.png`, size: [size.w, size.h], frames, anims: def.anims ?? {} }, null, 1),
+    JSON.stringify(
+      { id: def.id, image: `${def.id}.png`, size: [size.w, size.h], frames, anims: def.anims ?? {} },
+      null,
+      1,
+    ),
   );
 
   // exports (UI images / icons)

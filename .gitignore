@@ -6,3 +6,5 @@ playwright-report
 art/previews/*.png
 !art/previews/.gitkeep
 *.log
+__pycache__/
+*.pyc

@@ -64,12 +64,11 @@ test.describe('BOXPIMBA', () => {
     expect(await until(page, `f.phase==='fight' && f.round===2`, 0, 600)).toBeGreaterThanOrEqual(0);
     // KO
     await page.evaluate(`${T}.fight().oHealth = 1; ${T}.fight().kdTotal.opp = 2; ${T}.fight().kdRound.opp = 2;`);
-    const w = await until(page, `(f.oState==='recover'||f.oState==='taunt'||f.oState==='stunned') && f.pState==='idle'`, 0, 8000);
+    await until(page, `(f.oState==='recover'||f.oState==='taunt'||f.oState==='stunned') && f.pState==='idle'`, 0, 8000);
     // infinite health keeps the bot alive but not its stamina: refill so it may punch
     await page.evaluate(`${T}.fight().stamina = 20; ${T}.fight().exhausted = false;`);
-    const dbg: string = await page.evaluate(`JSON.stringify({w:${w}, o:${T}.fight().oState, p:${T}.fight().pState, ph:${T}.fight().phase})`);
     await step(page, 1, B.JabL);
-    expect(await until(page, `f.phase==='over'`, 0, 1500), dbg).toBeGreaterThanOrEqual(0);
+    expect(await until(page, `f.phase==='over'`, 0, 1500)).toBeGreaterThanOrEqual(0);
     await step(page, 30);
     await shot(page, p, '15-ko');
     await step(page, 200);
@@ -116,7 +115,9 @@ test.describe('BOXPIMBA', () => {
     await boot(page);
     await startFight(page);
     await page.evaluate(`${T}.setSpeed(1)`);
-    await page.waitForFunction(`${T}.fight().phase === 'fight' && ${T}.fight().pState === 'idle'`, undefined, { timeout: 10_000 });
+    await page.waitForFunction(`${T}.fight().phase === 'fight' && ${T}.fight().pState === 'idle'`, undefined, {
+      timeout: 10_000,
+    });
     const ms = await page.evaluate(`new Promise((resolve) => {
       const el = document.querySelector('.ctl[data-btn="${B.Block}"]').parentElement;
       const r = document.querySelector('.ctl[data-btn="${B.Block}"]').getBoundingClientRect();

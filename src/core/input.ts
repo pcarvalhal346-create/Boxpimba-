@@ -13,8 +13,6 @@ export const Btn = {
   /** coach "Incentivo" between rounds (recorded as input so replays stay deterministic) */
   Incentive: 1 << 9,
 } as const;
-export type BtnId = keyof typeof Btn;
-export const ALL_BUTTONS = Object.keys(Btn) as BtnId[];
 
 export interface InputFrame {
   /** buttons that went down since the previous simulation step */

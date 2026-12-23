@@ -26,7 +26,15 @@ const DEFS: BtnDef[] = [
   { id: Btn.JabL, cls: 'head', label: STR.controls.jabL, sub: STR.controls.left, cx: 0.5, cy: 0.5, cluster: 'right' },
   { id: Btn.JabR, cls: 'head', label: STR.controls.jabR, sub: STR.controls.right, cx: 1.62, cy: 0.5, cluster: 'right' },
   { id: Btn.BodyL, cls: 'body', label: STR.controls.bodyL, sub: STR.controls.left, cx: 0.5, cy: 1.6, cluster: 'right' },
-  { id: Btn.BodyR, cls: 'body', label: STR.controls.bodyR, sub: STR.controls.right, cx: 1.62, cy: 1.55, cluster: 'right' },
+  {
+    id: Btn.BodyR,
+    cls: 'body',
+    label: STR.controls.bodyR,
+    sub: STR.controls.right,
+    cx: 1.62,
+    cy: 1.55,
+    cluster: 'right',
+  },
   { id: Btn.Upper, cls: 'star', label: '★ ' + STR.controls.upper, sub: '', cx: 0.62, cy: 0.3, cluster: 'center' },
 ];
 /** extra touchable margin around each cluster (CSS px) */
@@ -153,7 +161,8 @@ export class TouchInputManager {
     e.preventDefault();
     const cluster = e.currentTarget as HTMLElement;
     const r = cluster.getBoundingClientRect();
-    const outside = e.clientX < r.left - 24 || e.clientX > r.right + 24 || e.clientY < r.top - 24 || e.clientY > r.bottom + 24;
+    const outside =
+      e.clientX < r.left - 24 || e.clientX > r.right + 24 || e.clientY < r.top - 24 || e.clientY > r.bottom + 24;
     const id = outside ? 0 : this.hit(cluster, e.clientX, e.clientY);
     if (id === cur) return;
     this.pointers.delete(e.pointerId);

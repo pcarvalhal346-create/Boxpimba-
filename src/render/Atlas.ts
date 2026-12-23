@@ -38,10 +38,6 @@ interface AtlasJson {
 const jsons = import.meta.glob<AtlasJson>('../../assets/atlases/*.json', { eager: true, import: 'default' });
 const pngs = import.meta.glob<string>('../../assets/atlases/*.png', { eager: true, import: 'default', query: '?url' });
 
-export function atlasIds(): string[] {
-  return Object.values(jsons).map((j) => j.id);
-}
-
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();

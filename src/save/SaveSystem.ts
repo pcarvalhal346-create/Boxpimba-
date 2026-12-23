@@ -101,7 +101,8 @@ export function isSaveV1(v: unknown): v is SaveData {
   for (const k of Object.keys(defaultSave().stats)) if (!isNum(s[k])) return false;
   if (!isNum(st.music) || !isNum(st.sfx) || !isNum(st.crowd) || !isNum(st.controlsScale) || !isNum(st.controlsOpacity))
     return false;
-  if (typeof st.haptics !== 'boolean' || typeof st.lefty !== 'boolean' || typeof st.reduceMotion !== 'boolean') return false;
+  if (typeof st.haptics !== 'boolean' || typeof st.lefty !== 'boolean' || typeof st.reduceMotion !== 'boolean')
+    return false;
   return true;
 }
 

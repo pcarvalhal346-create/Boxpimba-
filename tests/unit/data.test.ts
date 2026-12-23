@@ -16,7 +16,9 @@ describe('static fighter data validation', () => {
   it('patterns only reference existing attacks; punish attack exists', () => {
     for (const f of FIGHTERS) {
       expect(f.attacks[f.punishAttack]).toBeDefined();
-      for (const p of f.phases) for (const pat of p.patterns) for (const s of pat.steps) if (s.kind === 'attack') expect(f.attacks[s.id]).toBeDefined();
+      for (const p of f.phases)
+        for (const pat of p.patterns)
+          for (const s of pat.steps) if (s.kind === 'attack') expect(f.attacks[s.id]).toBeDefined();
     }
   });
   it('animations referenced by attacks exist in the fighter atlas', () => {
@@ -26,7 +28,18 @@ describe('static fighter data validation', () => {
         expect(atlas.anims[a.tellAnim], `${a.tellAnim}`).toBeDefined();
         expect(atlas.anims[a.anim], `${a.anim}`).toBeDefined();
       }
-      for (const k of ['idle', 'block', 'recover', 'taunt', 'hurt_head', 'hurt_body', 'stunned', 'down', 'getup', 'victory'])
+      for (const k of [
+        'idle',
+        'block',
+        'recover',
+        'taunt',
+        'hurt_head',
+        'hurt_body',
+        'stunned',
+        'down',
+        'getup',
+        'victory',
+      ])
         expect(atlas.anims[k], k).toBeDefined();
     }
   });

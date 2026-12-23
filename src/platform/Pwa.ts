@@ -9,16 +9,19 @@ export function registerServiceWorker(onUpdate: (apply: () => void) => void): vo
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const notify = (w: ServiceWorker): void => onUpdate(() => w.postMessage('skipWaiting'));
-    if (reg.waiting && navigator.serviceWorker.controller) notify(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing;
-      w?.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) notify(w);
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then((reg) => {
+      const notify = (w: ServiceWorker): void => onUpdate(() => w.postMessage('skipWaiting'));
+      if (reg.waiting && navigator.serviceWorker.controller) notify(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w?.addEventListener('statechange', () => {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) notify(w);
+        });
       });
+    })
+    .catch(() => {
+      /* sandboxed viewers (embedded pages) refuse service workers: the game still runs online */
     });
-  }).catch(() => {
-    /* sandboxed viewers (embedded pages) refuse service workers: the game still runs online */
-  });
 }

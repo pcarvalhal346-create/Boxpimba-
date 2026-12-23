@@ -74,9 +74,27 @@ export const TOZE: FighterData = {
       minRound: 1,
       tellScale: 1,
       patterns: [
-        { weight: 4, steps: [{ kind: 'wait', min: 50, max: 90 }, { kind: 'attack', id: 'jab' }] },
-        { weight: 2, steps: [{ kind: 'wait', min: 60, max: 100 }, { kind: 'attack', id: 'panelada' }] },
-        { weight: 2, steps: [{ kind: 'wait', min: 40, max: 70 }, { kind: 'taunt', frames: 110 }] },
+        {
+          weight: 4,
+          steps: [
+            { kind: 'wait', min: 50, max: 90 },
+            { kind: 'attack', id: 'jab' },
+          ],
+        },
+        {
+          weight: 2,
+          steps: [
+            { kind: 'wait', min: 60, max: 100 },
+            { kind: 'attack', id: 'panelada' },
+          ],
+        },
+        {
+          weight: 2,
+          steps: [
+            { kind: 'wait', min: 40, max: 70 },
+            { kind: 'taunt', frames: 110 },
+          ],
+        },
       ],
     },
     {
@@ -95,13 +113,30 @@ export const TOZE: FighterData = {
             { kind: 'attack', id: 'jab' },
           ],
         },
-        { weight: 3, steps: [{ kind: 'wait', min: 40, max: 70 }, { kind: 'attack', id: 'panelada' }] },
-        { weight: 1, steps: [{ kind: 'wait', min: 30, max: 50 }, { kind: 'taunt', frames: 90 }] },
+        {
+          weight: 3,
+          steps: [
+            { kind: 'wait', min: 40, max: 70 },
+            { kind: 'attack', id: 'panelada' },
+          ],
+        },
+        {
+          weight: 1,
+          steps: [
+            { kind: 'wait', min: 30, max: 50 },
+            { kind: 'taunt', frames: 90 },
+          ],
+        },
       ],
     },
   ],
   instantKnockdowns: [
-    { id: 'toze_sniff', description: 'Uppercut ★ durante a pose de cheirar o petisco', when: 'taunting', punch: 'upper' },
+    {
+      id: 'toze_sniff',
+      description: 'Uppercut ★ durante a pose de cheirar o petisco',
+      when: 'taunting',
+      punch: 'upper',
+    },
   ],
   canWinByDecision: true,
   atlas: 'toze',

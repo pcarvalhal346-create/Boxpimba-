@@ -28,7 +28,14 @@ export interface Part {
 }
 
 export type LayerOp =
-  | { part: string; at: [number, number]; flip?: boolean; flipY?: boolean; remap?: Record<string, string>; scale?: number }
+  | {
+      part: string;
+      at: [number, number];
+      flip?: boolean;
+      flipY?: boolean;
+      remap?: Record<string, string>;
+      scale?: number;
+    }
   | { rect: [number, number, number, number]; c: string }
   | { poly: [number, number][]; c: string }
   | { line: [number, number, number, number]; c: string }

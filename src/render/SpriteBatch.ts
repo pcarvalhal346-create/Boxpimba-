@@ -131,8 +131,14 @@ export class SpriteBatch {
       b = t + h;
     const p = this.pos,
       pi = i * 8;
-    p[pi] = l; p[pi + 1] = t; p[pi + 2] = r; p[pi + 3] = t;
-    p[pi + 4] = l; p[pi + 5] = b; p[pi + 6] = r; p[pi + 7] = b;
+    p[pi] = l;
+    p[pi + 1] = t;
+    p[pi + 2] = r;
+    p[pi + 3] = t;
+    p[pi + 4] = l;
+    p[pi + 5] = b;
+    p[pi + 6] = r;
+    p[pi + 7] = b;
     // half-texel inset avoids sampling neighbours at fractional output scales
     const aw = this.atlas.width,
       ah = this.atlas.height;
@@ -146,24 +152,50 @@ export class SpriteBatch {
       u1 = s;
     }
     const u = this.uv;
-    u[pi] = u0; u[pi + 1] = v0; u[pi + 2] = u1; u[pi + 3] = v0;
-    u[pi + 4] = u0; u[pi + 5] = v1; u[pi + 6] = u1; u[pi + 7] = v1;
-    const tr = o.tr ?? 1, tg = o.tg ?? 1, tb = o.tb ?? 1, ta = o.ta ?? 1;
-    const fr = o.fr ?? 1, fg = o.fg ?? 1, fb = o.fb ?? 1, fa = o.fa ?? 0;
+    u[pi] = u0;
+    u[pi + 1] = v0;
+    u[pi + 2] = u1;
+    u[pi + 3] = v0;
+    u[pi + 4] = u0;
+    u[pi + 5] = v1;
+    u[pi + 6] = u1;
+    u[pi + 7] = v1;
+    const tr = o.tr ?? 1,
+      tg = o.tg ?? 1,
+      tb = o.tb ?? 1,
+      ta = o.ta ?? 1;
+    const fr = o.fr ?? 1,
+      fg = o.fg ?? 1,
+      fb = o.fb ?? 1,
+      fa = o.fa ?? 0;
     const ti = i * 16;
     for (let k = 0; k < 4; k++) {
       const q = ti + k * 4;
-      this.tint[q] = tr; this.tint[q + 1] = tg; this.tint[q + 2] = tb; this.tint[q + 3] = ta;
-      this.flash[q] = fr; this.flash[q + 1] = fg; this.flash[q + 2] = fb; this.flash[q + 3] = fa;
+      this.tint[q] = tr;
+      this.tint[q + 1] = tg;
+      this.tint[q + 2] = tb;
+      this.tint[q + 3] = ta;
+      this.flash[q] = fr;
+      this.flash[q + 1] = fg;
+      this.flash[q + 2] = fb;
+      this.flash[q + 3] = fa;
     }
   }
 
   end(): void {
     this.geo.setDrawRange(0, this.count * 6);
     const n = this.count * 4;
-    this.aPos.clearUpdateRanges(); this.aPos.addUpdateRange(0, n * 2); this.aPos.needsUpdate = true;
-    this.aUv.clearUpdateRanges(); this.aUv.addUpdateRange(0, n * 2); this.aUv.needsUpdate = true;
-    this.aTint.clearUpdateRanges(); this.aTint.addUpdateRange(0, n * 4); this.aTint.needsUpdate = true;
-    this.aFlash.clearUpdateRanges(); this.aFlash.addUpdateRange(0, n * 4); this.aFlash.needsUpdate = true;
+    this.aPos.clearUpdateRanges();
+    this.aPos.addUpdateRange(0, n * 2);
+    this.aPos.needsUpdate = true;
+    this.aUv.clearUpdateRanges();
+    this.aUv.addUpdateRange(0, n * 2);
+    this.aUv.needsUpdate = true;
+    this.aTint.clearUpdateRanges();
+    this.aTint.addUpdateRange(0, n * 4);
+    this.aTint.needsUpdate = true;
+    this.aFlash.clearUpdateRanges();
+    this.aFlash.addUpdateRange(0, n * 4);
+    this.aFlash.needsUpdate = true;
   }
 }

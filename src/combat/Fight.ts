@@ -11,17 +11,7 @@ import type { AvoidAction, FighterData, OpponentAttack, PunchKind, Zone } from '
 
 export type MatchPhase = 'intro' | 'fight' | 'oppDown' | 'playerDown' | 'roundEnd' | 'between' | 'over';
 export type PlayerState =
-  | 'idle'
-  | 'punch'
-  | 'dodgeL'
-  | 'dodgeR'
-  | 'block'
-  | 'duck'
-  | 'hurt'
-  | 'down'
-  | 'gettingUp'
-  | 'victory'
-  | 'defeat';
+  'idle' | 'punch' | 'dodgeL' | 'dodgeR' | 'block' | 'duck' | 'hurt' | 'down' | 'gettingUp' | 'victory' | 'defeat';
 export type OppState =
   | 'idle'
   | 'tell'
@@ -352,7 +342,9 @@ export class Fight {
     }
     if (o === 'taunt') {
       // secret instant knockdown (data-driven)
-      const ko = this.data.instantKnockdowns.find((k) => k.when === 'taunting' && (k.punch === kind || (k.punch === 'upper' && isUpper)));
+      const ko = this.data.instantKnockdowns.find(
+        (k) => k.when === 'taunting' && (k.punch === kind || (k.punch === 'upper' && isUpper)),
+      );
       if (ko && isUpper) {
         if (!this.stats.instantKOs.includes(ko.id)) this.stats.instantKOs.push(ko.id);
         this.landHit(kind, zone, baseDamage, true, true);
@@ -374,7 +366,12 @@ export class Fight {
     if (o === 'tell' && this.attack) {
       const cw = this.attack.counterWindow;
       const scale = this.tellFrames / this.attack.tell.frames;
-      if (cw && this.oTimer >= Math.floor(cw.from * scale) && this.oTimer <= Math.ceil(cw.to * scale) && cw.zones.includes(zone)) {
+      if (
+        cw &&
+        this.oTimer >= Math.floor(cw.from * scale) &&
+        this.oTimer <= Math.ceil(cw.to * scale) &&
+        cw.zones.includes(zone)
+      ) {
         // COUNTER: interrupts the attack, x1.5 damage, opens a flurry
         this.stats.counters++;
         this.score.player += PLAYER.score.counter;
@@ -405,12 +402,8 @@ export class Fight {
     const hs = isUpper ? HITSTOP.upper : counter ? HITSTOP.counter : zone === 'body' ? HITSTOP.body : HITSTOP.jab;
     this.addHitstop(hs);
     if (this.oHealth <= 0 || instantKO) return this.knockdownOpponent();
-    if (this.oState !== 'stunned') {
-      if (this.oState === 'recover' || this.oState === 'hurt' || this.oState === 'taunt') {
-        // keep the remaining punish window running while flinching
-        this.setO('hurt');
-      } else this.setO('hurt');
-    }
+    // flinch; a running punish window keeps counting down while hurt
+    if (this.oState !== 'stunned') this.setO('hurt');
   }
 
   private blocked(kind: PunchKind): void {
@@ -509,7 +502,12 @@ export class Fight {
     const dodgeActive = t >= PLAYER.dodge.antic && t < PLAYER.dodge.antic + PLAYER.dodge.active;
     if (s === 'dodgeL' && dodgeActive && atk.avoid.includes('dodgeLeft')) return 'dodgeLeft';
     if (s === 'dodgeR' && dodgeActive && atk.avoid.includes('dodgeRight')) return 'dodgeRight';
-    if (s === 'duck' && t >= PLAYER.duck.antic && t < PLAYER.duck.antic + PLAYER.duck.active && atk.avoid.includes('duck'))
+    if (
+      s === 'duck' &&
+      t >= PLAYER.duck.antic &&
+      t < PLAYER.duck.antic + PLAYER.duck.active &&
+      atk.avoid.includes('duck')
+    )
       return 'duck';
     if (s === 'block' && t >= PLAYER.block.antic && atk.avoid.includes('block') && !atk.guardBreak) return 'block';
     return null;

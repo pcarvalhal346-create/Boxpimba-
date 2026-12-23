@@ -69,9 +69,7 @@ for (const file of findSheets()) {
       break;
     }
     if (a === 255) {
-      const hex =
-        '#' +
-        [0, 1, 2].map((k) => png.data[i * 4 + k]!.toString(16).padStart(2, '0')).join('');
+      const hex = '#' + [0, 1, 2].map((k) => png.data[i * 4 + k]!.toString(16).padStart(2, '0')).join('');
       if (!allowed.has(hex)) {
         err(`${def.id}: atlas colour ${hex} not in sheet palette`);
         break;

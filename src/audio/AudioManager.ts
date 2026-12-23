@@ -28,7 +28,8 @@ export class AudioManager {
   /** must be called from inside a user gesture handler */
   async unlock(): Promise<void> {
     if (!this.ctx) {
-      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const Ctor =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new Ctor({ latencyHint: 'interactive' });
       const c = this.ctx;
       const comp = c.createDynamicsCompressor();
@@ -174,10 +175,13 @@ export class AudioManager {
       o.stop(t + d + 0.01);
       end = d + 0.02;
     }
-    setTimeout(() => {
-      this.voices--;
-      out.disconnect();
-    }, end * 1000 + 50);
+    setTimeout(
+      () => {
+        this.voices--;
+        out.disconnect();
+      },
+      end * 1000 + 50,
+    );
   }
 
   playMusic(id: string): void {

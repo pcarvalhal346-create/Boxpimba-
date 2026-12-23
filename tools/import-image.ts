@@ -80,7 +80,17 @@ function hsv2rgb(h: number, s: number, v: number): [number, number, number] {
     x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
     m = v - c;
   const [r, g, b] =
-    h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 function inHue(h: number, [a, b]: [number, number]) {
@@ -125,7 +135,8 @@ function labelSheet(cols: number, rows: number): void {
       const j = stack.pop()!;
       const x = j % W,
         y = (j / W) | 0;
-      const cell = Math.min(cols - 1, Math.floor((x / W) * cols)) + Math.min(rows - 1, Math.floor((y / H) * rows)) * cols;
+      const cell =
+        Math.min(cols - 1, Math.floor((x / W) * cols)) + Math.min(rows - 1, Math.floor((y / H) * rows)) * cols;
       cc.set(cell, (cc.get(cell) ?? 0) + 1);
       for (const k of [j - 1, j + 1, j - W, j + W]) {
         if (k < 0 || k >= W * H) continue;
@@ -336,7 +347,12 @@ for (const [name, c] of Object.entries(spec.crops)) {
     const cw = src.width / spec.grid[0],
       ch = src.height / spec.grid[1];
     const m = spec.segment ? (spec.margin ?? 0) : 0;
-    box = [Math.round(c.cell[0] * cw) - m, Math.round(c.cell[1] * ch) - m, Math.round(cw) + 2 * m, Math.round(ch) + 2 * m];
+    box = [
+      Math.round(c.cell[0] * cw) - m,
+      Math.round(c.cell[1] * ch) - m,
+      Math.round(cw) + 2 * m,
+      Math.round(ch) + 2 * m,
+    ];
     if (spec.segment) cellIdx = c.cell[0] + c.cell[1] * spec.grid[0];
   }
   if (!box) throw new Error(`${name}: needs box or cell`);

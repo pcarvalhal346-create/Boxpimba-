@@ -37,7 +37,19 @@ export class Effects {
 
   constructor() {
     for (let i = 0; i < POOL; i++)
-      this.ps.push({ alive: false, frames: [], frameDur: 1, x: 0, y: 0, vx: 0, vy: 0, g: 0, age: 0, life: 0, flip: false });
+      this.ps.push({
+        alive: false,
+        frames: [],
+        frameDur: 1,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        g: 0,
+        age: 0,
+        life: 0,
+        flip: false,
+      });
   }
 
   rand(): number {
@@ -50,7 +62,17 @@ export class Effects {
     return this.seed / 4294967296;
   }
 
-  spawn(frames: readonly string[], frameDur: number, x: number, y: number, vx = 0, vy = 0, g = 0, life = 0, flip = false): void {
+  spawn(
+    frames: readonly string[],
+    frameDur: number,
+    x: number,
+    y: number,
+    vx = 0,
+    vy = 0,
+    g = 0,
+    life = 0,
+    flip = false,
+  ): void {
     for (const p of this.ps) {
       if (p.alive) continue;
       p.alive = true;
@@ -86,7 +108,16 @@ export class Effects {
   sweat(x: number, y: number, n: number, dir: number): void {
     const count = Math.max(1, Math.round(n * this.density));
     for (let i = 0; i < count; i++)
-      this.spawn(SWEAT, 30, x, y, dir * (0.4 + this.rand() * 0.9), -0.8 - this.rand() * 1.1, 0.09, 26 + this.rand() * 10);
+      this.spawn(
+        SWEAT,
+        30,
+        x,
+        y,
+        dir * (0.4 + this.rand() * 0.9),
+        -0.8 - this.rand() * 1.1,
+        0.09,
+        26 + this.rand() * 10,
+      );
   }
 
   /** advance one 60 Hz tick */
@@ -130,5 +161,4 @@ export const BLOCK = ['block0', 'block1'] as const;
 export const SPARKLE = ['sparkle0', 'sparkle1', 'sparkle0', 'sparkle1', 'sparkle0', 'sparkle1'] as const;
 export const DUST = ['dust0', 'dust1'] as const;
 export const SWEAT = ['sweat'] as const;
-export const MINI_STAR = ['mini_star'] as const;
 export const STAR = ['star'] as const;
