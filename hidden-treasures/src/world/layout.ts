@@ -78,7 +78,7 @@ export interface Zone {
   id: ZoneId;
   name: string;
   hint: string;
-  /** share of the buried objects that land here */
+  /** how many objects are buried here when the zone is full */
   density: number;
   /** odds per rarity: comum, incomum, raro, épico, lendário, mítico */
   odds: readonly number[];
@@ -90,7 +90,7 @@ export const ZONES: Record<ZoneId, Zone> = {
   prado: { id: 'prado', name: 'Prado dos Tojos', hint: 'Terra de lavoura e de velhas romarias.', density: 20, odds: [38, 34, 20, 7, 1, 0] },
   pinhal: { id: 'pinhal', name: 'Pinhal Velho', hint: 'Por aqui passava a estrada real.', density: 14, odds: [24, 34, 26, 12, 3.5, 0.5] },
   promontorio: { id: 'promontorio', name: 'Promontório do Farol', hint: 'Faroleiros, vigias e naufrágios.', density: 12, odds: [18, 32, 30, 15, 4, 1] },
-  ruinas: { id: 'ruinas', name: 'Ruínas da Atalaia', hint: 'O lugar mais antigo da costa.', density: 7, odds: [6, 20, 34, 26, 11, 3] },
+  ruinas: { id: 'ruinas', name: 'Ruínas da Atalaia', hint: 'O lugar mais antigo da costa.', density: 11, odds: [6, 20, 34, 26, 11, 3] },
 };
 
 export function zoneAt(x: number, z: number): Zone {

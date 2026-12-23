@@ -4,12 +4,12 @@ import type { ZoneId } from '../world/layout';
 export const RARITIES = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico'] as const;
 export type Rarity = (typeof RARITIES)[number];
 export const RARITY: Record<Rarity, { name: string; color: string; depth: readonly [number, number] }> = {
-  comum: { name: 'Comum', color: '#7d8a86', depth: [0.1, 0.36] },
-  incomum: { name: 'Incomum', color: '#4f8f6b', depth: [0.14, 0.44] },
-  raro: { name: 'Raro', color: '#3576a8', depth: [0.22, 0.6] },
-  epico: { name: 'Épico', color: '#7d55a3', depth: [0.34, 0.76] },
-  lendario: { name: 'Lendário', color: '#c27a1c', depth: [0.46, 0.92] },
-  mitico: { name: 'Mítico', color: '#c2456a', depth: [0.62, 1.04] },
+  comum: { name: 'Comum', color: '#7d8a86', depth: [0.1, 0.42] },
+  incomum: { name: 'Incomum', color: '#4f8f6b', depth: [0.14, 0.5] },
+  raro: { name: 'Raro', color: '#3576a8', depth: [0.24, 0.68] },
+  epico: { name: 'Épico', color: '#7d55a3', depth: [0.36, 0.86] },
+  lendario: { name: 'Lendário', color: '#c27a1c', depth: [0.5, 1] },
+  mitico: { name: 'Mítico', color: '#c2456a', depth: [0.72, 1.04] },
 };
 
 export type Metal = 'ferro' | 'aluminio' | 'latao' | 'cobre' | 'bronze' | 'prata' | 'ouro';

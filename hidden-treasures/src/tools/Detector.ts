@@ -48,9 +48,9 @@ export class Detector {
     body.cyl(0.0175, 0.0175, 0.05, 8, '#33444b', { p: [0, 0, -0.44], r: [Math.PI / 2, 0, 0] });
     for (let i = 0; i < 7; i++) body.cyl(0.0205 - (i % 2) * 0.002, 0.0205 - (i % 2) * 0.002, 0.018, 8, '#8b5c40', { p: [0, 0.045 + i * 0.0175 - 0.165, 0.012 - i * 0.003], r: [-0.16, 0, 0] });
     body.box(0.03, 0.02, 0.06, '#33444b', { p: [0, -0.005, 0.005] });
-    body.box(0.148, 0.04, 0.142, '#e9dfc9', { p: [0, 0.07, -0.13], r: [TILT, 0, 0], vary: 0.01 }).box(0.158, 0.012, 0.152, '#3f7f8c', { p: [0, 0.055, -0.143], r: [TILT, 0, 0] }).cyl(0.012, 0.012, 0.06, 6, '#33444b', { p: [0, 0.03, -0.14] });
-    body.cyl(0.008, 0.009, 0.012, 8, '#cf6a4a', { p: [0.081, 0.055, -0.1], r: [0, 0, 1.57] }).cyl(0.008, 0.009, 0.012, 8, '#33444b', { p: [-0.081, 0.055, -0.1], r: [0, 0, 1.57] });
-    body.add(new THREE.TorusGeometry(0.036, 0.006, 5, 12, Math.PI), '#33444b', { p: [0, 0.03, 0.2], r: [0, 0, Math.PI], s: [1, 1, 3.6] });
+    body.box(0.148, 0.04, 0.142, '#e9dfc9', { p: [0, 0.095, -0.13], r: [TILT, 0, 0], vary: 0.01 }).box(0.158, 0.012, 0.152, '#3f7f8c', { p: [0, 0.08, -0.143], r: [TILT, 0, 0] }).cyl(0.012, 0.012, 0.09, 6, '#33444b', { p: [0, 0.04, -0.14] });
+    body.cyl(0.008, 0.009, 0.012, 8, '#cf6a4a', { p: [0.081, 0.08, -0.1], r: [0, 0, 1.57] }).cyl(0.008, 0.009, 0.012, 8, '#33444b', { p: [-0.081, 0.08, -0.1], r: [0, 0, 1.57] });
+    body.add(new THREE.TorusGeometry(0.03, 0.005, 5, 12, Math.PI), '#33444b', { p: [0, 0.012, 0.25], r: [0, 0, Math.PI], s: [1, 1, 3.6] });
     // coiled cable
     for (let i = 0; i < 16; i++) body.add(new THREE.TorusGeometry(0.0185, 0.0032, 4, 8), '#2f3d44', { p: [0, 0, -0.2 - i * 0.037], r: [0, 0.35, 0] });
     const bodyMesh = new THREE.Mesh(body.build(), paint);
@@ -66,7 +66,7 @@ export class Detector {
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.132, 0.11), new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false, fog: false }));
-    screen.position.set(0, 0.07 + Math.cos(TILT) * 0.021 + Math.sin(TILT) * 0.008, -0.13 + Math.sin(TILT) * 0.021 - Math.cos(TILT) * 0.008);
+    screen.position.set(0, 0.095 + Math.cos(TILT) * 0.021 + Math.sin(TILT) * 0.008, -0.13 + Math.sin(TILT) * 0.021 - Math.cos(TILT) * 0.008);
     screen.rotation.x = -Math.PI / 2 + TILT;
 
     const coil = new Mesher();
@@ -101,7 +101,8 @@ export class Detector {
     const s = Math.sin(this.swing), side = Math.sign(s) * Math.abs(s) ** 0.85 * this.amp * (0.5 + 0.5 * r.spread);
     const fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), rx = -fz, rz = fx;
     // looking down draws the coil in; looking up reaches a little further
-    const reach = FORWARD + clamp(r.pitch + 0.3, -0.75, 0.5) * 0.75 - Math.abs(side) * 0.18;
+    const tilt = r.pitch + 0.3;
+    const reach = FORWARD + (tilt < 0 ? Math.max(tilt, -0.75) * 0.75 : Math.min(tilt * 2.6, 0.85)) - Math.abs(side) * 0.18;
     this.coil.set(r.eye.x + fx * reach + rx * (side + 0.05), 0, r.eye.z + fz * reach + rz * (side + 0.05));
     this.coil.y = r.ground(this.coil.x, this.coil.z) + 0.07 + 0.012 * Math.sin(r.time * 2.3) + this.lift * 0.3;
 

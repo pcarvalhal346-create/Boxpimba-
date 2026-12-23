@@ -42,7 +42,8 @@ Em ecrã tátil há botões e arrasta-se: lado esquerdo anda, lado direito olha.
 4. Na cabana: vender e melhorar o equipamento, restaurar, guardar, expor e ler o diário.
 
 Não há tempo limite, vida nem perdas. As zonas têm probabilidades diferentes: a praia dá coisas miúdas, as ruínas e o
-promontório as mais raras, muitas vezes fundas de mais para o detetor inicial. Cada objeto apanhado é reposto noutro ponto do mapa.
+promontório as mais raras, muitas vezes fundas de mais para o detetor inicial. Cada zona
+volta a encher-se com o tempo, mas nunca perto do jogador: as ruínas só recuperam depois de te afastares.
 
 ## Arquitetura
 
@@ -74,6 +75,6 @@ Para juntar um tesouro, acrescenta-se uma linha a `src/treasures/catalog.ts` e, 
   placa gráfica. Medido: lógica ≈ 0,1 ms por fotograma, 145–220 *draw calls* e 0,3–0,75 M triângulos por fotograma, sombras incluídas.
 - Não testado em Firefox, Safari nem em telemóveis físicos. O modo tátil foi verificado apenas em emulação.
 - O som foi verificado quanto a erros, não de ouvido: a mistura e os volumes podem pedir afinação.
-- Preços e raridades foram definidos por estimativa, sem sessões longas de jogo.
+- Preços e raridades foram afinados com um jogador automático (sessões de 90 minutos simulados), não com pessoas.
 - O jogador não salta nem nada; a água funda e as encostas íngremes travam-no.
 - Só ficam 8 buracos abertos em simultâneo; os vazios fecham-se sozinhos depois de o jogador se afastar.

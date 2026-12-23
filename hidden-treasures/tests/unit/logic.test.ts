@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../../src/core/math';
-import { beepInterval, depthEstimate, read, response } from '../../src/detection/detection';
+import { beepInterval, centred, depthEstimate, read, response } from '../../src/detection/detection';
 import { Economy, TRACKS } from '../../src/economy/upgrades';
 import { Inventory } from '../../src/inventory/Inventory';
 import { freshSave, parseSave } from '../../src/save/save';
 import { CATALOG, CATEGORIES, RARITIES, priceOf } from '../../src/treasures/catalog';
 import { POPULATION, Spawner } from '../../src/treasures/spawner';
-import { CABIN, START, TRAILS, ZONES, rawHeight, zoneAt } from '../../src/world/layout';
+import { CABIN, RUINS, START, TRAILS, ZONES, rawHeight, zoneAt } from '../../src/world/layout';
 
 const basic = { range: 1.5, gain: 1, noise: 0.16, maxDepth: 0.48 };
 const buried = { uid: 3, def: 'vintem', x: 10, z: 10, depth: 0.3, condition: 0.5 };
@@ -41,6 +41,26 @@ describe('detection', () => {
     expect(response(deep, 10, 10, basic)).toBe(0);
     expect(response(deep, 10, 10, { ...basic, maxDepth: 1.12 })).toBeGreaterThan(0.3);
   });
+  it('says when the coil is on the spot, even for faint deep objects', () => {
+    const deep = { ...buried, depth: 0.5 };
+    const over = read([deep], 10, 10, basic);
+    expect(over.strength).toBeLessThan(0.5);
+    expect(centred(over, basic)).toBe(1);
+    expect(centred(read([deep], 10.8, 10, basic), basic)).toBeLessThan(0.5);
+  });
+  it('delivers the amplification the shop promises', () => {
+    const half = (gain: number): number => response({ ...buried, depth: 0.1 }, 10 + basic.range / 2, 10, { ...basic, gain });
+    for (const g of TRACKS.find((t) => t.id === 'sensibilidade')!.levels) expect(half(g) / half(1)).toBeCloseTo(g, 5);
+  });
+  it('makes every depth level reach objects the previous one could not', () => {
+    const s = new Spawner(new Rng(7), (x, z) => rawHeight(x, z) > 0.12);
+    s.fill();
+    const seen = TRACKS.find((t) => t.id === 'profundidade')!.levels.map((m) => s.buried.filter((b) => response(b, b.x, b.z, { ...basic, maxDepth: m }) > 0).length);
+    for (let i = 1; i < 4; i++) expect(seen[i]).toBeGreaterThan(seen[i - 1]!);
+    expect(seen[0]! / POPULATION).toBeGreaterThan(0.65);
+    expect(seen[3]).toBe(POPULATION);
+  });
+  it('never beeps faster than about seven times a second', () => expect(beepInterval(1)).toBeGreaterThan(0.13));
   it('estimates depth roughly', () => {
     expect(depthEstimate(buried, 0.16) % 5).toBe(0);
     expect(Math.abs(depthEstimate(buried, 0.015) - 30)).toBeLessThanOrEqual(5);
@@ -59,6 +79,13 @@ describe('spawner', () => {
     s.fill({ x: gone.x, z: gone.z });
     expect(s.buried.length).toBe(POPULATION);
     expect(Math.hypot(s.buried.at(-1)!.x - gone.x, s.buried.at(-1)!.z - gone.z)).toBeGreaterThan(25);
+    // the ruins rest while they are being searched, then fill up again
+    const old = s.buried.filter((b) => zoneAt(b.x, b.z).id === 'ruinas');
+    for (const b of old) s.take(b.uid);
+    s.fill(RUINS);
+    expect(s.buried.length).toBe(POPULATION - old.length);
+    s.fill(START);
+    expect(s.buried.length).toBe(POPULATION);
   });
 });
 

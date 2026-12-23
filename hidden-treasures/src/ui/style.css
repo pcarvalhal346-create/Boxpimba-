@@ -75,7 +75,8 @@ nav button { border: 0; background: none; padding: 7px 14px; white-space: nowrap
 nav button.on { background: #fffaf0; font-weight: 600; box-shadow: 0 1px 3px rgba(35, 66, 74, .2); }
 nav small { color: var(--soft); }
 .x { border: 0; background: none; font-size: 26px; line-height: 1; padding: 6px 10px; }
-.filters { display: flex; gap: 18px; padding: 12px 24px 0; color: var(--soft); font-size: 14px; }
+.filters { display: flex; align-items: center; gap: 18px; padding: 12px 24px 0; color: var(--soft); font-size: 14px; }
+[data-act='sellall'] { margin-left: auto; color: var(--ink); font-weight: 600; }
 select { margin-left: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: #fffaf0; color: var(--ink); }
 .split { flex: 1; min-height: 0; display: flex; gap: 22px; padding: 16px 24px 22px; }
 .left { flex: 1; min-width: 0; display: flex; }

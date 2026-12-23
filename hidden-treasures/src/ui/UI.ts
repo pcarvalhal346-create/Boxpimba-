@@ -17,6 +17,7 @@ export interface UiHost {
   restart(): void;
   inspect(uid: number, clean: boolean): void;
   sell(uid: number): void;
+  sellMany(uids: readonly number[]): void;
   move(uid: number, to: Place): void;
   buy(id: TrackId): void;
   changed(): void;
@@ -42,6 +43,7 @@ export class UI {
   private toastTimer = 0;
   private zoneTimer = 0;
   private sure = 0;
+  private sureAct = '';
   private readonly cache = new Map<string, string>();
 
   constructor(root: HTMLElement, private readonly host: UiHost) {
@@ -177,8 +179,10 @@ export class UI {
     const items = Inventory.filter(all, this.cat, this.rar);
     if (!items.some((i) => i.uid === this.picked)) this.picked = items[0]?.uid ?? null;
     const opt = (v: string, t: string, cur: string): string => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+    // only what is in the backpack and passes the filters: stored objects were kept on purpose
+    const bulk = this.panel === 'balcao' ? this.bulk() : [];
     const filters = `<div class="filters"><label>Categoria <select id="fcat">${opt('', 'Todas', this.cat)}${Object.entries(CATEGORIES).map(([k, v]) => opt(k, v, this.cat)).join('')}</select></label>
-      <label>Raridade <select id="frar">${opt('', 'Todas', this.rar)}${RARITIES.map((r) => opt(r, RARITY[r].name, this.rar)).join('')}</select></label></div>`;
+      <label>Raridade <select id="frar">${opt('', 'Todas', this.rar)}${RARITIES.map((r) => opt(r, RARITY[r].name, this.rar)).join('')}</select></label>${bulk.length > 1 ? `<button data-act="sellall">Vender os ${bulk.length} da mochila por ${money(bulk.reduce((s, i) => s + priceOf(byId(i.def), i.condition), 0))}</button>` : ''}</div>`;
     const empty = all.length ? 'Nada corresponde a estes filtros.' : places[0] === 'mochila' ? 'A mochila está vazia. Lá fora há mais praia do que tarde.' : places[0] === 'armazem' ? 'O armazém ainda cheira só a madeira.' : 'As estantes estão à espera do primeiro achado.';
     const free = places.length === 1 && places[0] === 'mochila' && !this.cat && !this.rar ? Math.max(0, this.host.eco.value('mochila') - items.length) : 0;
     const grid = items.length
@@ -186,6 +190,21 @@ export class UI {
       : `<p class="empty">${empty}</p>`;
     const it = items.find((i) => i.uid === this.picked);
     return `${all.length ? filters : ''}<div class="split"><div class="left">${grid}</div>${it ? `<aside class="card">${this.card(it)}</aside>` : ''}</div>`;
+  }
+  private bulk(): Item[] {
+    return Inventory.filter(this.host.inv.items.mochila, this.cat, this.rar);
+  }
+  /** true on the second tap within four seconds, so nothing is lost by accident */
+  private confirmed(act: string, b: HTMLElement, ask: string): boolean {
+    if (this.sureAct === act && performance.now() - this.sure < 4000) {
+      this.sureAct = '';
+      return true;
+    }
+    this.sureAct = act;
+    this.sure = performance.now();
+    b.textContent = ask;
+    this.host.tick('deny');
+    return false;
   }
   private cell(i: Item): string {
     const d = byId(i.def);
@@ -280,22 +299,25 @@ export class UI {
     }
     if (act === 'journal') return h.journal();
     if (act === 'restart') {
-      // two taps, so nobody loses a collection by accident
-      if (performance.now() - this.sure < 4000) return h.restart();
-      this.sure = performance.now();
-      b.textContent = 'Carrega outra vez para apagar tudo';
-      return h.tick('deny');
+      if (this.confirmed(act, b, 'Carrega outra vez para apagar tudo')) h.restart();
+      return;
+    }
+    if (act === 'sellall') {
+      if (this.confirmed(act, b, 'Carrega outra vez para vender')) h.sellMany(this.bulk().map((i) => i.uid));
+      return;
     }
     if (act === 'sell') return h.sell(uid);
     if (act === 'buy') return h.buy(id as TrackId);
     if (act === 'mochila' || act === 'armazem' || act === 'estante') return h.move(uid, act);
     if (act === 'inspect' || act === 'clean') return h.inspect(uid, act === 'clean');
+    this.sureAct = '';
     h.tick('paper');
     if (act === 'tab') this.tab = id;
     if (act === 'pick') this.picked = uid;
     this.draw();
   }
   private input(t: HTMLInputElement): void {
+    this.sureAct = '';
     if (t.id === 'fcat') this.cat = t.value as Category | '';
     else if (t.id === 'frar') this.rar = t.value as Rarity | '';
     else {

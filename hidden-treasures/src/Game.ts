@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Sound } from './audio/Sound';
 import { Particles } from './core/Particles';
 import { Rng, clamp, damp } from './core/math';
-import { beepInterval, depthEstimate, read, type DetectorStats, type Reading } from './detection/detection';
+import { beepInterval, centred, depthEstimate, read, type DetectorStats, type Reading } from './detection/detection';
 import { Digging, HOLE_R, type Hole } from './digging/Digging';
 import { Economy, type TrackId } from './economy/upgrades';
 import { Inventory, type Item, type Place } from './inventory/Inventory';
@@ -84,6 +84,8 @@ export class Game implements UiHost {
   private struck = false;
   private soil = '#e6cd98';
   private smooth = 0;
+  private centre = 0;
+  private nearT = 0;
   private shaken = 0;
   private jitter = 0;
   private jitterT = 0;
@@ -213,8 +215,9 @@ export class Game implements UiHost {
     this.last = now;
     if (document.hidden) return;
     this.advance(dt);
-    this.draw(dt);
+    // before drawing: resizing the canvas wipes it
     this.adapt(dt);
+    this.draw(dt);
   };
 
   /** one frame of game logic; the tests call it directly to move time along */
@@ -340,7 +343,7 @@ export class Game implements UiHost {
 
   private detect(dt: number, on: boolean): void {
     this.flash = Math.max(0, this.flash - dt * 9);
-    if (!on) return void (this.smooth = 0);
+    if (!on) return void (this.smooth = this.centre = 0);
     if ((this.jitterT -= dt) < 0) {
       this.jitterT = 0.11;
       this.jitter = Math.random() * 2 - 1;
@@ -350,10 +353,11 @@ export class Game implements UiHost {
     const { strength, target } = this.reading;
     this.smooth = damp(this.smooth, strength, strength > this.smooth ? 22 : 9, dt);
     const level = this.eco.value('metais'), metal = target ? METALS[byId(target.def).metal] : null;
-    const clear = strength > 0.3;
+    this.centre = centred(this.reading, s);
+    const clear = this.centre > 0.35;
     if (clear && target && Math.abs((this.shaken -= dt)) >= 0 && this.shaken <= 0) {
       this.shaken = 0.45;
-      this.depthShown = strength > 0.5 ? depthEstimate(target, s.noise) : null;
+      this.depthShown = this.centre > 0.55 ? depthEstimate(target, s.noise) : null;
     } else if (!clear) {
       this.depthShown = null;
       this.shaken = 0;
@@ -426,15 +430,20 @@ export class Game implements UiHost {
     if (this.guide < 4 && this.digging.holes.some((h) => this.digging.exposed(h))) this.guide = 4;
 
     const key = this.controls.touch || this.touchy ? '' : '<kbd>E</kbd>';
+    // held for a moment, so the hint does not flicker with every sweep
+    this.nearT = this.centre > 0.66 ? 0.5 : this.nearT - dt;
     let prompt = '';
     if (this.station) prompt = `${key} ${STATION_LABEL[this.station]}`;
     else if (this.found) prompt = this.inv.full ? 'A mochila está cheia' : `${key} Apanhar`;
-    else if (this.tool === 0 && !home && this.smooth > 0.62) prompt = `${key} Marcar o sítio`;
+    else if (this.tool === 0 && !home && this.nearT > 0) prompt = `${key} Marcar o sítio`;
     else if (this.tool === 1 && this.aimed && this.problem && this.controls.primary) prompt = this.problem;
     const text = (this.touchy || this.controls.touch ? GUIDE_TOUCH : GUIDE)[this.guide] ?? '';
     const guide = this.controls.dragLook ? text.replace('olha com o rato', 'arrasta com o rato para olhar').replace('Carrega no botão do rato', 'Carrega em <kbd>F</kbd>').replace('o botão do rato', '<kbd>F</kbd>') : text;
     this.ui.hud(this.tool, prompt, guide, this.station || this.found ? 'hot' : '');
-    if ((this.saveT += dt) > 20) this.save();
+    if ((this.saveT += dt) > 20) {
+      this.spawner.fill(this.player);
+      this.save();
+    }
   }
 
   private setFlag(p: THREE.Vector3 | null): void {
@@ -611,6 +620,14 @@ export class Game implements UiHost {
     this.eco.money += v;
     this.sound.coins();
     this.after(`Vendido por ${v} velas`);
+  }
+  sellMany(uids: readonly number[]): void {
+    let sum = 0;
+    for (const u of uids) sum += this.inv.sell(u);
+    if (!sum) return;
+    this.eco.money += sum;
+    this.sound.coins();
+    this.after(`${uids.length} objetos vendidos por ${sum} velas`);
   }
   move(uid: number, to: Place): void {
     if (!this.inv.move(uid, to)) return this.sound.deny();

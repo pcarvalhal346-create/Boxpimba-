@@ -98,15 +98,18 @@ export class Sound {
 
   step(s: Surface, run: boolean): void {
     const v = (run ? 1.25 : 1) * (0.85 + Math.random() * 0.3), r = 0.9 + Math.random() * 0.2;
-    if (s === 'areia') this.hush('lowpass', 900 * r, 0.12 * v, 0.02, 0.15);
+    if (s === 'areia') {
+      this.hush('lowpass', 1100 * r, 0.42 * v, 0.02, 0.16);
+      this.hush('bandpass', 2600 * r, 0.06 * v, 0.03, 0.09, 0.02);
+    }
     else if (s === 'molhada') {
-      this.hush('bandpass', 620 * r, 0.17 * v, 0.008, 0.12);
-      this.hush('highpass', 3400, 0.02 * v, 0.02, 0.08);
+      this.hush('bandpass', 620 * r, 0.4 * v, 0.008, 0.12);
+      this.hush('highpass', 3400, 0.05 * v, 0.02, 0.08);
     } else if (s === 'relva') {
-      this.hush('bandpass', 1700 * r, 0.075 * v, 0.015, 0.11);
-      this.hush('highpass', 4200 * r, 0.022 * v, 0.03, 0.09, 0.03);
+      this.hush('bandpass', 1700 * r, 0.22 * v, 0.015, 0.11);
+      this.hush('highpass', 4200 * r, 0.06 * v, 0.03, 0.09, 0.03);
     } else if (s === 'agua') {
-      this.hush('bandpass', 900 * r, 0.17 * v, 0.03, 0.28);
+      this.hush('bandpass', 900 * r, 0.34 * v, 0.03, 0.28);
       this.tone('sine', 420 * r, 760 * r, 0.03, 0.09, 0.05);
     } else {
       this.tone('sine', 118 * r, 74, 0.2 * v, 0.11);
@@ -115,7 +118,7 @@ export class Sound {
   }
   /** detector signal; the pitch follows the metal once the detector can tell metals apart */
   beep(strength: number, id: number | null): void {
-    const f = (id === null ? 560 : 300 + id * 7) * (1 + 0.12 * strength), l = 0.05 + 0.03 * (1 - strength);
+    const f = (id === null ? 560 : 300 + id * 7) * (1 + 0.26 * strength), l = 0.05 + 0.03 * (1 - strength);
     this.tone('triangle', f, f, 0.1 + 0.13 * strength, l, 0, 0.004);
     this.tone('sine', f * 2, f * 2, 0.035 + 0.03 * strength, l, 0, 0.004);
   }

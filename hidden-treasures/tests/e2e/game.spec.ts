@@ -125,6 +125,19 @@ test('cabin: chest, shelves, restoration, journal, filters, full backpack', asyn
   expect(await page.evaluate(() => window.__HT__.inv.items.armazem.length)).toBe(1);
   await page.click('[data-act="close"]');
 
+  await go(-12.6, 34.65, -Math.PI / 2, 'Vender');
+  await page.selectOption('#frar', 'incomum');
+  await page.evaluate(() => { const g = window.__HT__; for (let i = 0; i < 2; i++) g.inv.collect('fivela', 0.5, 0.3, 'Prado dos Tojos', 1.75e12); });
+  await page.selectOption('#frar', '');
+  await page.selectOption('#frar', 'incomum');
+  await shot(page, '14-sell-many');
+  await page.click('[data-act="sellall"]');
+  expect(await page.evaluate(() => window.__HT__.eco.money)).toBe(0);
+  await page.click('[data-act="sellall"]');
+  expect(await page.evaluate(() => { const g = window.__HT__; return [g.eco.money > 0, g.inv.items.armazem.length, g.inv.items.mochila.some((i) => i.def === 'fivela')]; })).toEqual([true, 1, false]);
+  await page.evaluate(() => window.__HT__.inv.collect('sardinha', 0.7, 0.55, 'Pinhal Velho', 1.75e12));
+  await page.click('[data-act="close"]');
+
   await go(-16.2, 34.5, Math.PI / 2, 'restauro');
   await page.click('[data-act="clean"]');
   await page.mouse.move(300, 300);
@@ -140,7 +153,7 @@ test('cabin: chest, shelves, restoration, journal, filters, full backpack', asyn
   await go(-10.9, 37.2, Math.PI, 'diário', -0.6);
   await shot(page, '11-journal');
   await page.click('[data-id="registo"]');
-  await expect(page.locator('.log li')).toHaveCount(12);
+  await expect(page.locator('.log li')).toHaveCount(15);
   await page.click('[data-act="close"]');
 
   await page.keyboard.press('KeyI');

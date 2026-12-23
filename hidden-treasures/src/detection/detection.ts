@@ -21,7 +21,8 @@ export function response(b: Buried, x: number, z: number, s: DetectorStats): num
   // objects past the rated depth fade out instead of vanishing abruptly
   const depthLoss = k <= 1 ? 1 - 0.6 * k * k : 0.4 * (1 - (k - 1) / 0.15);
   const near = 1 - d / s.range;
-  return clamp(near ** 1.7 * Math.min(1, depthLoss * (0.82 + 0.18 * s.gain)) , 0, 1);
+  // `gain` is literal: halfway to the edge of the range the signal is that many times stronger
+  return clamp(near ** (1.7 - Math.log2(s.gain)) * depthLoss, 0, 1);
 }
 
 /** strongest target under the coil. `jitter` in -1..1 is supplied by the caller, so this stays testable */
@@ -35,12 +36,20 @@ export function read(list: readonly Buried[], x: number, z: number, s: DetectorS
       target = b;
     }
   }
-  if (best < 0.045 / s.gain) return { strength: 0, target: null };
+  if (best < 0.045) return { strength: 0, target: null };
   return { strength: clamp(best * (1 + jitter * s.noise), 0, 1), target };
 }
 
-/** seconds between two beeps: slow ticks far away, almost a purr right on top */
-export const beepInterval = (strength: number): number => 0.065 + 1.05 * (1 - strength) ** 2.1;
+/**
+ * How centred the coil is, 0..1, whatever the depth. A deep object is faint even from straight above,
+ * so judging by strength alone would never tell the player that this is the spot.
+ */
+export function centred(r: Reading, s: DetectorStats): number {
+  return r.target ? clamp(r.strength / response(r.target, r.target.x, r.target.z, s), 0, 1) : 0;
+}
+
+/** seconds between two beeps: slow ticks far away, about seven a second right on top */
+export const beepInterval = (strength: number): number => 0.14 + 0.98 * (1 - strength) ** 2.1;
 
 /** the depth readout is deliberately rough: 5 cm steps plus an error that better filters shrink */
 export function depthEstimate(b: Buried, noise: number): number {
