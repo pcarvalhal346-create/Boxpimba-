@@ -32,3 +32,7 @@ PWA: manifest + Service Worker gerado no build (`dist/sw.js`); funciona offline 
 ## Capacitor (futuro)
 O build não depende de servidor. Quando for altura: `npm i -D @capacitor/cli && npx cap init BOXPIMBA pt.boxpimba.app --web-dir=dist`,
 `npx cap add android`, `npx cap add ios`, `npm run build && npx cap sync`. Os acessos nativos ficam atrás de `src/platform/`.
+
+## Outros projetos neste repositório
+
+- [`hidden-treasures/`](hidden-treasures/README.md): cozy game 3D de caça ao tesouro, independente do BOXPIMBA.

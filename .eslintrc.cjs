@@ -7,7 +7,7 @@ module.exports = {
   plugins: ['@typescript-eslint'],
   extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'prettier'],
   env: { browser: true, es2022: true },
-  ignorePatterns: ['dist', 'node_modules', 'dev-dist', 'test-results', 'playwright-report'],
+  ignorePatterns: ['dist', 'node_modules', 'dev-dist', 'test-results', 'playwright-report', 'hidden-treasures'],
   rules: {
     '@typescript-eslint/no-explicit-any': 'error',
     '@typescript-eslint/ban-ts-comment': 'error',
