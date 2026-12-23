@@ -128,7 +128,8 @@ export class Game implements UiHost {
       else if (e.type === 'lightSplit') {
         this.ui.hud.explainLight();
         if (e.rays.some((r) => r.mirrored)) this.ui.hud.explainMirror();
-      } else if (e.type === 'brickBlocked' && e.brick.key) this.ui.hud.explainSeal();
+      } else if (e.type === 'brickSpawned' && w.boss && e.brick.type === 'prism') this.ui.hud.explainBossLight();
+      else if (e.type === 'brickBlocked' && e.brick.key) this.ui.hud.explainSeal();
       if (e.type === 'levelStarted' && !w.boss) {
         const info = stageInfo(this.run!.stage);
         this.ui.hud.announce(e.name, w.level.modifier ?? info.biome.name, 2.6);

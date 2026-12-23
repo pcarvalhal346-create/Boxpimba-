@@ -183,6 +183,7 @@ export class Ui {
       row('energy', 'Energia', 'O raio salta de bloco em bloco e chega onde a bola não passa.'),
       el('h3', { class: 'group' }, 'Luz'),
       line('light', 0xe250b4, 'Prisma', 'O bloco cor-de-rosa. Quando a bola lhe acerta, a luz sai em três raios: um queima, um congela e outro eletrifica o primeiro bloco que encontrar. Outro Prisma pelo caminho desvia o raio.'),
+      line('light', 0xe6ebff, 'Luz contra os bosses', 'Durante o combate surgem Prismas por baixo do boss. O gelo abranda-o, o fogo derrete a armadura do Leviatã e a cor certa quebra os obeliscos do Hélios.'),
       line('mirror', 0xdfe8ff, 'Espelho', 'Os raios fazem ricochete nele. Só se parte congelado e não é preciso destruí-lo para passar de nível.'),
       line('ice', 0xffffff, 'Cristal-alvo', 'Mostra um símbolo e só abre com o raio dessa cor. Larga sempre uma cápsula boa e fragmentos. Não é obrigatório.'),
       el('h3', { class: 'group' }, 'Cápsulas'),

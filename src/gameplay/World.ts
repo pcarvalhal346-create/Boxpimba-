@@ -286,6 +286,7 @@ export class World {
     if (slot >= 0) this.bricks[slot] = b;
     else this.bricks.push(b);
     if (BRICKS[type].required) this.requiredLeft++;
+    this.emit({ type: 'brickSpawned', brick: b });
   }
 
   spawnFragment(x: number, y: number, ttl: number): void {
@@ -361,7 +362,8 @@ export class World {
     if (weak && this.phase === 'playing') return weak;
     let best: Brick | null = null;
     for (const b of this.bricks) {
-      if (!this.vulnerable(b) || skip?.has(b)) continue;
+      // In a boss fight prisms are tools: nothing automatic should waste them
+      if (!this.vulnerable(b) || skip?.has(b) || (this.boss && b.type === 'prism')) continue;
       if (!best || b.hp > best.hp || (b.hp === best.hp && b.y > best.y)) best = b;
     }
     if (!best && this.phase === 'playing') return this.boss?.parts.find((p) => p.active && p.role !== 'armor' && !skip?.has(p)) ?? null;
@@ -866,8 +868,8 @@ export class World {
   private castRay(from: Brick, element: Element | null, angle: number, side: number): LightRay {
     const ray: LightRay = { element, points: [[from.x, from.y]], mirrored: false };
     const h = this.hit;
-    const crossed = new Set<Brick>([from]);
-    let last: Brick | null = null;
+    const crossed = new Set<Target>([from]);
+    let last: Target | null = null;
     let a = angle + side * LIGHT.spread;
     let prisms: number = LIGHT.maxCrossings;
     let mirrors: number = LIGHT.maxMirrors;
@@ -880,7 +882,7 @@ export class World {
       const toEnd = uy > 0 ? (ARENA.top - y) / uy : uy < 0 ? (ARENA.bottom - y) / uy : Infinity;
       const far = Math.min(toSide, toEnd);
       let t = 1;
-      let hit: Brick | null = null;
+      let hit: Target | null = null;
       let pillar = false;
       let flat = false;
       for (const p of this.level.pillars) {
@@ -896,7 +898,20 @@ export class World {
           flat = Math.abs(h.ny) > Math.abs(h.nx);
         }
       }
+      if (this.boss && this.phase === 'playing') {
+        for (const p of this.boss.parts) {
+          if (p.active && !crossed.has(p) && sweepCircle(x, y, ux * far, uy * far, 0.03, p.x, p.y, p.r, h) && h.t < t) { t = h.t; hit = p; }
+        }
+      }
       last = hit;
+      if (hit && !isBrick(hit)) {
+        ray.points.push([x + ux * far * t, y + uy * far * t]);
+        const armor = hit.role === 'armor';
+        this.lightBoss(hit, element);
+        if (pass-- <= 0 || armor) return ray;
+        crossed.add(hit);
+        continue;
+      }
       if (hit?.type === 'prism' && prisms > 0) {
         prisms--;
         crossed.add(hit);
@@ -932,10 +947,20 @@ export class World {
       else this.emit({ type: 'brickBlocked', brick: b, x, y });
     } else if (element === 'ice') this.freeze(b);
     else this.damageBrick(b, 1, element === 'energy' ? 'chain' : 'explosion', element, 5);
-    if (!full || !element) return;
+    if (full) this.lightBurst(b, element);
+  }
+  /** Each boss answers to elements in its own way; white light is whatever the part asks for */
+  private lightBoss(p: BossPart, element: Element | null): void {
+    if (element === 'ice') this.boss!.chilled = Math.max(this.boss!.chilled, 2.5);
+    this.damageTarget(p, 1, 'light', element ?? p.lock, 5);
+    if (this.stats.light.full) this.lightBurst(p, element);
+  }
+  private lightBurst(from: Target, element: Element | null): void {
+    const { x, y } = from;
+    if (!element) return;
     if (element === 'ice') this.freezeAround(x, y, 1);
     else if (element === 'fire') this.queueExplosion(x, y, 0.95, 1, 4, 0.08);
-    else this.chains.push({ x, y, t: 0.05, jumps: 2, step: 0, visited: new Set<object>([b]) });
+    else this.chains.push({ x, y, t: 0.05, jumps: 2, step: 0, visited: new Set<object>([from]) });
   }
 
   private openSeal(b: Brick, element: Element): void {

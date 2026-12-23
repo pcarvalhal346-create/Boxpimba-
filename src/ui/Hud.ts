@@ -72,6 +72,9 @@ export class Hud {
   explainLight(): void {
     if (!this.explained.has('light')) this.note('light', 'Luz dividida', 'Acertar num bloco cor-de-rosa parte a luz da bola em três raios: fogo, gelo e energia.', 0xe6ebff);
   }
+  explainBossLight(): void {
+    if (!this.explained.has('bossLight')) this.note('bossLight', 'Vira a luz contra ele', 'Acerta nos blocos cor-de-rosa: os três raios atingem o boss.', 0xe250b4);
+  }
   explainSeal(): void {
     if (!this.explained.has('seal')) this.note('seal', 'Cristal-alvo', 'Só abre com um raio da cor do símbolo. Acerta num bloco cor-de-rosa para lançar raios.', 0xe6ebff);
   }

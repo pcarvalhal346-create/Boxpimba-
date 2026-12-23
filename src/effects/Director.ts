@@ -261,6 +261,13 @@ export class Director {
         }
         this.shake(0.08);
         break;
+      case 'brickSpawned': {
+        const hex = brickColor(v.look, e.brick);
+        v.waves.ring(e.brick.x, e.brick.y, 1.1, 0.45, hex);
+        this.sparks(e.brick.x, e.brick.y, 8, 2.6, hex, { gravity: 0, life: 0.45 });
+        if (e.brick.type === 'prism') this.play('prism', 0.75, 0.5);
+        break;
+      }
       case 'sealOpened': {
         const hex = tint(e.element);
         this.play('unlock', 1.15);

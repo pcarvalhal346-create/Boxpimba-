@@ -68,6 +68,11 @@ export const LIGHT = {
   sealReach: 0.25,
   /** Fragments inside a seal */
   sealLoot: 3,
+  /** Boss fights: seconds before the first pair of prisms, and between the last one breaking and the next pair */
+  bossFirst: 3,
+  bossEvery: 8,
+  /** Below every boss part, so the ball meets a prism first and only light goes on */
+  bossRow: 11,
   /** Most charges light can put on a ball */
   maxCharges: 5,
 } as const;

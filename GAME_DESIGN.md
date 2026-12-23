@@ -48,7 +48,7 @@ A partir do segundo nível há peças feitas para a luz, sempre opcionais:
 - **Espelhos:** refletem os raios como refletem a bola. Só se partem congelados. Ficam quase sempre no topo, para devolverem a luz à formação.
 - **Cristais-alvo:** mostram um elemento e só abrem com o raio dessa cor, que não precisa de acertar em cheio. Dão uma cápsula boa e 3 fragmentos. Um bot que não aponta abre cerca de 27 %.
 
-A categoria de melhorias **Luz** junta-lhes Lente (atravessa blocos), Retorno de Luz (carrega a bola), Quarto Raio (branco, abre qualquer alvo), Sala de Espelhos (ressalta nas paredes) e, por fragmentos, Arco-Íris (raios com o efeito completo do elemento). Nos bosses não há Prismas, por isso estas melhorias não ajudam lá.
+A categoria de melhorias **Luz** junta-lhes Lente (atravessa blocos), Retorno de Luz (carrega a bola), Quarto Raio (branco, abre qualquer alvo), Sala de Espelhos (ressalta nas paredes) e, por fragmentos, Arco-Íris (raios com o efeito completo do elemento).
 
 Em troca dos raios há mais blocos duros, menos uma cápsula por nível e bola um pouco mais rápida.
 
@@ -73,6 +73,8 @@ O gerador valida cada nível: tudo o que é obrigatório destruir tem de ser alc
 - **Prismarca:** seis escudos em órbita. O gelo abranda-os e abre o caminho até ao núcleo.
 - **Leviatã:** só é vulnerável quando abre a boca para inspirar. O fogo derrete a armadura.
 - **Hélios Partido:** três obeliscos, cada um quebrado pelo elemento que mostra; depois o núcleo fica exposto.
+
+Durante o combate aparecem pares de Prismas por baixo do boss (os primeiros aos 3 s, os seguintes 8 s depois de se gastarem). Cada raio tira um ponto ao que atinge e respeita as regras do boss: o gelo abranda-o, o fogo derrete a armadura do Leviatã, a energia conduz-se pelo corpo até à cabeça e a cor certa parte os obeliscos mais depressa. As melhorias de luz também contam aqui.
 
 Todos têm duas fases e ataques anunciados. Os ataques não tiram vidas: **apagam uma zona da plataforma** durante 3,5 s. Isto mantém a bola como única ameaça de morte e ataca aquilo que interessa neste jogo, a escolha de elemento.
 
@@ -105,10 +107,10 @@ Percentagem de vitórias por nível de perícia simulada, 60 a 200 partidas cada
 | Perícia | Prisma (zonas) | Clássica |
 | --- | --- | --- |
 | 0,45 | 19 % | 20 % |
-| 0,55 | 51 % | 48 % |
+| 0,55 | 49 % | 51 % |
 | 0,70 | 100 % | 100 % |
 
-Um nível demora 19 a 54 s e um boss 54 a 81 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
+Um nível demora 19 a 54 s e um boss 52 a 77 s (medianas, conforme a plataforma). O bot não é uma pessoa: estes números servem para comparar alterações, não para prever jogadores.
 
 ## Leitura visual
 

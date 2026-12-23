@@ -76,7 +76,7 @@ export class Leviathan extends Boss {
       this.ping(w, part, element);
       return;
     }
-    if (part !== this.head && element === 'energy' && cause === 'ball') this.hurt(w, 1, this.head, element);
+    if (part !== this.head && element === 'energy' && (cause === 'ball' || cause === 'light')) this.hurt(w, 1, this.head, element);
     super.hit(w, part, part === this.head && cause !== 'ball' ? Math.min(1, amount) : amount, cause, element);
   }
 

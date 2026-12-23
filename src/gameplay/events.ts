@@ -2,7 +2,8 @@ import type { Element } from '../elements/elements';
 import type { PowerId } from '../config/powers';
 import type { Brick } from '../entities/brick';
 
-export type DamageCause = 'ball' | 'explosion' | 'chain' | 'burn' | 'projectile';
+/** light: a ray touching a boss */
+export type DamageCause = 'ball' | 'light' | 'explosion' | 'chain' | 'burn' | 'projectile';
 
 /** `element` null = white light */
 export interface LightRay { element: Element | null; points: [number, number][]; mirrored: boolean }
@@ -17,6 +18,8 @@ export type GameEvent =
   | { type: 'brickHit'; brick: Brick; cause: DamageCause; element: Element | null }
   | { type: 'brickBlocked'; brick: Brick; x: number; y: number }
   | { type: 'brickDestroyed'; brick: Brick; cause: DamageCause; element: Element | null; shattered: boolean; points: number }
+  /** Appeared in the middle of a level */
+  | { type: 'brickSpawned'; brick: Brick }
   | { type: 'freeze'; brick: Brick }
   | { type: 'explosion'; x: number; y: number; radius: number; thermal: boolean; cross: boolean }
   | { type: 'chain'; x1: number; y1: number; x2: number; y2: number }

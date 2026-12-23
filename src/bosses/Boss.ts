@@ -1,3 +1,4 @@
+import { GRID, LIGHT } from '../config/gameplay';
 import type { Element } from '../elements/elements';
 import type { DamageCause } from '../gameplay/events';
 import type { World } from '../gameplay/World';
@@ -40,6 +41,8 @@ export abstract class Boss {
   exposed = true;
   readonly parts: BossPart[] = [];
   hp: number;
+  private prismIn: number = LIGHT.bossFirst;
+  private prismWave = 0;
 
   protected constructor(readonly info: BossInfo, readonly maxHp: number) {
     this.hp = maxHp;
@@ -62,6 +65,18 @@ export abstract class Boss {
     const slowed = dt * (this.chilled > 0 ? 0.35 : 1);
     this.time += slowed;
     this.update(slowed, w);
+    if (w.level.light) this.offerPrisms(dt, w);
+  }
+
+  /** Pairs of prisms under the boss: hitting one turns the ball's light against it */
+  private offerPrisms(dt: number, w: World): void {
+    if (w.bricks.some((b) => b.alive && b.type === 'prism') || (this.prismIn -= dt) > 0) return;
+    const col = [2, 1, 3][this.prismWave % 3]!;
+    for (const c of [col, GRID.cols - 1 - col]) w.spawnBrick('prism', c, LIGHT.bossRow);
+    // A ball in the way can block both: try again on the next step
+    if (!w.bricks.some((b) => b.alive && b.type === 'prism')) return;
+    this.prismIn = LIGHT.bossEvery;
+    this.prismWave++;
   }
 
   /** Default reactions; bosses override to add their own elemental rules. */
