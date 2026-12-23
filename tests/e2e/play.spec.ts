@@ -133,3 +133,24 @@ test('the plain paddle plays a whole level', async ({ page }) => {
   });
   expect(cleared).toBe(true);
 });
+
+test('a boss ends in slow motion and a close-up, then hands the screen back untouched', async ({ page }) => {
+  await open(page);
+  const width = (): Promise<number> => page.evaluate(() => { const c = window.__prism.game.renderer.camera; return c.right - c.left; });
+  const full = await width();
+  await page.evaluate(() => {
+    const p = window.__prism;
+    p.goto(3);
+    p.autopilot = true;
+    p.advance(30, () => p.game.world!.phase === 'playing');
+    p.game.world!.boss!.phase = 2;
+    p.game.world!.boss!.hp = 0;
+  });
+  await expect.poll(() => page.evaluate(() => window.__prism.game.loop.timeScale)).toBeLessThan(0.5);
+  await expect.poll(width).toBeLessThan(full * 0.8);
+  await screen(page, 'choose');
+  await expect.poll(() => page.evaluate(() => window.__prism.game.loop.timeScale)).toBeGreaterThan(0.95);
+  await page.locator('section.on [data-upgrade]').first().tap();
+  await expect.poll(() => page.evaluate(() => window.__prism.game.run!.stage)).toBe(4);
+  await expect.poll(async () => Math.abs((await width()) - full)).toBeLessThan(0.01);
+});

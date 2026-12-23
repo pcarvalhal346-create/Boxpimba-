@@ -3,7 +3,7 @@
 ## Feito
 
 - [x] Simulação determinista com colisão contínua
-- [x] 33 melhorias, geração de níveis validada, três biomas, três bosses
+- [x] 38 melhorias, geração de níveis validada, três biomas, três bosses
 - [x] Progressão, conquistas, estatísticas, gravação versionada e retoma da partida
 - [x] Render, efeitos, som sintetizado e interface por toque
 - [x] Tutorial interativo
@@ -14,6 +14,7 @@
 - [x] Cristal refrativo em blocos, bosses, plataforma e menu; luz que se divide nos Prismas
 - [x] Espelhos, cristais-alvo e cinco melhorias de luz
 - [x] Prismas nos combates com bosses, para virar a luz contra eles
+- [x] Mira da luz e momento final dos bosses
 - [x] Projeto Android configurado; APK de teste e AAB (sem assinatura) compilados pela linha de comandos
 
 ## Por validar

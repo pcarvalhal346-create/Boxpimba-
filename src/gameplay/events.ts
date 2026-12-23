@@ -2,6 +2,17 @@ import type { Element } from '../elements/elements';
 import type { PowerId } from '../config/powers';
 import type { Brick } from '../entities/brick';
 
+/** Where light would go if the ball kept its course. A picture for the player: computing it changes nothing. */
+export interface LightAim {
+  /** The ball's way to the prism, from where the player can still change it */
+  path: [number, number][];
+  rays: LightRay[];
+  /** Seals that would open */
+  opens: Brick[];
+  /** The shot has not left the paddle yet */
+  pending: boolean;
+}
+
 /** light: a ray touching a boss */
 export type DamageCause = 'ball' | 'light' | 'explosion' | 'chain' | 'burn' | 'projectile';
 

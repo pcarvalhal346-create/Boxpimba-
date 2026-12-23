@@ -89,12 +89,13 @@ Horizontal. Os fragmentos ganham-se a jogar e compram estilos, não potência: c
 ## Ajudas discretas
 
 - Com quatro blocos ou menos e 7 s sem acertar, a bola curva ligeiramente para eles. Evita o pior momento do género.
+- **Mira da luz:** se o ressalto que se prepara levar a bola a um Prisma, tracejados mostram para onde sairá cada raio, e um anel marca o cristal-alvo que vai abrir. Muda enquanto se move a plataforma. Só aparece quando há um Prisma no caminho e desliga-se nas Definições.
 - Após 14 ressaltos sem efeito, o trajeto é desviado. Não há ciclos infinitos.
 - A bola nunca fica quase horizontal.
 
 ## Sensação
 
-Os efeitos seguem uma escala: ressalto, bloco, explosão, choque térmico, fase de boss, morte de boss. Só os últimos usam tremor forte e câmara lenta. As pausas de impacto vão de 12 a 80 ms e nunca bloqueiam o input. O combo ouve-se: cada bloco do combo soa um quarto de tom acima do anterior.
+Os efeitos seguem uma escala: ressalto, bloco, explosão, choque térmico, fase de boss, morte de boss. Só os últimos usam tremor forte e câmara lenta. As pausas de impacto vão de 12 a 80 ms e nunca bloqueiam o input. O fim de um boss é o ponto mais alto: a câmara aproxima-se, a luz sai por fendas durante 1,25 s e o corpo rebenta em centenas de pedaços. Sem clarão branco, e sem movimento de câmara para quem desligou o tremor. O combo ouve-se: cada bloco do combo soa um quarto de tom acima do anterior.
 
 ## Direção de arte
 

@@ -14,6 +14,8 @@ export interface Settings {
   music: number;
   shake: boolean;
   haptics: boolean;
+  /** Shows where split light would go */
+  aim: boolean;
   /** Finger travel to paddle travel ratio */
   sensitivity: number;
 }
@@ -56,7 +58,7 @@ export const defaultProfile = (): Profile => ({
   },
   best: [],
   tutorialDone: false,
-  settings: { quality: 'auto', sound: 0.8, music: 0.5, shake: true, haptics: true, sensitivity: 1.25 },
+  settings: { quality: 'auto', sound: 0.8, music: 0.5, shake: true, haptics: true, aim: true, sensitivity: 1.25 },
 });
 
 // ───────────────────────── validation: anything may be in storage, only sane values come out
@@ -118,6 +120,7 @@ export function parseProfile(text: string | null): { profile: Profile; status: '
       music: num(s.music, base.settings.music, 0, 1),
       shake: bool(s.shake, true),
       haptics: bool(s.haptics, true),
+      aim: bool(s.aim, base.settings.aim),
       sensitivity: num(s.sensitivity, base.settings.sensitivity, 0.8, 2),
     },
   };

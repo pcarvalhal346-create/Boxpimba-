@@ -16,6 +16,11 @@ const WHITE = 0xe9efff;
 const tint = (e: Element | null): number => (e ? ELEMENTS[e].color : WHITE);
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
+/** Real seconds: the burst, and when the camera and time let go */
+const FINALE = { burst: 1.25, hold: 1.9 } as const;
+/** Cuts used for pieces of a boss: chunky ones, and enough of them that no ring overflows */
+const WRECK_SOLIDS = ['bastion', 'monolith', 'shard', 'prism'] as const;
+
 /** Turns simulation events into light, sound, camera and touch feedback. Never touches the simulation. */
 export class Director {
   shakeOn = true;
@@ -23,7 +28,9 @@ export class Director {
   particles = 1;
   private trauma = 0;
   private seed = 0;
-  private slow = 0;
+  /** The end of a boss, in real seconds: light breaks out, then the body bursts */
+  private finale: { t: number; x: number; y: number; burst: boolean } | null = null;
+  private zoom = 0;
   private readonly blast = { x: 0, y: 0, at: -1 };
 
   constructor(private readonly view: GameView, private readonly renderer: Renderer, private readonly sound: Sound, private readonly loop: GameLoop) {
@@ -71,15 +78,58 @@ export class Director {
     this.trauma = Math.max(0, this.trauma - dt * 1.9);
     this.seed += dt * 34;
     const k = this.trauma * this.trauma * 0.3;
-    this.renderer.setShake(k * Math.sin(this.seed * 1.7 + 1) , k * Math.sin(this.seed * 2.3 + 4));
-    this.slow = Math.max(0, this.slow - dt);
-    const goal = playing && this.slow > 0 ? 0.22 : 1;
+    this.renderer.setShake(k * Math.sin(this.seed * 1.7 + 1), k * Math.sin(this.seed * 2.3 + 4));
+    const goal = playing && this.finale ? this.playFinale(this.finale, dt) : 1;
     this.loop.timeScale += (goal - this.loop.timeScale) * damp(goal < 1 ? 30 : 5, dt);
   }
   reset(): void {
     this.trauma = 0;
-    this.slow = 0;
+    this.finale = null;
+    this.zoom = 0;
+    this.renderer.setFocus(0, 0, 0);
+    this.renderer.setShake(0, 0);
     this.loop.timeScale = 1;
+  }
+
+  /** Advances the last seconds of a boss. Returns how fast time should run. */
+  private playFinale(f: NonNullable<Director['finale']>, dt: number): number {
+    f.t += dt;
+    // Players who turned shaking off get no camera moves either
+    const close = this.shakeOn && f.t < FINALE.hold;
+    this.zoom += ((close ? 1 : 0) - this.zoom) * damp(close ? 3.2 : 2.6, dt);
+    this.renderer.setFocus(f.x, f.y, this.zoom);
+    if (!f.burst) {
+      this.view.boss.charge = Math.min(1, f.t / FINALE.burst);
+      if (f.t >= FINALE.burst) {
+        f.burst = true;
+        this.burstBoss(f.x, f.y);
+      }
+    }
+    return f.t < FINALE.burst ? 0.12 : f.t < FINALE.hold ? 0.3 : 1;
+  }
+  private burstBoss(x: number, y: number): void {
+    const v = this.view;
+    this.play('bossDown');
+    let n = 0;
+    for (const p of v.boss.explode()) {
+      const count = Math.ceil((p.heart ? 14 : 2) * Math.min(1, this.particles + 0.3));
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = p.r * Math.sqrt(Math.random());
+        const px = p.x + Math.cos(a) * r;
+        const py = p.y + Math.sin(a) * r;
+        const len = Math.hypot(px - x, py - y) || 1;
+        v.shatter.spawn(WRECK_SOLIDS[n++ % WRECK_SOLIDS.length]!, px, py, (px - x) / len, (py - y) / len, rnd(1.3, 2.2), p.hex, false);
+      }
+      this.shards(p.x, p.y, p.heart ? 60 : 9, 8, p.hex, p.r, 0.12);
+    }
+    // Dim on purpose: a white flash would hide the pieces and hurt the eyes
+    v.waves.ring(x, y, 3.4, 0.4, 0x7c7894);
+    v.waves.ring(x, y, 6.5, 0.7, 0x2c2a44);
+    this.renderer.ripples(x, y, 6);
+    for (const e of ['fire', 'ice', 'energy'] as const) this.sparks(x, y, 34, 12, ELEMENTS[e].color, { life: 1, size: 0.12, gravity: -1 });
+    this.shake(1);
+    this.buzz([40, 60, 90]);
   }
 
   handle(e: GameEvent, w: World): void {
@@ -329,15 +379,12 @@ export class Director {
         this.stop(0.08);
         break;
       case 'bossDefeated':
-        this.play('bossDown');
-        v.boss.dying = true;
-        for (let i = 0; i < 3; i++) v.waves.ring(e.x, e.y, 3 + i * 2.4, 0.7 + i * 0.35, v.look.key);
-        this.renderer.ripples(e.x, e.y, 6);
-        this.shards(e.x, e.y, 70, 8, v.look.rail, 0.9, 0.14);
-        this.sparks(e.x, e.y, 60, 11, v.look.ambient, { life: 1.1, size: 0.12, gravity: -1 });
-        this.shake(0.9);
-        this.slow = 0.9;
-        this.buzz([40, 60, 90]);
+        this.finale = { t: 0, x: e.x, y: e.y, burst: false };
+        this.play('bossPhase', 0.6);
+        v.waves.ring(e.x, e.y, 2.4, 0.3, WHITE);
+        this.shake(0.4);
+        this.stop(0.1);
+        this.buzz(30);
         break;
       case 'levelStarted':
         v.startLevel(w);

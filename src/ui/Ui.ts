@@ -183,6 +183,7 @@ export class Ui {
       row('energy', 'Energia', 'O raio salta de bloco em bloco e chega onde a bola não passa.'),
       el('h3', { class: 'group' }, 'Luz'),
       line('light', 0xe250b4, 'Prisma', 'O bloco cor-de-rosa. Quando a bola lhe acerta, a luz sai em três raios: um queima, um congela e outro eletrifica o primeiro bloco que encontrar. Outro Prisma pelo caminho desvia o raio.'),
+      line('light', 0xe6ebff, 'Mira da luz', 'Se a bola for a caminho de um Prisma, os tracejados mostram para onde sairá cada raio. Move a plataforma por baixo da bola para os apontar. Um anel marca o cristal-alvo que vai abrir. Podes desligá-la nas Definições.'),
       line('light', 0xe6ebff, 'Luz contra os bosses', 'Durante o combate surgem Prismas por baixo do boss. O gelo abranda-o, o fogo derrete a armadura do Leviatã e a cor certa quebra os obeliscos do Hélios.'),
       line('mirror', 0xdfe8ff, 'Espelho', 'Os raios fazem ricochete nele. Só se parte congelado e não é preciso destruí-lo para passar de nível.'),
       line('ice', 0xffffff, 'Cristal-alvo', 'Mostra um símbolo e só abre com o raio dessa cor. Larga sempre uma cápsula boa e fragmentos. Não é obrigatório.'),
@@ -271,7 +272,7 @@ export class Ui {
       paint();
       return el('div', { class: 'set' }, el('label', {}, label, out), input);
     };
-    const toggle = (label: string, key: 'shake' | 'haptics'): HTMLElement => {
+    const toggle = (label: string, key: 'shake' | 'haptics' | 'aim'): HTMLElement => {
       const b = el('button', { class: 'toggle', role: 'switch', 'aria-checked': String(s[key]), 'data-id': key, click: () => { s[key] = !s[key]; b.setAttribute('aria-checked', String(s[key])); changed(); } }, label, el('i'));
       return b;
     };
@@ -293,7 +294,7 @@ export class Ui {
         el('div', { class: 'set rise' }, el('label', {}, 'Qualidade gráfica'), seg, now),
         slider('Efeitos sonoros', 'sound', 0, 1, pct), slider('Ambiente', 'music', 0, 1, pct),
         slider('Sensibilidade do toque', 'sensitivity', 0.8, 2, (v) => `${v.toFixed(2).replace('.', ',')}×`),
-        toggle('Tremor de ecrã', 'shake'), toggle('Vibração', 'haptics'),
+        toggle('Tremor de ecrã', 'shake'), toggle('Vibração', 'haptics'), toggle('Mira da luz', 'aim'),
         ...(host.run ? [] : [
           el('div', { class: 'stack', '--i': 6 },
             el('span'),

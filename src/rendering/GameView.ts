@@ -52,6 +52,11 @@ export class GameView {
   private showcase: { build: Build; kind: 'paddle' | 'ball' } | null = null;
   private readonly model = makeBall(-1, 0.17, 1);
   private showTime = 0;
+  /** Setting: draw where split light would go */
+  aimOn = true;
+  /** The player is being shown a shot they can still change */
+  aiming = false;
+  private aimFade = 0;
   private glass = false;
 
   constructor(private readonly renderer: () => Renderer) {
@@ -173,6 +178,7 @@ export class GameView {
       { x: w.paddle.x + w.paddle.vx * ahead * 0.5, y: w.paddle.y, width: w.paddle.width, zones: w.stats.zones, disabled: w.paddle.disabled, stacks: w.build.stacks, carried: w.powers.element }, d, dt, t,
     );
     this.balls.update(w.balls, d, dt, w.phase === 'playing' || w.phase === 'cleared' ? ahead : 0, t, this.ballColor);
+    this.drawAim(w, dt);
     this.boss.update(d, dt, t, w.phase === 'intro' ? Math.min(1, 1 - Math.pow(1 - Math.min(1, w.phaseTime / 1.7), 3)) : 1);
 
     for (const b of w.bricks) {
@@ -222,6 +228,26 @@ export class GameView {
     }
     this.bits.commit(n);
     if (this.glass) this.drawCaustics(w);
+  }
+
+  private drawAim(w: World, dt: number): void {
+    const aim = this.aimOn ? w.previewLight() : null;
+    this.aiming = !!aim?.pending && w.phase === 'playing';
+    this.aimFade = aim ? Math.min(1, this.aimFade + dt * 7) : 0;
+    if (!aim) return;
+    const d = this.decals;
+    const k = this.aimFade;
+    const trace = (points: readonly (readonly [number, number])[], hex: number, half: number, alpha: number): void => {
+      let gone = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i - 1]!;
+        const [x2, y2] = points[i]!;
+        gone += d.line(Decal.trace, x1, y1 - 0.07, x2, y2 - 0.07, 0.5, half, hex, alpha, gone);
+      }
+    };
+    if (aim.pending) trace(aim.path, 0xdfe6ff, 0.035, 0.32 * k);
+    for (const r of aim.rays) trace(r.points, r.element ? ELEMENTS[r.element].color : 0xffffff, 0.055, 0.95 * k);
+    for (const b of aim.opens) d.draw(Decal.ring, b.x, b.y - 0.07, 0.5, 0.78, 0.62, 0xffffff, 1.2 * k, 0, 10);
   }
 
   /** Bricks near a ball throw its light away from it, across the floor */

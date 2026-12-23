@@ -83,6 +83,29 @@ describe.each(['prismarca', 'leviata', 'helios'])('%s body', (id) => {
   });
 });
 
+describe.each(['prismarca', 'leviata', 'helios'])('%s end', (id) => {
+  it('leaks light, bursts once into pieces inside the arena, and a new boss starts whole', () => {
+    const w = fight(id);
+    const view = new BossView();
+    const lines: number[] = [];
+    const decals = { draw: () => {}, line: (kind: number) => lines.push(kind) } as unknown as Decals;
+    view.show(w.boss);
+    view.update(decals, 1 / 60, 0, 1);
+    expect(lines).toHaveLength(0);
+    view.charge = 1;
+    view.update(decals, 1 / 60, 0, 1);
+    expect(lines.length).toBeGreaterThan(8);
+    const wreck = view.explode();
+    expect(wreck.filter((p) => p.heart)).toHaveLength(1);
+    expect(wreck.length).toBeGreaterThan(1);
+    for (const p of wreck) expect(Math.abs(p.x)).toBeLessThan(ARENA.right);
+    expect(view.explode()).toHaveLength(0);
+    view.show(fight(id).boss);
+    expect(view.charge).toBe(0);
+    expect(view.explode().length).toBeGreaterThan(0);
+  });
+});
+
 describe('prismarca', () => {
   it('shields absorb hits and grow back; the core takes damage', () => {
     const w = fight('prismarca');

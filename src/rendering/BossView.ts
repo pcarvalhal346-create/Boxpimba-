@@ -269,11 +269,24 @@ const MODELS: Readonly<Record<string, () => Model>> = {
   helios: () => new HeliosModel(),
 };
 
+/** Colours of the wreck, those of the second phase: heart, then the rest of the body */
+const WRECK: Readonly<Record<string, readonly [number, number]>> = {
+  prismarca: [0xff3d8a, 0xe04a92],
+  leviata: [0x2f8fd0, 0x2c78c0],
+  helios: [0xff4256, 0x8d8398],
+};
+const SHAFTS = [ELEMENTS.fire.color, 0xffffff, ELEMENTS.ice.color, 0xffffff, ELEMENTS.energy.color];
+const SHAFT_COUNT = 13;
+const heartOf = (b: Boss): number => WRECK[b.info.id]![0];
+export interface Wreck { x: number; y: number; r: number; hex: number; heart: boolean }
+
 export class BossView extends Group {
   private model: Model | null = null;
   private boss: Boss | null = null;
-  private death = 0;
-  dying = false;
+  /** 0..1 while the light breaks out of a beaten boss */
+  charge = 0;
+  /** Seconds since it burst; negative = still whole */
+  private burst = -1;
   onShed: OnShed = () => {};
 
   show(boss: Boss | null): void {
@@ -281,8 +294,8 @@ export class BossView extends Group {
     this.model?.release();
     this.model = null;
     this.boss = boss;
-    this.death = 0;
-    this.dying = false;
+    this.charge = 0;
+    this.burst = -1;
     if (boss) {
       this.model = MODELS[boss.info.id]!();
       this.model.onShed = (...a) => this.onShed(...a);
@@ -294,11 +307,39 @@ export class BossView extends Group {
     if (!b) return;
     for (const p of b.parts) if (Math.hypot(p.x - x, p.y - y) < 0.05) this.model?.hit(p.key);
   }
+  /** Takes the model away and says where its pieces should start */
+  explode(): Wreck[] {
+    const b = this.boss;
+    if (!b || this.burst >= 0) return [];
+    this.burst = 0;
+    const [heart, rest] = WRECK[b.info.id]!;
+    return b.parts.filter((p, i) => i === 0 || p.active || p.role === 'shield')
+      .map((p) => ({ x: p.x, y: p.y, r: p.r, hex: p === b.parts[0] ? heart : rest, heart: p === b.parts[0] }));
+  }
   /** `enter` 0..1 during the entrance */
   update(decals: Decals, dt: number, time: number, enter: number): void {
-    if (!this.model || !this.boss) return;
-    if (this.dying) this.death = Math.min(1, this.death + dt / 1.9);
-    this.model.visible = this.death < 1;
-    if (this.model.visible) this.model.draw(this.boss, decals, dt, time, enter, this.death);
+    const b = this.boss;
+    if (!this.model || !b) return;
+    this.model.visible = this.burst < 0;
+    if (this.burst >= 0) {
+      this.burst += dt;
+      const k = 1 - this.burst / 0.55;
+      if (k > 0) decals.draw(Decal.halo, b.x, b.y, 0.8, 4.5 - k, 4.5 - k, heartOf(b), 0.9 * k * k);
+      return;
+    }
+    this.model.draw(b, decals, dt, time, enter, this.charge * 0.22);
+    if (this.charge > 0) this.leak(b, decals);
+  }
+  /** Shafts of light find their way out one after another */
+  private leak(b: Boss, d: Decals): void {
+    d.draw(Decal.halo, b.x, b.y, 0.8, 1.2 + this.charge * 1.6, 1.2 + this.charge * 1.6, 0xffffff, 0.3 + this.charge * 1.3);
+    for (let i = 0; i < SHAFT_COUNT; i++) {
+      const k = Math.min(1, Math.max(0, (this.charge - (i / SHAFT_COUNT) * 0.75) / 0.25));
+      if (k <= 0) continue;
+      // The golden angle keeps neighbours from appearing in order
+      const a = i * 2.39996 + this.charge * 0.35;
+      const len = (3.4 + ((i * 7) % 5) * 0.7) * (1 - Math.pow(1 - k, 3));
+      d.line(Decal.shaft, b.x, b.y, b.x + Math.cos(a) * len, b.y + Math.sin(a) * len, 0.75, 0.34, SHAFTS[i % SHAFTS.length]!, 1.5 * k);
+    }
   }
 }

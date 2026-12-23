@@ -7,7 +7,12 @@ import { IcosahedronGeometry } from 'three';
 import { gem, trianglesOf } from '../../src/rendering/facets';
 import { gemPlanes } from '../../src/rendering/glass';
 import { SOLIDS } from '../../src/rendering/BricksView';
-import { at, count, makeWorld, shoot } from './helpers';
+import { SIM_DT } from '../../src/core/GameLoop';
+import { Bot } from '../../src/gameplay/Bot';
+import type { LightAim } from '../../src/gameplay/events';
+import { World } from '../../src/gameplay/World';
+import { Rng } from '../../src/utils/rng';
+import { at, count, makeBuild, makeWorld, run, shoot } from './helpers';
 
 const split = (ev: GameEvent[]): Extract<GameEvent, { type: 'lightSplit' }> => ev.find((e) => e.type === 'lightSplit') as never;
 
@@ -126,5 +131,68 @@ describe('gem planes', () => {
         expect(t, type).toBeLessThan(1.5);
       }
     }
+  });
+});
+
+describe('light aim', () => {
+  /** Plays generated levels with the bot, asking for the preview along the way */
+  const play = (seed: number, stage: number, seconds: number, each: (w: World) => void, after: (w: World, ev: GameEvent[]) => void = () => {}): World => {
+    const w = new World(makeBuild(), seed, generateLevel(seed, stage));
+    const rng = Rng.stream(seed, 'bot');
+    const bot = new Bot(() => rng.next(), 0.9);
+    const input = { targetX: null as number | null, action: false };
+    for (let t = 0; t < seconds && w.phase !== 'over'; t += SIM_DT) {
+      bot.think(w, input);
+      each(w);
+      w.step(SIM_DT, input);
+      after(w, w.events.splice(0));
+    }
+    return w;
+  };
+  it('never changes the game it looks at', () => {
+    for (const stage of [1, 3, 5, 9, 11]) {
+      const picture = (w: World): string => JSON.stringify([w.score, w.loot, w.lives, w.balls, w.bricks, w.boss?.hp, w.combo]);
+      const plain = play(5, stage, 12, () => {});
+      const watched = play(5, stage, 12, (w) => { w.previewLight(); });
+      expect(picture(watched), `stage ${stage}`).toBe(picture(plain));
+    }
+  });
+  it('shows the split that then happens', () => {
+    let splits = 0;
+    let right = 0;
+    for (let seed = 0; seed < 24; seed++) {
+      let last: LightAim | null = null;
+      play(seed, [1, 2, 5, 9][seed % 4]!, 14, (w) => { last = w.balls.length === 1 ? w.previewLight() : null; }, (_, ev) => {
+        const e = ev.find((k) => k.type === 'lightSplit');
+        if (e?.type !== 'lightSplit' || !last) return;
+        splits++;
+        const [x, y] = last.rays[1]!.points[1]!;
+        const [rx, ry] = e.rays[1]!.points[1]!;
+        if (Math.hypot(x - rx, y - ry) < 0.3) right++;
+      });
+    }
+    expect(splits).toBeGreaterThan(25);
+    expect(right / splits).toBeGreaterThan(0.9);
+  });
+  it('follows the paddle while the ball comes down, and marks the seal it would open', () => {
+    const w = makeWorld(['...i....', '........', '........', '...2....'], {}, { light: true });
+    run(w, SIM_DT, null, true);
+    const p = at(w, 3, 3);
+    Object.assign(w.balls[0]!, { held: false, x: p.x, y: -3, vx: 0, vy: -w.balls[0]!.speed });
+    w.paddle.x = p.x;
+    const straight = w.previewLight()!;
+    expect(straight.pending).toBe(true);
+    expect(straight.opens).toEqual([at(w, 3, 0)]);
+    expect(at(w, 3, 0).key).toBe('ice');
+    w.paddle.x = p.x - 0.03;
+    const turned = w.previewLight()!;
+    expect(turned.rays[1]!.points[1]![0]).toBeGreaterThan(straight.rays[1]!.points[1]![0]);
+    w.paddle.x = p.x - 3.2;
+    expect(w.previewLight(), 'no paddle under the ball, no shot').toBeNull();
+  });
+  it('stays quiet without prisms or in the tutorial', () => {
+    expect(makeWorld(['11111111'], {}, { light: true }).previewLight()).toBeNull();
+    const w = makeWorld(['22222222', '22222222']);
+    expect(w.previewLight()).toBeNull();
   });
 });

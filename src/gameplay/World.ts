@@ -10,7 +10,7 @@ import type { Build } from '../upgrades/Build';
 import type { Stats } from '../upgrades/stats';
 import { clamp } from '../utils/math';
 import { Rng } from '../utils/rng';
-import type { DamageCause, GameEvent, LightRay } from './events';
+import type { DamageCause, GameEvent, LightAim, LightRay } from './events';
 import { PowerUps } from './PowerUps';
 import { POWER } from '../config/powers';
 
@@ -43,6 +43,8 @@ export interface WorldStats {
 
 const MAX_CONTACTS = 8;
 const SHARD_SPEED = 13;
+
+type Touch = (target: Target, element: Element | null) => void;
 
 /**
  * Complete, deterministic game state for a run. Knows nothing about rendering, the DOM, audio or
@@ -148,7 +150,7 @@ export class World {
         if (input.action) this.launch();
         break;
       case 'cleared':
-        if (this.phaseTime >= (this.boss ? 2.8 : RULES.clearDelay)) {
+        if (this.phaseTime >= (this.boss ? 2.4 : RULES.clearDelay)) {
           this.setPhase('over');
           this.emit({ type: 'levelDone' });
           return;
@@ -462,12 +464,15 @@ export class World {
       this.balls.push(b);
     }
   }
+  private launchAngle(i: number): number {
+    if (this.balls.length === 1) return BALL.launchAngle * (this.paddle.x > 0 ? -1 : 1);
+    return (i / (this.balls.length - 1) - 0.5) * 1.1;
+  }
   private launch(): void {
     this.setPhase('playing');
     this.lastDamage = this.time;
-    const towards = this.paddle.x > 0 ? -1 : 1;
     this.balls.forEach((b, i) => {
-      const angle = this.balls.length === 1 ? BALL.launchAngle * towards : (i / (this.balls.length - 1) - 0.5) * 1.1;
+      const angle = this.launchAngle(i);
       b.held = false;
       b.vx = Math.sin(angle) * b.speed;
       b.vy = Math.cos(angle) * b.speed;
@@ -653,9 +658,9 @@ export class World {
   }
 
   /** Forces that bend the path. They can never flip vy, so a ball can't be trapped in an orbit. */
-  private steer(b: Ball, dt: number): void {
+  private steer(b: Ball, dt: number, now = this.time): void {
     const L = this.level;
-    if (L.current && this.phase === 'playing') b.vx += Math.sin(this.time * 0.55) * L.current * dt;
+    if (L.current && this.phase === 'playing') b.vx += Math.sin(now * 0.55) * L.current * dt;
     if (L.well) {
       const dx = L.well.x - b.x;
       const dy = L.well.y - b.y;
@@ -675,8 +680,8 @@ export class World {
       const t = this.nearestTarget(b.x, b.y + 1.5, 9, null, true);
       if (t && t.y > b.y) {
         const want = Math.atan2(t.x - b.x, t.y - b.y);
-        const now = Math.atan2(b.vx, b.vy);
-        const a = now + clamp(want - now, -turn * dt, turn * dt);
+        const course = Math.atan2(b.vx, b.vy);
+        const a = course + clamp(want - course, -turn * dt, turn * dt);
         b.vx = Math.sin(a) * b.speed;
         b.vy = Math.cos(a) * b.speed;
       }
@@ -856,16 +861,107 @@ export class World {
     }
   }
 
+  /**
+   * The next split, if the current course leads to a prism: first for the shot still to be played (a ball on its
+   * way down to the paddle, or resting on it), then for one already going up. Read-only, like all of its helpers.
+   */
+  previewLight(): LightAim | null {
+    if (!this.level.light || (this.phase !== 'playing' && this.phase !== 'serve')) return null;
+    if (!this.bricks.some((b) => b.alive && !b.ghost && b.type === 'prism')) return null;
+    let next: Ball | null = null;
+    let rising: Ball | null = null;
+    for (const b of this.balls) {
+      if (b.held || b.vy < 0) { if (!next || b.y < next.y) next = b; }
+      else if (!rising || b.y > rising.y) rising = b;
+    }
+    return (next && this.follow(next)) ?? (rising && this.follow(rising));
+  }
+
+  /** Plays a copy of the ball forward until it meets something that isn't a wall */
+  private follow(from: Ball): LightAim | null {
+    const b: Ball = { ...from };
+    const p = this.paddle;
+    let bounced = from.held;
+    if (from.held) {
+      const angle = this.phase === 'serve' ? this.launchAngle(this.balls.indexOf(from)) : b.offset * BALL.maxBounceAngle;
+      b.vx = Math.sin(angle) * b.speed;
+      b.vy = Math.cos(angle) * b.speed;
+    }
+    let path: [number, number][] = [[b.x, b.y]];
+    const bends = !!(this.level.current || this.level.well || this.stats.homing);
+    for (let n = 1; n <= LIGHT.aimSteps; n++) {
+      const dt = LIGHT.aimStep;
+      if (b.portalCooldown > 0) b.portalCooldown -= dt;
+      this.steer(b, dt, this.time + n * dt);
+      let left = dt;
+      for (let i = 0; i < MAX_CONTACTS && left > 1e-9; i++) {
+        const dx = b.vx * left;
+        const dy = b.vy * left;
+        const what = this.firstContact(b, dx, dy);
+        const { t, nx, ny, depth } = this.best;
+        b.x += dx * t + (what === null ? 0 : nx * depth);
+        b.y += dy * t + (what === null ? 0 : ny * depth);
+        if (what === null) break;
+        left *= 1 - t;
+        if (what === 'paddle') {
+          if (bounced) return null;
+          bounced = true;
+          b.speed = Math.min(BALL.maxSpeed, b.speed + BALL.speedPerPaddleHit);
+          const angle = clamp((b.x - p.x) / (p.width / 2), -1, 1) * BALL.maxBounceAngle;
+          b.vx = Math.sin(angle) * b.speed;
+          b.vy = Math.cos(angle) * b.speed;
+          b.y = p.y + p.height / 2 + b.radius;
+          path = [[b.x, b.y]];
+          continue;
+        }
+        path.push([b.x, b.y]);
+        if (what !== 'wall' && typeof what !== 'number') {
+          if (!isBrick(what) || what.type !== 'prism') return null;
+          const opens: Brick[] = [];
+          // Each ray finds the field as the ones before it leave it
+          const gone = new Set<Target>();
+          const iced = new Set<Target>();
+          const rays = this.fan(what, Math.atan2(b.vx, b.vy), (o, e) => {
+            if (!isBrick(o)) return;
+            if (o.key) {
+              if (e && e !== o.key) return;
+              opens.push(o);
+              gone.add(o);
+            } else if (e === 'ice') iced.add(o);
+            else if (o.frozen > 0 || iced.has(o) || (this.vulnerable(o) && o.hp <= 1)) gone.add(o);
+          }, gone);
+          return { path, rays, opens, pending: bounced };
+        }
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          b.vx -= 2 * dot * nx;
+          b.vy -= 2 * dot * ny;
+        }
+        this.normalise(b);
+      }
+      if (b.y < ARENA.bottom || this.portalAhead(b)) return null;
+      if (bends && n % 8 === 0) path.push([b.x, b.y]);
+    }
+    return null;
+  }
+  /** What comes out of a portal is anyone's guess, so the preview ends there */
+  private portalAhead(b: Ball): boolean {
+    return !!this.level.portals && b.portalCooldown <= 0 && this.level.portals.some((p) => Math.hypot(b.x - p.x, b.y - p.y) <= 0.42);
+  }
+
   /** White light goes in, the elements come out on the far side. Each ray touches the first brick in its way. */
   private splitLight(from: Brick, angle: number): void {
+    const rays = this.fan(from, angle, (t, e) => { if (isBrick(t)) this.lightTouch(t, e); else this.lightBoss(t, e); });
+    this.emit({ type: 'lightSplit', x: from.x, y: from.y, rays });
+  }
+  private fan(from: Brick, angle: number, touch: Touch, gone?: ReadonlySet<Target>): LightRay[] {
     const { fourth } = this.stats.light;
     const fan: readonly (Element | null)[] = fourth ? ['fire', 'ice', null, 'energy'] : ['fire', 'ice', 'energy'];
-    const rays = fan.map((element, i) => this.castRay(from, element, angle, i - (fan.length - 1) / 2));
-    this.emit({ type: 'lightSplit', x: from.x, y: from.y, rays });
+    return fan.map((element, i) => this.castRay(from, element, angle, i - (fan.length - 1) / 2, touch, gone));
   }
 
   /** Follows one ray through prisms (bends), mirrors (bounces) and whatever upgrades let it cross */
-  private castRay(from: Brick, element: Element | null, angle: number, side: number): LightRay {
+  private castRay(from: Brick, element: Element | null, angle: number, side: number, touch: Touch, gone?: ReadonlySet<Target>): LightRay {
     const ray: LightRay = { element, points: [[from.x, from.y]], mirrored: false };
     const h = this.hit;
     const crossed = new Set<Target>([from]);
@@ -889,7 +985,7 @@ export class World {
         if (sweepCircle(x, y, ux * far, uy * far, 0.03, p.x, p.y, p.r, h) && h.t < t) { t = h.t; pillar = true; }
       }
       for (const b of this.bricks) {
-        if (!b.alive || b.ghost || b === last || crossed.has(b)) continue;
+        if (!b.alive || b.ghost || b === last || crossed.has(b) || gone?.has(b)) continue;
         // A near miss with the right colour counts: aiming light is hard enough
         const r = b.key && (!element || element === b.key) ? LIGHT.sealReach : 0.03;
         if (sweepBox(x, y, ux * far, uy * far, r, b.x, b.y, GRID.brickW / 2, GRID.brickH / 2, h) && h.t < t) {
@@ -907,7 +1003,7 @@ export class World {
       if (hit && !isBrick(hit)) {
         ray.points.push([x + ux * far * t, y + uy * far * t]);
         const armor = hit.role === 'armor';
-        this.lightBoss(hit, element);
+        touch(hit, element);
         if (pass-- <= 0 || armor) return ray;
         crossed.add(hit);
         continue;
@@ -917,18 +1013,18 @@ export class World {
         crossed.add(hit);
         ray.points.push([hit.x, hit.y]);
         a += side * LIGHT.bend;
-        this.lightTouch(hit, element);
+        touch(hit, element);
         continue;
       }
       ray.points.push([x + ux * far * t, y + uy * far * t]);
       if (hit?.type === 'mirror') {
         // A frozen mirror is as fragile as anything else: light breaks it
-        if (hit.frozen > 0) this.lightTouch(hit, element);
+        if (hit.frozen > 0) touch(hit, element);
         else ray.mirrored = true;
         if (mirrors-- <= 0) return ray;
         a = flat ? Math.PI - a : -a;
       } else if (hit) {
-        this.lightTouch(hit, element);
+        touch(hit, element);
         if (pass-- <= 0 || BRICKS[hit.type].armored) return ray;
         crossed.add(hit);
       } else {

@@ -68,6 +68,9 @@ export const LIGHT = {
   sealReach: 0.25,
   /** Fragments inside a seal */
   sealLoot: 3,
+  /** The preview follows the ball for aimSteps * aimStep seconds */
+  aimStep: 1 / 60,
+  aimSteps: 150,
   /** Boss fights: seconds before the first pair of prisms, and between the last one breaking and the next pair */
   bossFirst: 3,
   bossEvery: 8,

@@ -72,6 +72,10 @@ export class Hud {
   explainLight(): void {
     if (!this.explained.has('light')) this.note('light', 'Luz dividida', 'Acertar num bloco cor-de-rosa parte a luz da bola em três raios: fogo, gelo e energia.', 0xe6ebff);
   }
+  explainAim(): void {
+    if (this.explained.has('aim') || this.toast.classList.contains('on')) return;
+    this.note('aim', 'Mira da luz', 'Os tracejados mostram para onde vão os raios. Move a plataforma para os apontar.', 0xe6ebff);
+  }
   explainBossLight(): void {
     if (!this.explained.has('bossLight')) this.note('bossLight', 'Vira a luz contra ele', 'Acerta nos blocos cor-de-rosa: os três raios atingem o boss.', 0xe250b4);
   }

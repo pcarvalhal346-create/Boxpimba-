@@ -149,8 +149,10 @@ export class Game implements UiHost {
     const live = !this.paused;
     const w = this.world;
     this.director.update(live ? dt : 0, live && this.mode === 'run');
-    this.view.update(w, live ? dt : 0, live ? alpha * SIM_DT : 0);
+    // Slow motion slows the pieces in the air too, not just the simulation
+    this.view.update(w, live ? dt * this.loop.timeScale : 0, live ? alpha * SIM_DT : 0);
     if (this.mode === 'run' && w) this.ui.hud.update(w, this.run!.stage, this.profile.stats.runs === 0, dt);
+    if (this.mode === 'run' && live && this.view.aiming) this.ui.hud.explainAim();
     this.renderer.render(dt, this.view.reflection);
     this.watchSpeed(dt);
   }
@@ -376,6 +378,7 @@ export class Game implements UiHost {
     const s = this.profile.settings;
     this.director.shakeOn = s.shake;
     this.director.hapticsOn = s.haptics;
+    this.view.aimOn = s.aim;
     this.input.sensitivity = s.sensitivity;
     this.sound.setVolumes(s.sound, s.music);
     this.applyQuality();

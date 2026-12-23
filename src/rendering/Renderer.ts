@@ -3,6 +3,7 @@ import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NeutralToneMappi
 import { ARENA } from '../config/gameplay';
 import { FRONT_LAYER, behind } from './glass';
 import { CAMERA_TILT, REFLECTION_DEPTH, type QualityLevel } from '../config/visuals';
+import { clamp } from '../utils/math';
 
 const SHOCKS = 3;
 
@@ -54,6 +55,7 @@ export class Renderer {
   private quality: QualityLevel | null = null;
   private width = 1;
   private height = 1;
+  private focus = { x: 0, y: 0, amount: 0 };
   private base = { l: -1, r: 1, t: 1, b: -1 };
 
   constructor(canvas: HTMLCanvasElement, private readonly scene: Scene) {
@@ -150,12 +152,26 @@ export class Renderer {
     return this.width / this.height;
   }
 
+  /** Moves the camera in on an arena point. `amount` 0 = the whole arena. Input mapping is not affected. */
+  setFocus(x: number, y: number, amount: number): void {
+    this.focus = { x, y: y * Math.cos(CAMERA_TILT), amount };
+  }
   setShake(x: number, y: number): void {
     const c = this.camera;
-    c.left = this.base.l + x;
-    c.right = this.base.r + x;
-    c.top = this.base.t + y;
-    c.bottom = this.base.b + y;
+    const { l, r, t, b } = this.base;
+    const f = this.focus;
+    const s = 1 / (1 + 0.75 * f.amount);
+    const hw = ((r - l) / 2) * s;
+    const hh = ((t - b) / 2) * s;
+    const mx = (l + r) / 2;
+    const my = (t + b) / 2;
+    // The close-up never shows anything outside the normal frame
+    const cx = clamp(mx + (f.x - mx) * f.amount, l + hw, r - hw);
+    const cy = clamp(my + (f.y - my) * f.amount, b + hh, t - hh);
+    c.left = cx - hw + x;
+    c.right = cx + hw + x;
+    c.top = cy + hh + y;
+    c.bottom = cy - hh + y;
     c.updateProjectionMatrix();
   }
   /** Client x in CSS pixels -> arena x */
@@ -173,8 +189,9 @@ export class Renderer {
   }
   ripples(x: number, y: number, radius: number): void {
     if (!this.ripple) return;
-    const p = this.toScreen(x, y);
-    this.ripple.fire(p.x / this.width, 1 - p.y / this.height, (radius / this.unitsPerPixel / this.height) * 1.5);
+    const c = this.camera;
+    const h = c.top - c.bottom;
+    this.ripple.fire((x - c.left) / (c.right - c.left), (y * Math.cos(CAMERA_TILT) - c.bottom) / h, (radius / h) * 1.5);
   }
 
   /** Draws `subject` flipped under the floor. `hidden` is left out: background, floor and glows that would double up. */
